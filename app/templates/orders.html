@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% import "_parts.html" as ui with context %}
+{% block title %}Purchase orders | Invoice desk{% endblock %}
+{% block main %}
+<header class="head"><div><h1>Purchase orders</h1><p class="soft">Live balances, before tax. Select an order to see its items.</p></div></header>
+<div class="card orders"><div class="o o-head" aria-hidden="true"><span>Order</span><span>Vendor</span><span>Status</span><span>Billed so far</span><span class="num">Ordered</span><span class="num">Left to bill</span></div>
+{% for po in orders %}<details id="{{ po.po_number }}"><summary class="o"><b class="accent">{{ po.po_number }}</b><span>{{ po.vendor_name }}</span>
+  <span>{% if po.status == "open" %}{{ ui.tag("ready", "Open") if po.value_left else ui.tag("x", "Fully billed") }}{% else %}{{ ui.tag("x", "Closed") }}{% endif %}</span>
+  <span class="progress"><progress max="100" value="{{ po.percent_billed }}" aria-label="{{ po.percent_billed }}% billed"></progress><span class="sm">{{ po.percent_billed }}%</span></span>
+  <span class="num"><i class="lab">Ordered </i>{{ po.value_ordered|money }}</span><span class="num"><i class="lab">Left </i>{{ po.value_left|money }}</span></summary>
+  <div class="o-body"><p class="soft sm">Ordered {{ po.order_date|day }}. Tax {{ po.tax_rate|percent }}. Owner: {{ po.owner_name }}.{% if po.service_start %} Service period {{ po.service_start|day }} to {{ po.service_end|day }}.{% endif %}</p>
+  <div class="scroll"><table><thead><tr><th>Item</th><th class="num">Price</th><th class="num">Ordered</th><th class="num">Received</th><th class="num">Billed</th><th class="num">Left</th></tr></thead><tbody>
+  {% for l in po.lines %}<tr><td>{{ l.description }}{% if l.quantity_per_month %} <span class="soft">({{ l.quantity_per_month|qty }} a month)</span>{% endif %}</td><td class="num">{{ l.unit_price|money }}</td><td class="num">{{ l.quantity_ordered|qty }}</td><td class="num">{{ l.quantity_received|qty }}</td><td class="num">{{ l.quantity_billed|qty }}</td><td class="num">{{ (l.quantity_ordered - l.quantity_billed)|qty }}</td></tr>{% endfor %}</tbody></table></div></div></details>{% endfor %}</div>
+{% endblock %}

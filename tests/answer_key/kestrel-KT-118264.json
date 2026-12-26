@@ -1,0 +1,211 @@
+{
+  "file": "kestrel-KT-118264.pdf",
+  "extracted": {
+    "vendor_name": "Kestrel IT Supplies",
+    "vendor_tax_id": "00-8247160",
+    "invoice_number": "KT-118264",
+    "invoice_date": "2026-12-09",
+    "due_date": "2027-01-08",
+    "po_number": "PO-1006",
+    "currency": "USD",
+    "lines": [
+      {
+        "description": "Laptop, 14 inch, 16 GB",
+        "quantity": "5",
+        "unit_price": "900.00",
+        "line_total": "4500.00"
+      },
+      {
+        "description": "USB-C docking station",
+        "quantity": "5",
+        "unit_price": "160.00",
+        "line_total": "800.00"
+      },
+      {
+        "description": "Monitor, 27 inch",
+        "quantity": "10",
+        "unit_price": "220.00",
+        "line_total": "2200.00"
+      },
+      {
+        "description": "Monitor arm, single",
+        "quantity": "10",
+        "unit_price": "65.00",
+        "line_total": "650.00"
+      },
+      {
+        "description": "Wireless keyboard",
+        "quantity": "10",
+        "unit_price": "40.00",
+        "line_total": "400.00"
+      },
+      {
+        "description": "Wireless mouse",
+        "quantity": "10",
+        "unit_price": "25.00",
+        "line_total": "250.00"
+      },
+      {
+        "description": "USB headset with microphone",
+        "quantity": "10",
+        "unit_price": "70.00",
+        "line_total": "700.00"
+      },
+      {
+        "description": "Webcam, 1080p",
+        "quantity": "10",
+        "unit_price": "55.00",
+        "line_total": "550.00"
+      },
+      {
+        "description": "USB-C cable, 2 m",
+        "quantity": "20",
+        "unit_price": "12.00",
+        "line_total": "240.00"
+      },
+      {
+        "description": "Laptop bag, 14 inch",
+        "quantity": "5",
+        "unit_price": "45.00",
+        "line_total": "225.00"
+      },
+      {
+        "description": "Surge protector, 6 outlet",
+        "quantity": "10",
+        "unit_price": "22.00",
+        "line_total": "220.00"
+      },
+      {
+        "description": "Ethernet cable, 5 m",
+        "quantity": "20",
+        "unit_price": "8.00",
+        "line_total": "160.00"
+      }
+    ],
+    "subtotal": "10895.00",
+    "tax_rate": "0.08",
+    "tax_amount": "871.60",
+    "total": "11766.60",
+    "bank": {
+      "bank_name": "Oakmarsh Bank",
+      "routing_number": "990000446",
+      "account_number": "6027714830"
+    }
+  },
+  "checks": {
+    "extract": "pass",
+    "vendor": "pass",
+    "totals_and_tax": "pass",
+    "repeat_invoice": "pass",
+    "find_po": "pass",
+    "match_po": "pass"
+  },
+  "vendor_id": "V-005",
+  "matched_po": "PO-1006",
+  "line_matches": [
+    {
+      "invoice_line": 1,
+      "po_line": 1
+    },
+    {
+      "invoice_line": 2,
+      "po_line": 2
+    },
+    {
+      "invoice_line": 3,
+      "po_line": 3
+    },
+    {
+      "invoice_line": 4,
+      "po_line": 4
+    },
+    {
+      "invoice_line": 5,
+      "po_line": 5
+    },
+    {
+      "invoice_line": 6,
+      "po_line": 6
+    },
+    {
+      "invoice_line": 7,
+      "po_line": 7
+    },
+    {
+      "invoice_line": 8,
+      "po_line": 8
+    },
+    {
+      "invoice_line": 9,
+      "po_line": 9
+    },
+    {
+      "invoice_line": 10,
+      "po_line": 10
+    },
+    {
+      "invoice_line": 11,
+      "po_line": 11
+    },
+    {
+      "invoice_line": 12,
+      "po_line": 12
+    }
+  ],
+  "explained_differences": [],
+  "recommendation": "approve",
+  "reviewer_must_confirm_number": false,
+  "po_after_approval": {
+    "remaining": [
+      {
+        "po_line": 1,
+        "quantity": "0"
+      },
+      {
+        "po_line": 2,
+        "quantity": "0"
+      },
+      {
+        "po_line": 3,
+        "quantity": "0"
+      },
+      {
+        "po_line": 4,
+        "quantity": "0"
+      },
+      {
+        "po_line": 5,
+        "quantity": "0"
+      },
+      {
+        "po_line": 6,
+        "quantity": "0"
+      },
+      {
+        "po_line": 7,
+        "quantity": "0"
+      },
+      {
+        "po_line": 8,
+        "quantity": "0"
+      },
+      {
+        "po_line": 9,
+        "quantity": "0"
+      },
+      {
+        "po_line": 10,
+        "quantity": "0"
+      },
+      {
+        "po_line": 11,
+        "quantity": "0"
+      },
+      {
+        "po_line": 12,
+        "quantity": "0"
+      }
+    ],
+    "remaining_value": "0.00"
+  }
+}

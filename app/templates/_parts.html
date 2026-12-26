@@ -1,0 +1,17 @@
+{% macro tag(state, label=None) %}<span class="tag {{ {'ready':'ok','passed':'ok','needs_review':'warn','review':'warn','error':'bad','running':'run'}.get(state, 'idle') }}">{{ label or {'waiting':'Waiting','passed':'Passed','review':'Needs review','not_run':'Not run'}.get(state) or STATES[state] }}</span>{% endmacro %}
+{% macro when(t) %}<time datetime="{{ t.isoformat() }}">{{ t.strftime("%d %b, %H:%M") }} UTC</time>{% endmacro %}
+{% macro vendor(run) %}<b>{{ run.vendor_name or "Not read yet" }}</b><span class="soft sm block">{{ run.invoice_number or run.file_name }}</span>{% endmacro %}
+{% macro result(run) %}{% if run.po_number %}<b class="mid">{{ run.po_number }}</b>{% endif %}<span class="{{ 'soft sm ' if run.po_number }}block">{{ run.outcome }}</span>{% endmacro %}
+{% macro run_table(runs) %}
+<div class="card"><table class="runs">
+  <thead><tr><th>Vendor</th><th class="num">Amount</th><th>Status</th><th>Result</th><th class="num">Processed</th></tr></thead>
+  <tbody>{% for run in runs %}
+    <tr data-href="/runs/{{ run.id }}"><td><a href="/runs/{{ run.id }}">{{ vendor(run) }}</a></td>
+      <td class="num">{{ run.total|money if run.total is not none else "" }}</td><td>{{ tag(run.state) }}</td>
+      <td class="result">{{ result(run) }}</td><td class="num soft">{{ when(run.created_at) }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>{% endmacro %}
+{% macro viewer(run) %}
+<dialog class="viewer" aria-label="Invoice at full size"><div class="viewer-bar"><b>{{ run.vendor_name or run.file_name }}</b>
+  <a href="/runs/{{ run.id }}/invoice.pdf" target="_blank" rel="noopener">Open the original PDF</a><button class="btn line" data-close>Close</button></div>
+  <div class="viewer-pages">{% for p in run.pages %}<img src="/runs/{{ run.id }}/pages/{{ p.page }}.jpg" width="{{ p.width }}" height="{{ p.height }}" loading="lazy" alt="Page {{ p.page }} of the invoice">{% endfor %}</div></dialog>{% endmacro %}

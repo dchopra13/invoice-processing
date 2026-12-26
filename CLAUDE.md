@@ -21,18 +21,19 @@ and confirm it saved.
 - Expected: recommended for approval, with every difference explained
 - After approval: 4 chairs ($600 before tax) left on PO-1007
 
-### Current build: Stages 2-4 together
-Take the Harbor Paper invoice from upload to approval with a real Gemini reading and real checks, inside the
-designed interface. Screens: dashboard, process invoice, live run, decision, invoice history, purchase orders,
-vendors. Design references are in `docs/mockups/`.
+### Built so far
+Stages 1 to 5: all five happy-path invoices go from upload to an updated PO balance. Edge cases come next,
+**only after the user has agreed their design**.
+
+### Interface rules
 - Calm finance product: side navigation, one accent colour, consistent status colours with text labels.
 - Design empty, loading and error states. No fake data, fake delays or buttons that do nothing.
 - Must work at laptop screen-share size and be usable on a phone. Do not copy Zamp's branding.
-- Read only the uploaded PDF: never the file name, metadata or answer key. Show where each important value
-  came from. Leave missing or unclear values blank and flag them.
-- If Gemini fails or hits its limit: clear error, Retry button, never a recommendation to approve.
-- Save the PDF and results in the database, because Render loses local files on restart.
-- Test in a real browser with a real Gemini reading.
+
+### Where things are
+- `app/gemini.py` is the only code that talks to AI. `app/reading.py` turns its answer into trusted values.
+- `app/checks.py` holds every rule. `app/runs.py` runs them in the background and saves each step.
+- `app/decisions.py` records decisions and updates the PO balance, re-checking everything first.
 
 ## Design decisions
 - AI reads the invoice and helps match wording. Code does the maths and makes the recommendation.
@@ -55,8 +56,14 @@ vendors. Design references are in `docs/mockups/`.
   $480 + $38.40 tax = $518.40, with the service period shown.
 - PO-1009 stays open and unbilled. No happy-path invoice uses it.
 - PO-1002 and PO-1011 keep identical item wording and price, for a later edge case.
-- Extraction checks must work on scans, which have no text to search. Stage 2 tests one AI reading against
-  two on scans and recommends one with evidence.
+- The AI sees page images only: never the file name, PDF metadata or answer key. Each value keeps where it was
+  printed.
+- One AI reading per invoice. For PDFs with text, key values must also be found in that text. For scans, the
+  reviewer confirms the invoice number against a close-up before approving.
+- If Gemini fails or hits its limit: clear error, Retry button, never a recommendation to approve.
+- PDFs and results are saved in the database, because Render loses local files on restart.
+- The reviewer's name is always required; a reason is required only to reject.
+- Reset demo also clears invoices and saved PDFs.
 - Expected values and outcomes for test invoices live outside the app. App code must never read them.
 - Stack: Python (FastAPI), Gemini API free tier, Neon Postgres, Render.
 - The access code is included in the shared link. Never commit the code or the full link.
@@ -72,4 +79,5 @@ vendors. Design references are in `docs/mockups/`.
 - Do not treat a "Proposed" item in `README.md` as decided until the user confirms it.
 
 ## Tests
-Run `python -m pytest` with `TEST_DATABASE_URL` set to a local Postgres database. The tests wipe it.
+Run `python -m pytest` with `TEST_DATABASE_URL` set to a local Postgres database. The tests wipe it. They fake
+Gemini. After changing the reading, also run `python -m tests.live_check`, which uses the real one.

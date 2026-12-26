@@ -1,0 +1,55 @@
+{% extends "base.html" %}{% import "_parts.html" as ui with context %}
+{% block title %}Decision | Invoice desk{% endblock %}
+{% block main %}
+{% set r = run.results %}{% set decided = run.state in ("approved", "rejected") %}
+{% if problem %}<p class="notice bad" role="alert">{{ problem }}</p>{% endif %}
+<section class="banner {{ {'ready':'ok','approved':'ok','needs_review':'warn'}.get(run.state, 'idle') }}"><div>{{ ui.tag(run.state) }}
+  <h1>{% if run.state == "ready" %}We recommend approving this invoice{% elif run.state == "needs_review" %}This invoice needs review{% else %}{{ STATES[run.state] }} by {{ run.decided_by }}{% endif %}</h1>
+  <p>{{ run.vendor_name or run.file_name }}{% if run.invoice_number %}, {{ run.invoice_number }}{% endif %}.
+  {% if run.state == "ready" %}{{ run.summary }}{% elif run.state == "needs_review" %}{{ r.recommend.finding }}{% else %}{{ ui.when(run.decided_at) }}{% endif %}</p></div>
+  {% if run.total is not none %}<strong class="amt">{{ run.total|money }}{% set tax = run.fields.tax_amount.value if run.fields else none %}{% if tax %}<span>including ${{ tax }} tax</span>{% endif %}</strong>{% endif %}</section>
+
+<div class="two">
+<div>
+  <section class="card pad reasons"><button class="thumb" data-open-viewer aria-label="Open the invoice at full size"><img src="/runs/{{ run.id }}/pages/1.jpg" alt=""><span>Open full size</span></button>
+    <div><h2>Why</h2><ul class="why-list">{% for key in ["read", "vendor", "totals", "repeat", "po", "match"] if r[key] and (key != "read" or r[key].status != "passed") and (key != "po" or r[key].status != "passed") %}
+      <li class="{{ r[key].status }}"><b>{{ r[key].reason }}</b><span>{{ r[key].finding }}</span></li>{% endfor %}</ul>
+      <a class="link" href="/runs/{{ run.id }}">See every check and its evidence</a></div></section>
+  {% set explained = r.values()|map(attribute="explained")|sum(start=[]) %}
+  {% if explained %}<section class="card pad"><h2>Differences we can explain</h2><ul class="plain">{% for text in explained %}<li>{{ text }}</li>{% endfor %}</ul></section>{% endif %}
+  {% if not decided %}<section class="card pad"><h2>Questions to answer</h2>
+    {% for step in run.steps if step.result and step.result.question %}<div class="question"><p>{{ step.result.question }}{% if step.result.link %} <a href="/runs/{{ step.result.link.run }}">{{ step.result.link.text }}</a>{% endif %}</p><span class="soft sm">For {{ step.result.owner }}</span></div>
+    {% else %}<p>None. Nothing on this invoice needs clarifying.</p>{% endfor %}</section>{% endif %}
+</div>
+<div>
+  {% if decided %}
+  <section class="card pad"><h2>The decision</h2><dl><dt>Decision</dt><dd>{{ STATES[run.state] }}</dd><dt>By</dt><dd>{{ run.decided_by }}</dd><dt>When</dt><dd>{{ ui.when(run.decided_at) }}</dd><dt>Reason</dt><dd>{{ run.decision_reason or "None given" }}</dd></dl>
+    <a class="btn line" href="/process">Process another invoice</a></section>
+  {% else %}
+  <section class="card pad"><h2>Your decision</h2>
+    <form method="post" action="/runs/{{ run.id }}/decision" class="decide">
+      {% if run.is_scan and run.state == "ready" %}
+      <fieldset class="confirm"><legend>Confirm the invoice number</legend>
+        <p class="sm">This is a scan, so please check that we read it correctly.</p>
+        {% if run.fields.invoice_number.box %}<img src="/runs/{{ run.id }}/number.jpg" alt="Close-up of the invoice number on the scan">{% else %}<p class="sm">We couldn't find where it's printed. Please open the invoice to check.</p>{% endif %}
+        <label class="check"><input type="checkbox" name="number_confirmed" value="yes"{% if form.number_confirmed %} checked{% endif %}><span>The invoice number is <b>{{ run.invoice_number }}</b></span></label></fieldset>
+      {% endif %}
+      <label>Your name<input name="name" maxlength="80" autocomplete="name" required value="{{ form.name or '' }}"></label>
+      <label>Reason <span class="soft">{{ "(needed if you reject)" if run.state == "ready" else "" }}</span><textarea name="reason" rows="2" maxlength="500">{{ form.reason or '' }}</textarea></label>
+      <div class="buttons">{% if run.state == "ready" %}<button class="btn" name="decision" value="approved">Approve invoice</button>{% endif %}
+        <button class="btn line" name="decision" value="rejected">Reject invoice</button></div>
+      <p class="soft sm">{% if run.state == "ready" %}Approving updates {{ run.po_number }}. It doesn't pay the vendor.{% else %}It can't be approved until the questions are answered and every check passes.{% endif %}</p>
+    </form>
+    {% if run.state == "needs_review" %}<form method="post" action="/runs/{{ run.id }}/retry" class="again"><button class="link">Check this invoice again</button></form>{% endif %}
+  </section>{% endif %}
+  {% if changes and run.state != "rejected" %}<section class="card pad"><h2>{{ run.po_number }} {{ "balance" if decided else "if you approve" }}</h2>
+    <table class="balance"><thead><tr><th>Left to bill</th><th class="num">{{ "Before" if decided else "Now" }}</th><th class="num">After</th></tr></thead><tbody>
+    {% set ns = namespace(before=0, after=0) %}{% for c in changes %}{% set ns.before = ns.before + c.left_before * c.unit_price %}{% set ns.after = ns.after + c.left_after * c.unit_price %}
+      <tr><td>{{ c.description }}</td><td class="num">{{ c.left_before|qty }}</td><td class="num">{{ c.left_after|qty }}</td></tr>{% endfor %}
+      <tr class="sum"><td>Value before tax</td><td class="num">{{ ns.before|money }}</td><td class="num">{{ ns.after|money }}</td></tr></tbody></table>
+    {% if run.state == "approved" %}{% if run.events[-1].text.endswith("confirmed") %}<p class="saved">Saved. We read the new balance back from the database to confirm it.</p>
+      {% else %}<p class="notice bad">We couldn't confirm the new balance. Please check {{ run.po_number }} before relying on it.</p>{% endif %}{% endif %}</section>{% endif %}
+  <aside class="notchecked"><b>Not checked yet</b><p>Whether the goods or services arrived, and whether the bank details match our records.</p></aside>
+</div></div>
+{{ ui.viewer(run) }}
+{% endblock %}

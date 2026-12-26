@@ -10,40 +10,42 @@ from .starting_data import LINE_COLUMNS, PO_COLUMNS, VENDOR_COLUMNS, read_starti
 
 SCHEMA = (Path(__file__).parent / "schema.sql").read_text()
 TABLES = {"vendors": VENDOR_COLUMNS, "purchase_orders": PO_COLUMNS, "po_lines": LINE_COLUMNS}
-LOAD_LOCK = 1007  # any fixed number; stops two loads running at once
+LOCK = 1007  # any fixed number; loads, resets and decisions happen one at a time
 
 
 class SetupError(Exception):
     """The app has not been configured. The message is safe to show."""
 
 
-def connect():
+def connect(autocommit=False):
     url = os.environ.get("DATABASE_URL", "").strip()
     if not url:
         raise SetupError("The database address (DATABASE_URL) has not been set.")
     # prepare_threshold=None is needed for Neon's pooled connections
-    return psycopg.connect(url, row_factory=dict_row, connect_timeout=15, prepare_threshold=None)
+    return psycopg.connect(url, row_factory=dict_row, connect_timeout=15, prepare_threshold=None,
+                           autocommit=autocommit)
 
 
 def prepare():
     """Create the tables and, only if the database is empty, load the starting data."""
     with connect() as conn:
-        conn.execute("SELECT pg_advisory_xact_lock(%s)", [LOAD_LOCK])
+        conn.execute("SELECT pg_advisory_xact_lock(%s)", [LOCK])
         conn.execute(SCHEMA)
         if not conn.execute("SELECT 1 FROM data_loads LIMIT 1").fetchone():
             _load(conn, "first start")
 
 
 def reset():
-    """Put the starting data back. Everything succeeds together or nothing changes."""
+    """Put the starting data back and clear all invoices. Everything succeeds together or nothing changes."""
     with connect() as conn:
-        conn.execute("SELECT pg_advisory_xact_lock(%s)", [LOAD_LOCK])
+        conn.execute("SELECT pg_advisory_xact_lock(%s)", [LOCK])
         _load(conn, "reset")
 
 
 def _load(conn, reason):
     data = read_starting_data()  # validated before anything is deleted
-    conn.execute("TRUNCATE po_lines, purchase_orders, vendors")
+    conn.execute("""TRUNCATE balance_changes, decisions, run_events, run_steps, run_pages, runs,
+                             po_lines, purchase_orders, vendors""")
     for table, columns in TABLES.items():
         statement = sql.SQL("INSERT INTO {} ({}) VALUES ({})").format(
             sql.Identifier(table), sql.SQL(", ").join(map(sql.Identifier, columns)),
@@ -56,21 +58,24 @@ def _load(conn, reason):
     conn.execute("INSERT INTO data_loads (reason) VALUES (%s)", [reason])
 
 
-def overview():
-    """Vendors, POs with their balances, and when the data was last loaded."""
+def purchase_orders():
     with connect() as conn:
-        vendors = conn.execute("SELECT * FROM vendors ORDER BY vendor_id").fetchall()
         orders = conn.execute("""
             SELECT p.*, v.name AS vendor_name FROM purchase_orders p JOIN vendors v USING (vendor_id)
             ORDER BY po_number""").fetchall()
-        lines = conn.execute("""
-            SELECT *, quantity_ordered - quantity_billed AS quantity_left,
-                   quantity_ordered * unit_price AS value_ordered,
-                   (quantity_ordered - quantity_billed) * unit_price AS value_left
-            FROM po_lines ORDER BY po_number, line_number""").fetchall()
-        loaded = conn.execute("SELECT loaded_at, reason FROM data_loads ORDER BY id DESC LIMIT 1").fetchone()
+        lines = conn.execute("SELECT * FROM po_lines ORDER BY po_number, line_number").fetchall()
     for order in orders:
         order["lines"] = [line for line in lines if line["po_number"] == order["po_number"]]
-        order["value_ordered"] = sum(line["value_ordered"] for line in order["lines"])
-        order["value_left"] = sum(line["value_left"] for line in order["lines"])
-    return {"vendors": vendors, "orders": orders, "loaded": loaded}
+        order["value_ordered"] = sum(line["quantity_ordered"] * line["unit_price"] for line in order["lines"])
+        order["value_billed"] = sum(line["quantity_billed"] * line["unit_price"] for line in order["lines"])
+        order["value_left"] = order["value_ordered"] - order["value_billed"]
+        order["percent_billed"] = round(100 * order["value_billed"] / order["value_ordered"]) if order["value_ordered"] else 0
+    return orders
+
+
+def vendors():
+    with connect() as conn:
+        return conn.execute("""
+            SELECT v.*, count(p.po_number) FILTER (WHERE p.status = 'open') AS open_orders
+            FROM vendors v LEFT JOIN purchase_orders p USING (vendor_id)
+            GROUP BY v.vendor_id ORDER BY v.vendor_id""").fetchall()

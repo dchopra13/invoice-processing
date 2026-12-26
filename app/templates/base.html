@@ -1,3 +1,12 @@
+{% macro icon(name) %}<svg viewBox="0 0 24 24" aria-hidden="true">{{ {
+"dashboard":'<path d="M3 11 12 4l9 7v9H3z"/>', "process":'<path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v4h16v-4"/>',
+"history":'<path d="M4 6h16M4 12h16M4 18h10"/>', "orders":'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
+"vendors":'<path d="M4 21V8l8-5 8 5v13zM9 21v-6h6v6"/>'}[name]|safe }}</svg>{% endmacro %}
+{% macro reset_form() %}
+<details class="reset"><summary>Reset demo</summary>
+  <form method="post" action="/reset"><p>This clears all invoices and restores the starting balances for <strong>everyone</strong> using the demo.</p>
+  <button class="btn" name="confirm" value="yes">Clear and reset</button></form></details>
+<p>Fictional data for Alder &amp; Vale Inc.</p>{% endmacro %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -5,10 +14,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Invoice desk{% endblock %}</title>
   <link rel="icon" href="data:,">
+  <link rel="preload" href="/static/figtree.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
 </head>
 <body>
-  <header class="top"><div class="wrap"><strong>Invoice desk</strong><span>Alder &amp; Vale Inc. (fictional demo data)</span></div></header>
-  <main class="wrap">{% block main %}{% endblock %}</main>
+  <nav aria-label="Main">
+    <a class="brand" href="/">Invoice desk</a>
+    <div class="links">
+    {% for key, href, label, short in [("dashboard","/","Dashboard","Home"),("process","/process","Process invoice","Process"),("history","/history","Invoice history","History"),("orders","/orders","Purchase orders","Orders"),("vendors","/vendors","Vendors","Vendors")] %}
+      <a href="{{ href }}"{% if nav == key %} class="on" aria-current="page"{% endif %}>{{ icon(key) }}<span class="long">{{ label }}</span><span class="short">{{ short }}</span></a>
+    {% endfor %}
+    </div>
+    <div class="foot">{{ reset_form() }}</div>
+  </nav>
+  <div class="page">
+    <main>{% block main %}{% endblock %}</main>
+    <footer class="foot phone-only">{{ reset_form() }}</footer>
+  </div>
 </body>
 </html>

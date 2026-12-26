@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% import "_parts.html" as ui with context %}
+{% block title %}Vendors | Invoice desk{% endblock %}
+{% block main %}
+<header class="head"><div><h1>Vendors</h1><p class="soft">Invoices are checked against these records. Bank details are held but not checked yet.</p></div></header>
+<div class="card scroll"><table class="vendors"><thead><tr><th>Vendor</th><th>Status</th><th>Tax ID</th><th>Contact</th><th>Bank account</th><th class="num">Open orders</th></tr></thead><tbody>
+{% for v in vendors %}<tr><td><b>{{ v.name }}</b><span class="soft sm block">{% if v.alternative_names %}Also known as {{ v.alternative_names|join(", ") }}{% endif %}</span></td>
+<td>{{ ui.tag("ready", "Approved") if v.approval_status == "approved" else ui.tag("needs_review", "Not approved") }}</td><td class="nowrap">{{ v.tax_id }}</td><td class="nowrap">{{ v.phone }}<span class="soft sm block">{{ v.email }}</span></td>
+<td>{{ v.bank_name }}<span class="soft sm block">Ending {{ v.bank_account_number[-4:] }}</span></td><td class="num">{{ v.open_orders }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

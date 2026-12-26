@@ -1,0 +1,7 @@
+[
+  {"file": "harbor-paper-HP-20418.pdf", "name": "Harbor Paper", "about": "A simple invoice that matches its purchase order exactly."},
+  {"file": "brightdesk-BD-2291.pdf", "name": "BrightDesk", "about": "Bills part of an order, with the vendor and items worded differently."},
+  {"file": "cedarline-CC-0871.pdf", "name": "Cedarline Catering", "about": "Prices already include tax, so it has to be taken off first."},
+  {"file": "ironbridge-IF-3307.pdf", "name": "Ironbridge Facilities", "about": "A scan of one month's cleaning, with no searchable text."},
+  {"file": "kestrel-KT-118264.pdf", "name": "Kestrel IT", "about": "Twelve items spread over two pages."}
+]
