@@ -10,7 +10,13 @@ private values, all typed only into Render's settings:
 Keep all three out of chat, email and GitHub. Button names may differ slightly if a provider has changed its screens.
 
 ## Before you start
-Merge the Stage 1 branch into `main` on GitHub. Render will publish whatever is on `main`.
+Merge the working branch into `main` on GitHub. Render publishes only what is on `main`.
+
+## Every time the code changes
+1. Merge the working branch into `main`. Without this, a redeploy publishes the old version again.
+2. In Render, check whether a new deploy has started. If not, choose **Manual Deploy**, then **Deploy latest commit**.
+   To make this automatic, set **Auto-Deploy** to on under the service's **Settings**.
+3. Wait for **Live**, then refresh the app.
 
 ## Part 1: Neon (the database)
 1. Go to https://neon.com and sign up. Choose the **Free** plan.
