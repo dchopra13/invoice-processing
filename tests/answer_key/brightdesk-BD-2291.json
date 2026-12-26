@@ -1,0 +1,75 @@
+{
+  "file": "brightdesk-BD-2291.pdf",
+  "extracted": {
+    "vendor_name": "BrightDesk Office Supplies LLC",
+    "vendor_tax_id": "00-7319054",
+    "invoice_number": "BD-2291",
+    "invoice_date": "2026-12-14",
+    "due_date": "2027-01-13",
+    "po_number": "PO-1007",
+    "currency": "USD",
+    "lines": [
+      {
+        "description": "Ergonomic task chair (black)",
+        "quantity": "6",
+        "unit_price": "150.00",
+        "line_total": "900.00"
+      },
+      {
+        "description": "Workstation desk, 1400 mm",
+        "quantity": "5",
+        "unit_price": "400.00",
+        "line_total": "2000.00"
+      }
+    ],
+    "subtotal": "2900.00",
+    "tax_rate": "0.08",
+    "tax_amount": "232.00",
+    "total": "3132.00",
+    "bank": {
+      "bank_name": "Pinemere Bank",
+      "routing_number": "990000228",
+      "account_number": "7302946618"
+    }
+  },
+  "checks": {
+    "extract": "pass",
+    "vendor": "pass",
+    "totals_and_tax": "pass",
+    "repeat_invoice": "pass",
+    "find_po": "pass",
+    "match_po": "pass"
+  },
+  "vendor_id": "V-002",
+  "matched_po": "PO-1007",
+  "line_matches": [
+    {
+      "invoice_line": 1,
+      "po_line": 1
+    },
+    {
+      "invoice_line": 2,
+      "po_line": 2
+    }
+  ],
+  "explained_differences": [
+    "vendor_name",
+    "line_1_description",
+    "line_2_description",
+    "part_billing"
+  ],
+  "recommendation": "approve",
+  "po_after_approval": {
+    "remaining": [
+      {
+        "po_line": 1,
+        "quantity": "4"
+      },
+      {
+        "po_line": 2,
+        "quantity": "0"
+      }
+    ],
+    "remaining_value": "600.00"
+  }
+}

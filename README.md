@@ -3,7 +3,10 @@
 A web app for an accounts payable (AP) team. Upload a vendor invoice PDF, watch each check run, and get a
 clear recommendation with reasons. A person makes the final decision.
 
-**Status:** planning. No app code yet.
+**Status:** Stage 1 (foundations) is built and awaiting sign-off. The app shows live PO balances, with an
+access link and a demo reset. It does not read invoices yet.
+
+To put it online, follow [docs/SETUP.md](docs/SETUP.md).
 
 ## Process
 
@@ -33,24 +36,90 @@ A technical failure at any step shows an error, never a recommendation to approv
 | Errors never lead to approval | A broken check is not a passed check |
 | POs and vendors load from CSV | The brief describes POs kept in a spreadsheet |
 | Zero running cost | Suits a case study using fictional data |
+| CSVs supply the starting data; the database holds live balances | Balances must survive restarts, and an approval must not rewrite the source files |
+| A "Reset demo" button restores the starting data | Without it, running the same invoice twice is correctly flagged as a repeat |
+| A differently worded vendor name passes only if the tax ID matches | Lookalike names are a common fraud tactic, so wording alone is not proof |
+| An AI wording match on an item counts only if code confirms price and remaining quantity | AI suggests; the numbers decide |
+| The expected tax rate is stored on the PO | The rate is checked against our record, not just the invoice's own maths |
+| "Needs review" invoices cannot be approved yet | Overrides need their own rules, to be designed with the edge cases |
+| Access code included in the shared link | Reviewers open the app in one click; strangers cannot use up the free AI limit |
+| The live view shows each check as it actually finishes, with its real time | No simulated progress or added delays |
+| Each check's result and evidence stay visible after the run | The decision can be explained later, not just watched live |
+| Every invoice prints bank details; they are extracted and stored but not checked yet | Ready for a later check against the vendor file |
+| Extraction checks must also work on scans | Scans have no text to search, so searching the PDF text cannot be the only safeguard |
+| Expected results are recorded separately from the app | Tests compare the app with an answer key it never sees |
+| Python (FastAPI), Gemini API free tier, Neon Postgres, Render | One small app; free; the database does not expire after 30 days as Render's free one does |
 
 ## Assumptions
 
 - All vendors, POs and invoices are fictional.
 - One currency (USD) and one PO per invoice.
 - PO amounts are before tax, so invoices are matched to POs before tax.
-- There is no goods-received data in the brief. The app checks what was ordered, not what was delivered.
-  A real rollout should add a delivery check.
+- The brief has no goods-received data. We store quantity received on each PO line, but no check uses it
+  yet, so the app confirms what was ordered, not what was delivered.
+- Vendors' alternative names, bank details and phone number are also stored, but no check uses them yet.
+- The access code keeps out casual visitors. It is not a login: anyone with the link can use the app, and
+  everyone shares the same demo data.
+- PO-1005 is a monthly service: 4 cleaning visits a month, November 2026 to January 2027. November's visits
+  are recorded as received; nothing has been billed yet.
+- The database, not the CSVs, holds live balances. Editing a CSV has no effect until the demo is reset.
+
+## Known limitations
+
+- **Shared demo data:** everyone with the link sees and changes the same data. If two people use the demo at
+  once, one person's approval or reset affects the other. Separate workspaces would fix this.
+- **Sleep on free hosting:** the app sleeps when idle, so the first visit can take about a minute.
+
+## Test invoices
+
+All five are happy-path invoices and should be recommended for approval.
+
+| Invoice | What it proves | Ready by |
+|---|---|---|
+| Exact match | The whole process works | Stage 4 |
+| BrightDesk part-bill of PO-1007 | Wording differences and part-billing are explained | Stage 5 |
+| Tax-inclusive prices | Tax can be separated before matching | Stage 5 |
+| Clear scan: PO-1005, November only (4 visits, $518.40 with tax) | Extraction checks work without searchable text, and a service period is read | Stage 5 |
+| Multi-page | Lines are read across pages | Stage 5 |
+
+## Build stages
+
+1. **Foundations:** starting data, two test PDFs, answer key, database, access code, reset, live on Render
+2. **Read:** upload and extract
+3. **Check:** live checks and recommendation
+4. **Decide:** approve or reject, then update the PO
+5. **Happy-path variety:** BrightDesk, then the three further invoices
+6. **Dashboard and polish**
+7. **Edge cases, then demo**
 
 ## Proposed, awaiting confirmation
 
-- **Stack:** Python (FastAPI), Gemini API free tier, Neon Postgres, Render.
-- **CSV role:** CSVs supply the starting data; the database holds live balances after that.
-- **Exact-match test:** uses its own vendor and PO, so it does not use up PO-1007.
-- **Vendor names:** a differently worded name passes only if the tax ID matches our records.
-- **Item wording:** an AI suggestion counts only if code confirms the price and remaining quantity.
-- **Tax:** the expected rate is stored on the PO.
 - **Tolerance:** a one-cent rounding allowance on totals; no price or quantity tolerance.
-- **"Needs review" invoices:** cannot be approved until override rules are designed.
-- **Access:** a shared access code, with the approver's name recorded.
-- **Demo reset:** one control restores the starting data so the demo can be repeated.
+- **Checking scans:** one AI reading or two. Stage 2 will test both on scans and recommend one with evidence.
+
+## Project layout
+
+| Folder | Contents |
+|---|---|
+| `data/` | Starting vendors, POs and PO lines (CSV) |
+| `samples/invoices/` | Test invoice PDFs, created by `tools/make_invoices.py` |
+| `app/` | The web app |
+| `tests/` | Automated tests, and the answer key in `tests/answer_key/` |
+
+## Running it locally
+
+Needs Python 3.13 and a Postgres database. Copy `.env.example` to `.env` and fill it in, then:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+```bash
+uvicorn app.main:app --env-file .env
+```
+
+Tests wipe the database they use, so they refuse to run against anything but this machine:
+
+```bash
+TEST_DATABASE_URL=postgresql://postgres@localhost:5432/invoice_test python -m pytest
+```
