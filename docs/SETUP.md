@@ -81,6 +81,7 @@ Your link is the Render address followed by `/?code=` and your code:
 | "That link doesn't work" | The code in the link doesn't match `ACCESS_CODE` |
 | "Gemini refused the request" | Check `GEMINI_API_KEY` in Render, then select **Retry** on the invoice |
 | "Gemini's free usage limit has been reached" | Wait a minute and retry. If it still fails, the daily limit is probably used up |
+| "Waking the server" after pressing a button | Normal after a quiet spell. Your action is sent once the server answers |
 | The deploy fails | Copy the last lines of the Render log into our chat, after checking they contain no password |
 
 To change the access code, edit `ACCESS_CODE` in Render. Every older link stops working once it restarts.

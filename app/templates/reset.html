@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% import "_parts.html" as ui with context %}
+{% block title %}Reset demo | Invoice desk{% endblock %}
+{% block main %}
+<section class="card message">
+  <h1>Reset the demo?</h1>
+  <p>The starting data was last loaded: <b>{{ ui.when(loaded) }}</b>. If that isn't just now, your reset didn't go through.</p>
+  <p>Resetting clears all invoices and restores the starting balances for everyone using the demo.</p>
+  <form method="post" action="/reset" class="buttons"><button class="btn" name="confirm" value="yes">Clear and reset</button><a class="btn line" href="/">Keep everything</a></form>
+</section>
+{% endblock %}

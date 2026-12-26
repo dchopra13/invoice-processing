@@ -19,12 +19,45 @@ document.addEventListener("click", e => {
   if (row && !e.target.closest("a")) location.href = row.dataset.href;
 });
 
+// The free server sleeps after 15 idle minutes, and a sleeping server can lose a button press or an upload.
+// So after a quiet spell, wake it first and send only once it answers.
+const WAKING = "Waking the server. This can take a minute.", ASLEEP = "The server didn't answer, so nothing was sent. Please try again.";
+let lastContact = Date.now();
+const mayBeAsleep = () => Date.now() - lastContact > 10 * 60 * 1000;
+async function wake() {
+  const giveUp = Date.now() + 120000;
+  while (Date.now() < giveUp) {
+    try {
+      const response = await fetch("/healthz", {cache: "no-store", signal: AbortSignal.timeout(20000)});
+      if (response.ok && (await response.text()) === "ok") { lastContact = Date.now(); return true; }
+    } catch { /* not awake yet */ }
+    await new Promise(done => setTimeout(done, 2000));
+  }
+  return false;
+}
+async function sendOnceAwake(form, button) {
+  if (form.dataset.waking) return;
+  form.dataset.waking = "yes";
+  let note = $(".waking", form);
+  if (!note) {
+    note = document.createElement("p");
+    note.className = "waking";
+    note.setAttribute("role", "status");
+    form.append(note);
+  }
+  note.textContent = WAKING;
+  const awake = await wake();
+  delete form.dataset.waking;
+  note.textContent = awake ? "" : ASLEEP;
+  if (awake) form.requestSubmit(button);
+}
+
 // Upload
 function setUpUpload() {
   const form = $("#upload");
   if (!form) return;
   const drop = $("#drop"), input = $("input[type=file]", form), problem = $("#problem");
-  const send = () => {
+  const send = async () => {
     const file = input.files[0];
     if (!file) return;
     const wrong = !/\.pdf$/i.test(file.name) && file.type !== "application/pdf" ? "That file isn't a PDF. Please upload the invoice as a PDF."
@@ -34,6 +67,20 @@ function setUpUpload() {
     if (wrong) { input.value = ""; return; }
     drop.classList.add("sending");
     $(".busy", drop).hidden = false;
+    if (mayBeAsleep()) {
+      const label = $(".busy b", drop), before = label.textContent;
+      label.textContent = WAKING;
+      const awake = await wake();
+      label.textContent = before;
+      if (!awake) {
+        drop.classList.remove("sending");
+        $(".busy", drop).hidden = true;
+        problem.textContent = ASLEEP;
+        problem.hidden = false;
+        input.value = "";
+        return;
+      }
+    }
     form.submit();
   };
   input.addEventListener("change", send);
@@ -113,6 +160,11 @@ document.addEventListener("submit", e => {
     const confirm = $("input[name=number_confirmed]", e.target);
     confirm?.setCustomValidity(button.value === "approved" && !confirm.checked ? "Please confirm the invoice number first." : "");
     if (!e.target.reportValidity()) { e.preventDefault(); return; }
+  }
+  if (mayBeAsleep()) {
+    e.preventDefault();
+    sendOnceAwake(e.target, button);
+    return;
   }
   setTimeout(() => $$("button", e.target).forEach(b => { b.disabled = true; }));  // no double submissions
 });

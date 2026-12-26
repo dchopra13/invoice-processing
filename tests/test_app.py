@@ -110,3 +110,17 @@ def test_database_problems_show_an_error_without_leaking_the_address(reviewer, m
 
 def test_health_check_needs_no_code(visitor):
     assert visitor.get("/healthz").text == "ok"
+
+
+def test_opening_reset_as_a_page_asks_first_and_changes_nothing(reviewer):
+    """A sleeping server can turn the button press into a page visit."""
+    set_billed(6)
+    page = reviewer.get("/reset")
+    assert page.status_code == 200 and "Reset the demo?" in page.text and "Clear and reset" in page.text
+    assert left_on("PO-1007") == 2600
+
+
+@pytest.mark.parametrize("method, path", [("GET", "/runs/abc"), ("GET", "/nowhere"), ("GET", "/runs/1/retry"), ("PUT", "/orders"), ("POST", "/orders")])
+def test_no_address_ever_shows_raw_code(reviewer, method, path):
+    page = reviewer.request(method, path)
+    assert page.status_code in (404, 405) and "<h1>" in page.text and "detail" not in page.text.split("<main>")[1].split("</main>")[0]
