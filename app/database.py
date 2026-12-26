@@ -73,6 +73,11 @@ def purchase_orders():
     return orders
 
 
+def last_loaded():
+    with connect() as conn:
+        return conn.execute("SELECT loaded_at FROM data_loads ORDER BY id DESC LIMIT 1").fetchone()["loaded_at"]
+
+
 def vendors():
     with connect() as conn:
         return conn.execute("""

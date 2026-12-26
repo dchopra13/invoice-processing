@@ -10,7 +10,13 @@ private values, all typed only into Render's settings:
 Keep all three out of chat, email and GitHub. Button names may differ slightly if a provider has changed its screens.
 
 ## Before you start
-Merge the Stage 1 branch into `main` on GitHub. Render will publish whatever is on `main`.
+Merge the working branch into `main` on GitHub. Render publishes only what is on `main`.
+
+## Every time the code changes
+1. Merge the working branch into `main`. Without this, a redeploy publishes the old version again.
+2. In Render, check whether a new deploy has started. If not, choose **Manual Deploy**, then **Deploy latest commit**.
+   To make this automatic, set **Auto-Deploy** to on under the service's **Settings**.
+3. Wait for **Live**, then refresh the app.
 
 ## Part 1: Neon (the database)
 1. Go to https://neon.com and sign up. Choose the **Free** plan.
@@ -81,6 +87,7 @@ Your link is the Render address followed by `/?code=` and your code:
 | "That link doesn't work" | The code in the link doesn't match `ACCESS_CODE` |
 | "Gemini refused the request" | Check `GEMINI_API_KEY` in Render, then select **Retry** on the invoice |
 | "Gemini's free usage limit has been reached" | Wait a minute and retry. If it still fails, the daily limit is probably used up |
+| "Waking the server" after pressing a button | Normal after a quiet spell. Your action is sent once the server answers |
 | The deploy fails | Copy the last lines of the Render log into our chat, after checking they contain no password |
 
 To change the access code, edit `ACCESS_CODE` in Render. Every older link stops working once it restarts.

@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import json
 import logging
 import threading
@@ -9,9 +10,11 @@ from urllib.parse import quote, urlencode
 import psycopg
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import PlainTextResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.exceptions import HTTPException as AnyHTTPError
 
 from . import access, checks, database, decisions, pdf, runs
 from .starting_data import StartingDataError
@@ -21,6 +24,8 @@ HERE = Path(__file__).parent
 templates = Jinja2Templates(directory=HERE / "templates")
 templates.env.filters.update(money=checks.money, qty=checks.qty, percent=checks.percent, day=checks.day)
 templates.env.globals["STATES"] = runs.STATES
+# Changes whenever the script or styles change, so browsers never keep an old copy after an update
+templates.env.globals["ASSETS"] = hashlib.sha256(b"".join((HERE / "static" / f).read_bytes() for f in ("app.js", "style.css"))).hexdigest()[:10]
 SAMPLES_DIR = HERE.parent / "samples"
 SAMPLES = json.loads((SAMPLES_DIR / "samples.json").read_text(encoding="utf-8"))
 
@@ -118,7 +123,14 @@ def healthz():
     return PlainTextResponse("ok")
 
 
-@app.exception_handler(404)
+@app.exception_handler(AnyHTTPError)
+def http_error(request, e):
+    if e.status_code == 404:
+        return not_found(request, e)
+    return error_page(request, "That didn't go through", ["Nothing was changed. Please go back to the dashboard and try again."], e.status_code)
+
+
+@app.exception_handler(RequestValidationError)
 def not_found(request, e):
     return error_page(request, "We can't find that page", ["The invoice may have been cleared by a demo reset."], 404)
 
@@ -198,6 +210,11 @@ async def run_events(request: Request, run_id: int):
         finally:
             runs.stop_listening(run_id, entry)
     return StreamingResponse(stream(), media_type="text/event-stream", headers={"X-Accel-Buffering": "no"})
+
+
+@app.get("/runs/{run_id}/retry")
+def retry_opened_as_page(run_id: int):
+    return RedirectResponse(f"/runs/{run_id}", status_code=303)
 
 
 @app.post("/runs/{run_id}/retry")
@@ -280,6 +297,13 @@ def orders(request: Request):
 def vendors(request: Request):
     ensure_ready()
     return page(request, "vendors.html", nav="vendors", vendors=database.vendors())
+
+
+@app.get("/reset")
+def reset_opened_as_page(request: Request):
+    """Reached if a sleeping server lost the button press, or the page was refreshed. Never resets by itself."""
+    ensure_ready()
+    return page(request, "reset.html", loaded=database.last_loaded())
 
 
 @app.post("/reset")

@@ -89,7 +89,8 @@ A technical failure at any step shows an error, never a recommendation to approv
 - **Monthly quantity isn't enforced:** for PO-1005 the app checks the service dates and quantity left, not
   "4 visits a month".
 - **Small accuracy sample:** the AI reading has been tested on five clean samples and a few degraded scans.
-- **Sleep on free hosting:** the app sleeps when idle, so the first visit can take about a minute.
+- **Sleep on free hosting:** the app sleeps when idle, so the first visit can take about a minute. A sleeping
+  server can also lose a button press, so after 10 quiet minutes the page wakes it before sending anything.
 
 ## Test invoices
 

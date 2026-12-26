@@ -82,3 +82,6 @@ dl { display:grid; grid-template-columns:90px 1fr; gap:8px 12px; margin-bottom:1
   .reasons { grid-template-columns:1fr; } .thumb { width:150px; } .evidence { margin:0 12px 14px; } .step summary { padding:11px 14px; } .pad { padding:16px; } .viewer-bar b { display:none; } .viewer-bar a { margin:0 auto 0 0; }
 }
 @media (prefers-reduced-motion:reduce) { *, ::before { animation-duration:3s !important; transition:none !important; scroll-behavior:auto !important; } }
+.waking { color:var(--run); font-weight:600; font-size:14px; padding:8px 0; }
+.waking:empty { display:none; }
+.samples .waking { padding:0 18px 12px; }
