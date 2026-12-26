@@ -13,14 +13,14 @@ def set_billed(quantity):
 
 
 def left_on(po):
-    return next(o for o in database.overview()["orders"] if o["po_number"] == po)["value_left"]
+    return next(o for o in database.purchase_orders() if o["po_number"] == po)["value_left"]
 
 
 def test_first_start_loads_all_data(db):
     db.prepare()
-    data = db.overview()
-    assert len(data["vendors"]) == 5 and len(data["orders"]) == 11
-    assert sum(len(o["lines"]) for o in data["orders"]) == 26
+    orders = db.purchase_orders()
+    assert len(db.vendors()) == 5 and len(orders) == 11
+    assert sum(len(o["lines"]) for o in orders) == 26
     assert left_on("PO-1007") == 3500 and left_on("PO-1003") == 0
 
 
@@ -49,11 +49,19 @@ def test_database_refuses_billing_more_than_ordered(db):
         set_billed(11)
 
 
-def test_page_shows_pos_and_hides_full_bank_numbers(reviewer):
-    page = reviewer.get("/").text
-    for expected in ("PO-1007", "PO-1011", "$3,500.00", "$10,895.00", "BrightDesk Supplies", "ending 6618"):
+def test_order_and_vendor_pages(reviewer):
+    set_billed(6)
+    page = reviewer.get("/orders").text
+    for expected in ("PO-1007", "PO-1011", "$3,500.00", "$2,600.00", "26%"):
         assert expected in page
-    assert "7302946618" not in page
+    page = reviewer.get("/vendors").text
+    assert "BrightDesk Supplies" in page and "Ending 6618" in page and "7302946618" not in page
+
+
+def test_empty_screens_say_what_to_do(reviewer):
+    assert "Process your first invoice" in reviewer.get("/").text
+    assert "No invoices yet" in reviewer.get("/history").text
+    assert "find that page" in reviewer.get("/runs/999").text
 
 
 def test_reset_restores_balances_and_needs_confirmation(reviewer):
@@ -61,7 +69,7 @@ def test_reset_restores_balances_and_needs_confirmation(reviewer):
     assert reviewer.post("/reset").status_code == 400
     assert left_on("PO-1007") == 2600
     page = reviewer.post("/reset", data={"confirm": "yes"})
-    assert "starting data has been restored" in page.text
+    assert "The demo has been reset" in page.text
     assert left_on("PO-1007") == 3500
 
 

@@ -1,25 +1,28 @@
+import asyncio
+import json
 import logging
 import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 import psycopg
-from fastapi import FastAPI, Form, Request
-from fastapi.responses import PlainTextResponse, RedirectResponse
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import PlainTextResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import access, database
+from . import access, checks, database, decisions, pdf, runs
 from .starting_data import StartingDataError
 
 log = logging.getLogger("uvicorn.error")
 HERE = Path(__file__).parent
 templates = Jinja2Templates(directory=HERE / "templates")
-templates.env.filters["money"] = lambda v: f"${v:,.2f}"
-templates.env.filters["qty"] = lambda v: f"{v:,.2f}".rstrip("0").rstrip(".")
-templates.env.filters["percent"] = lambda v: f"{v * 100:.2f}".rstrip("0").rstrip(".") + "%"
-templates.env.filters["day"] = lambda v: f"{v.day} {v:%b %Y}"
+templates.env.filters.update(money=checks.money, qty=checks.qty, percent=checks.percent, day=checks.day)
+templates.env.globals["STATES"] = runs.STATES
+SAMPLES_DIR = HERE.parent / "samples"
+SAMPLES = json.loads((SAMPLES_DIR / "samples.json").read_text(encoding="utf-8"))
 
 _ready = False
 _ready_lock = threading.Lock()
@@ -31,6 +34,7 @@ def ensure_ready():
     with _ready_lock:
         if not _ready:
             database.prepare()
+            runs.close_stuck()
             _ready = True
 
 
@@ -100,7 +104,7 @@ def starting_data_error(request, e):
 def database_error(request, e):
     log.error("Database error: %s", type(e).__name__)
     return error_page(request, "The database isn't responding correctly", [
-        "Nothing was changed by this request. Please try again in a minute.",
+        "Please try again in a minute. If you were approving, rejecting or uploading, check Invoice history first to see whether it was saved.",
         "If it keeps happening, check the database address (DATABASE_URL) in the hosting settings."], 503)
 
 
@@ -114,10 +118,168 @@ def healthz():
     return PlainTextResponse("ok")
 
 
-@app.get("/")
-def home(request: Request, reset: str = ""):
+@app.exception_handler(404)
+def not_found(request, e):
+    return error_page(request, "We can't find that page", ["The invoice may have been cleared by a demo reset."], 404)
+
+
+def page(request, template, http_status=200, **values):
+    return templates.TemplateResponse(request, template, values, status_code=http_status)
+
+
+def get_run(run_id):
     ensure_ready()
-    return templates.TemplateResponse(request, "home.html", {**database.overview(), "just_reset": reset == "done"})
+    runs.close_stuck()
+    run = runs.get(run_id)
+    if not run:
+        raise HTTPException(404)
+    return run
+
+
+@app.get("/")
+def dashboard(request: Request, reset: str = ""):
+    ensure_ready()
+    runs.close_stuck()
+    return page(request, "dashboard.html", nav="dashboard", counts=runs.counts(), waiting=runs.recent(states=["ready", "needs_review"]),
+                recent=runs.recent(limit=8), just_reset=reset == "done")
+
+
+@app.get("/process")
+def process(request: Request):
+    return page(request, "process.html", nav="process", samples=SAMPLES, problem="")
+
+
+@app.post("/process")
+def start(request: Request, file: UploadFile | None = File(None), sample: str = Form("")):
+    ensure_ready()
+    chosen = next((s for s in SAMPLES if s["file"] == sample), None)
+    try:
+        if chosen:
+            name, data = chosen["file"], (SAMPLES_DIR / "invoices" / chosen["file"]).read_bytes()
+        elif file and file.filename:
+            name, data = file.filename[-120:], file.file.read(pdf.MAX_BYTES + 1)
+        else:
+            raise pdf.UploadProblem("Please choose an invoice PDF or one of the samples.")
+        run_id = runs.create(name, data)
+    except pdf.UploadProblem as e:
+        return page(request, "process.html", 400, nav="process", samples=SAMPLES, problem=str(e))
+    return RedirectResponse(f"/runs/{run_id}", status_code=303)
+
+
+@app.get("/runs/{run_id}")
+def run_page(request: Request, run_id: int):
+    run = get_run(run_id)
+    return page(request, "run.html", nav="process" if run["state"] == "running" else "history", run=run)
+
+
+@app.get("/runs/{run_id}/events")
+async def run_events(request: Request, run_id: int):
+    """Sends each step to the browser the moment it changes."""
+    def changed(sent):
+        run = runs.get(run_id)
+        if not run:
+            return {}, True
+        steps = {s["key"]: templates.get_template("_step.html").render(step=s) for s in run["steps"]}
+        return {k: html for k, html in steps.items() if sent.get(k) != html}, run["state"] != "running"
+
+    async def stream():
+        entry, sent = runs.listen(run_id), {}
+        try:
+            while True:
+                new, finished = await run_in_threadpool(changed, sent)
+                sent.update(new)
+                yield f"data: {json.dumps({'steps': new, 'finished': finished})}\n\n"
+                if finished:
+                    return
+                try:  # a slow look every few seconds covers anything missed
+                    await asyncio.wait_for(entry[1].get(), timeout=4)
+                except asyncio.TimeoutError:
+                    pass
+        finally:
+            runs.stop_listening(run_id, entry)
+    return StreamingResponse(stream(), media_type="text/event-stream", headers={"X-Accel-Buffering": "no"})
+
+
+@app.post("/runs/{run_id}/retry")
+def retry(run_id: int):
+    ensure_ready()
+    runs.retry(run_id)
+    return RedirectResponse(f"/runs/{run_id}", status_code=303)
+
+
+def decision_page(request, run, status=200, problem="", form=None):
+    changes = run["changes"] or decisions.preview(run)
+    return page(request, "decision.html", status, nav="history", run=run, changes=changes, problem=problem, form=form or {})
+
+
+@app.get("/runs/{run_id}/decision")
+def decision(request: Request, run_id: int):
+    run = get_run(run_id)
+    if run["state"] in ("running", "error"):
+        return RedirectResponse(f"/runs/{run_id}", status_code=303)
+    return decision_page(request, run)
+
+
+@app.post("/runs/{run_id}/decision")
+def decide(request: Request, run_id: int, decision: str = Form(""), name: str = Form(""), reason: str = Form(""), number_confirmed: str = Form("")):
+    ensure_ready()
+    try:
+        decisions.decide(run_id, decision, name, reason, number_confirmed == "yes")
+    except decisions.Refused as e:
+        run = get_run(run_id)
+        if run["state"] in ("running", "error"):
+            return error_page(request, "Your decision wasn't recorded", [str(e)], 409)
+        return decision_page(request, run, 409, str(e), {"name": name, "reason": reason, "number_confirmed": number_confirmed})
+    if decision == "approved":
+        try:
+            decisions.confirm_saved(run_id)
+        except psycopg.Error as e:  # the approval is saved; the page will say the balance isn't confirmed
+            log.error("Balance not confirmed: %s", type(e).__name__)
+    return RedirectResponse(f"/runs/{run_id}/decision", status_code=303)
+
+
+def file_response(content, media_type, headers=None):
+    if not content:
+        raise HTTPException(404)
+    return Response(bytes(content), media_type=media_type, headers={"X-Content-Type-Options": "nosniff", **(headers or {})})
+
+
+@app.get("/runs/{run_id}/pages/{number}.jpg")
+def page_image(run_id: int, number: int):
+    return file_response(runs.page_image(run_id, number), "image/jpeg")
+
+
+@app.get("/runs/{run_id}/invoice.pdf")
+def invoice_pdf(run_id: int):
+    return file_response(runs.pdf_file(run_id), "application/pdf", {"Content-Disposition": "inline; filename*=UTF-8''" + quote(f"invoice-{run_id}.pdf")})
+
+
+@app.get("/runs/{run_id}/number.jpg")
+def number_close_up(run_id: int):
+    number = get_run(run_id)["fields"].get("invoice_number")
+    if not number or not number["box"]:
+        raise HTTPException(404)
+    return file_response(pdf.close_up(runs.pdf_file(run_id), number["page"], number["box"]), "image/jpeg")
+
+
+@app.get("/history")
+def history(request: Request, status: str = ""):
+    ensure_ready()
+    runs.close_stuck()
+    status = status if status in runs.STATES else ""
+    return page(request, "history.html", nav="history", runs=runs.recent(states=[status] if status else None), status=status, counts=runs.counts())
+
+
+@app.get("/orders")
+def orders(request: Request):
+    ensure_ready()
+    return page(request, "orders.html", nav="orders", orders=database.purchase_orders())
+
+
+@app.get("/vendors")
+def vendors(request: Request):
+    ensure_ready()
+    return page(request, "vendors.html", nav="vendors", vendors=database.vendors())
 
 
 @app.post("/reset")

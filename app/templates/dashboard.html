@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% import "_parts.html" as ui with context %}
+{% block title %}Dashboard | Invoice desk{% endblock %}
+{% block main %}
+{% if just_reset %}<p class="notice ok" role="status">The demo has been reset. All invoices are cleared and the starting balances are back.</p>{% endif %}
+<header class="head">
+  <div><h1>{% if waiting %}{{ waiting|length }} invoice{{ "s" if waiting|length > 1 }} need{{ "s" if waiting|length == 1 }} your decision{% else %}No invoices are waiting for you{% endif %}</h1>
+  <p class="soft">Upload an invoice and we'll check it against your vendors and purchase orders.</p></div>
+  <a class="btn big" href="/process">Process invoice</a>
+</header>
+{% if recent %}
+<div class="card counts">{% for state, n in counts.items() if state != "running" or n %}
+  <a href="/history?status={{ state }}">{{ ui.tag(state) }}<strong>{{ n }}</strong></a>{% endfor %}</div>
+<h2>Waiting for a decision</h2>
+<div class="card wait">{% for run in waiting %}
+  <div class="w"><div>{{ ui.vendor(run) }}</div><div class="why">{{ ui.result(run) }}</div><b class="num">{{ run.total|money if run.total is not none else "" }}</b>
+    <div>{{ ui.tag(run.state) }}</div><a class="btn line" href="/runs/{{ run.id }}/decision" aria-label="Review {{ run.vendor_name or run.file_name }}">Review</a></div>
+{% else %}<p class="empty">Nothing is waiting. New invoices appear here once their checks finish.</p>{% endfor %}</div>
+<h2>Recent runs</h2>
+{{ ui.run_table(recent) }}
+{% else %}
+<section class="card welcome"><h2>Process your first invoice</h2>
+  <ol><li><b>Upload a PDF</b><span>Or pick one of the sample invoices.</span></li><li><b>Watch the checks</b><span>We read it, then compare it with your vendors and purchase orders.</span></li><li><b>Make the decision</b><span>You approve or reject. We never pay anyone.</span></li></ol>
+  <a class="btn" href="/process">Choose an invoice</a></section>
+{% endif %}
+{% if counts.running %}<script>setTimeout(() => location.reload(), 5000)</script>{% endif %}
+{% endblock %}

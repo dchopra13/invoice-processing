@@ -39,3 +39,68 @@ CREATE TABLE IF NOT EXISTS data_loads (
     loaded_at timestamptz NOT NULL DEFAULT now(),
     reason    text NOT NULL
 );
+
+-- One row per uploaded invoice
+CREATE TABLE IF NOT EXISTS runs (
+    id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    created_at     timestamptz NOT NULL DEFAULT now(),
+    updated_at     timestamptz NOT NULL DEFAULT now(),
+    state          text NOT NULL DEFAULT 'running'
+                   CHECK (state IN ('running','ready','needs_review','approved','rejected','error')),
+    attempt        integer NOT NULL DEFAULT 1,
+    file_name      text NOT NULL,
+    pdf            bytea NOT NULL,
+    is_scan        boolean NOT NULL,
+    reading        jsonb,
+    vendor_id      text,
+    vendor_name    text,
+    invoice_number text,
+    number_key     text,
+    total          numeric(14,2),
+    po_number      text,
+    matches        jsonb,
+    summary        text NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS runs_number ON runs (vendor_id, number_key);
+CREATE TABLE IF NOT EXISTS run_pages (
+    run_id bigint NOT NULL REFERENCES runs,
+    page   integer NOT NULL,
+    width  integer NOT NULL,
+    height integer NOT NULL,
+    image  bytea NOT NULL,
+    PRIMARY KEY (run_id, page)
+);
+CREATE TABLE IF NOT EXISTS run_steps (
+    run_id      bigint NOT NULL REFERENCES runs,
+    position    integer NOT NULL,
+    key         text NOT NULL,
+    status      text NOT NULL DEFAULT 'waiting',
+    duration_ms numeric(12,1),
+    result      jsonb,
+    PRIMARY KEY (run_id, key)
+);
+CREATE TABLE IF NOT EXISTS run_events (
+    id     bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    run_id bigint NOT NULL REFERENCES runs,
+    at     timestamptz NOT NULL DEFAULT clock_timestamp(),
+    text   text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS decisions (
+    run_id           bigint PRIMARY KEY REFERENCES runs,
+    decision         text NOT NULL CHECK (decision IN ('approved','rejected')),
+    name             text NOT NULL,
+    reason           text NOT NULL,
+    number_confirmed boolean NOT NULL,
+    decided_at       timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS balance_changes (
+    run_id      bigint NOT NULL REFERENCES runs,
+    po_number   text NOT NULL,
+    line_number integer NOT NULL,
+    description text NOT NULL,
+    unit        text NOT NULL,
+    unit_price  numeric(12,2) NOT NULL,
+    left_before numeric(12,2) NOT NULL,
+    left_after  numeric(12,2) NOT NULL,
+    PRIMARY KEY (run_id, line_number)
+);

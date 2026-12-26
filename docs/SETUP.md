@@ -1,12 +1,13 @@
 # Putting the app online
 
-You need about 20 minutes and two free accounts. You will set two private values, both typed only into
-Render's settings:
+You need about 20 minutes and three free accounts: Neon, Render and Google AI Studio. You will set three
+private values, all typed only into Render's settings:
 
 - `DATABASE_URL`: the address of your database, which includes its password
 - `ACCESS_CODE`: the code that goes in the link you share
+- `GEMINI_API_KEY`: your key from Google AI Studio, used to read invoices
 
-Keep both out of chat, email and GitHub. Button names may differ slightly if a provider has changed its screens.
+Keep all three out of chat, email and GitHub. Button names may differ slightly if a provider has changed its screens.
 
 ## Before you start
 Merge the Stage 1 branch into `main` on GitHub. Render will publish whatever is on `main`.
@@ -16,7 +17,7 @@ Merge the Stage 1 branch into `main` on GitHub. Render will publish whatever is 
 2. Create a project:
    - Name: `invoice-processing`
    - Postgres version: leave as suggested
-   - Region: **AWS US West 2 (Oregon)**, to match Render below
+   - Region: **AWS Asia Pacific 1 (Singapore)**, to match Render below
 3. On the project page, select **Connect**.
 4. Make sure **Connection pooling** is on. The address should include `-pooler`.
 5. Show the password if it is hidden, then copy the whole address. It starts with `postgresql://`.
@@ -37,7 +38,7 @@ this code will be visible in the link you share.
    | Name | Your choice; it becomes part of the web address |
    | Language | Python 3 |
    | Branch | `main` |
-   | Region | Oregon (US West) |
+   | Region | Singapore (Southeast Asia) |
    | Root Directory | Leave blank |
    | Build Command | `pip install -r requirements.txt` |
    | Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-access-log` |
@@ -49,6 +50,7 @@ this code will be visible in the link you share.
    |---|---|
    | `DATABASE_URL` | The address copied from Neon |
    | `ACCESS_CODE` | The code you chose |
+   | `GEMINI_API_KEY` | Your Gemini key |
 
 6. Under **Advanced**, set **Health Check Path** to `/healthz`.
 7. Select **Deploy Web Service** and wait until it shows **Live**.
@@ -60,22 +62,25 @@ Your link is the Render address followed by `/?code=` and your code:
 
     https://YOUR-APP.onrender.com/?code=YOUR-CODE
 
-1. Open the link. You should see 11 purchase orders, and the code should vanish from the address bar.
-2. Select **PO-1007**. It should show 10 chairs and 5 desks, with $3,500.00 left to bill.
-3. Select **Reset demo**, then **Yes, reset it**. A green message should appear and the "Data loaded" time
-   should change.
-4. Open the address without the code in a private window. You should be refused.
-5. In Render, choose **Manual Deploy**, then **Restart service**. Reload the page: the "Data loaded" time
-   should be the same as after your reset. That proves the data is in Neon and survives a restart.
+1. Open the link. You should see the dashboard, and the code should vanish from the address bar.
+2. Select **Reset demo**, then **Clear and reset**, to start clean.
+3. Select **Process invoice**, then **Harbor Paper**. The reading takes a few seconds, then every check should pass.
+4. Select **Review and decide**, enter a name and approve. PO-1001 should go from $1,080.00 to $0.00, with a note
+   that the new balance was read back.
+5. Process Harbor Paper again. It should need review, because the invoice number was already used.
+6. In Render, choose **Manual Deploy**, then **Restart service**. Your invoices should still be in **Invoice history**.
+7. Open the address without the code in a private window. You should be refused.
 
 ## If something goes wrong
 
 | What you see | What to do |
 |---|---|
 | A long wait on first visit | Normal. The free app sleeps after 15 idle minutes and takes about a minute to wake |
-| "Setup isn't finished" | The page says which of the two settings is missing or unsuitable. Fix it in Render under **Environment** |
+| "Setup isn't finished" | The page says which setting is missing or unsuitable. Fix it in Render under **Environment** |
 | "The database isn't responding correctly" | Copy the address from Neon again, checking it is complete and has no quotes or spaces |
 | "That link doesn't work" | The code in the link doesn't match `ACCESS_CODE` |
+| "Gemini refused the request" | Check `GEMINI_API_KEY` in Render, then select **Retry** on the invoice |
+| "Gemini's free usage limit has been reached" | Wait a minute and retry. If it still fails, the daily limit is probably used up |
 | The deploy fails | Copy the last lines of the Render log into our chat, after checking they contain no password |
 
 To change the access code, edit `ACCESS_CODE` in Render. Every older link stops working once it restarts.

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Process invoice | Invoice desk{% endblock %}
+{% block main %}
+<header class="head"><div><h1>Process an invoice</h1><p class="soft">We'll read it, run the checks and recommend what to do. You make the decision.</p></div></header>
+<p class="notice bad" role="alert" id="problem"{% if not problem %} hidden{% endif %}>{{ problem }}</p>
+<div class="choose">
+  <form method="post" action="/process" enctype="multipart/form-data" id="upload">
+    <label class="drop" id="drop">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v4h16v-4"/></svg>
+      <b>Drop an invoice PDF here</b><span class="soft">or select to choose a file. Up to 5 MB and 10 pages.</span>
+      <input type="file" name="file" accept="application/pdf,.pdf" required>
+      <span class="busy" hidden><i class="spin"></i><b>Uploading your invoice</b></span>
+    </label>
+    <noscript><button class="btn">Process invoice</button></noscript>
+    <p class="soft sm">Please use fictional invoices only. Google's free Gemini service reads them and may use them to improve its products.</p>
+  </form>
+  <section><h2>Or try a sample</h2>
+    <div class="card samples">{% for s in samples %}
+      <form method="post" action="/process"><button name="sample" value="{{ s.file }}"><span><b>{{ s.name }}</b><span class="soft sm block">{{ s.about }}</span></span><i aria-hidden="true">→</i></button></form>
+    {% endfor %}</div></section>
+</div>
+{% endblock %}

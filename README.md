@@ -3,8 +3,8 @@
 A web app for an accounts payable (AP) team. Upload a vendor invoice PDF, watch each check run, and get a
 clear recommendation with reasons. A person makes the final decision.
 
-**Status:** Stage 1 (foundations) is built and awaiting sign-off. The app shows live PO balances, with an
-access link and a demo reset. It does not read invoices yet.
+**Status:** the happy path works end to end. Five sample invoices go from upload to an updated PO balance, using
+real Gemini readings and real checks. Edge cases are next and have not been built.
 
 To put it online, follow [docs/SETUP.md](docs/SETUP.md).
 
@@ -15,10 +15,10 @@ To put it online, follow [docs/SETUP.md](docs/SETUP.md).
 | 1 | Upload | Person | Is this a readable PDF? | Error |
 | 2 | Extract | AI, then code | Are all the required details there? | Needs review |
 | 3 | Vendor | Code | Is this an approved vendor? | Needs review |
-| 4 | Totals and tax | Code | Do the lines, tax and total add up? | Needs review |
+| 4 | Totals and tax | Code | Do the lines, tax and total add up, at the invoice's own tax rate? | Needs review |
 | 5 | Repeat check | Code | Is this invoice number new for this vendor? | Needs review |
 | 6 | Find PO | Code | Is there an open PO for this vendor? | Needs review |
-| 7 | Match to PO | AI suggests, code verifies | Do the items and prices agree, within what's left? | Needs review |
+| 7 | Match to PO | AI suggests, code verifies | Do the items, prices and tax rate agree with the PO, within what's left? | Needs review |
 | 8 | Recommend | Code | Did every check pass? | Needs review |
 | 9 | Decide | Person | Approve or reject? | PO unchanged |
 | 10 | Update PO | Code | Did the new balance save? | Error |
@@ -35,6 +35,15 @@ A technical failure at any step shows an error, never a recommendation to approv
 | Any failed check means "Needs review", with reason, owner and question | The reviewer knows what to do next |
 | Errors never lead to approval | A broken check is not a passed check |
 | POs and vendors load from CSV | The brief describes POs kept in a spreadsheet |
+| One AI reading per invoice, using `gemini-3.5-flash-lite` | On the worst test scan, two models misread the tax ID identically, so a second reading would have agreed with the mistake. Our vendor file catches it |
+| For scans, the reviewer confirms the invoice number against a close-up | Nothing in our records can catch a misread invoice number |
+| The PDF's own text must contain each key value the AI reads | A value the AI invented would not be there |
+| Code converts printed amounts and dates, and checks them against the AI's version | In testing, the AI once copied an amount correctly but converted it wrongly |
+| AI sees item descriptions but not prices when matching wording | Price stays an independent check on its suggestion |
+| Everything is checked again at the moment of approval | Another invoice may have used up the PO in the meantime |
+| The new balance is read back after saving | "Saved" is shown only when it is confirmed |
+| A reason is required to reject, optional to approve | Compulsory reasons on approvals become "ok" |
+| Reset also clears invoices and saved PDFs | Otherwise the repeat check would flag the same sample next time |
 | Zero running cost | Suits a case study using fictional data |
 | CSVs supply the starting data; the database holds live balances | Balances must survive restarts, and an approval must not rewrite the source files |
 | A "Reset demo" button restores the starting data | Without it, running the same invoice twice is correctly flagged as a repeat |
@@ -42,6 +51,8 @@ A technical failure at any step shows an error, never a recommendation to approv
 | An AI wording match on an item counts only if code confirms price and remaining quantity | AI suggests; the numbers decide |
 | The expected tax rate is stored on the PO | The rate is checked against our record, not just the invoice's own maths |
 | "Needs review" invoices cannot be approved yet | Overrides need their own rules, to be designed with the edge cases |
+| The AI sees page images only, never the file name or hidden PDF details | The reading comes from what is printed, and scans work the same way |
+| PDFs and results are saved in the database | Free hosting loses local files on restart |
 | Access code included in the shared link | Reviewers open the app in one click; strangers cannot use up the free AI limit |
 | The live view shows each check as it actually finishes, with its real time | No simulated progress or added delays |
 | Each check's result and evidence stay visible after the run | The decision can be explained later, not just watched live |
@@ -53,7 +64,13 @@ A technical failure at any step shows an error, never a recommendation to approv
 ## Assumptions
 
 - All vendors, POs and invoices are fictional.
-- One currency (USD) and one PO per invoice.
+- One currency (USD) and one PO per invoice. A "$" sign is read as USD.
+- A date like 12/01/2026 is read as month/day/year, and the evidence says so.
+- Amounts must agree to the cent after rounding. There is no tolerance yet; that belongs with the edge cases.
+- An invoice number counts as repeated if the same vendor's invoice is approved or was uploaded earlier and is
+  still waiting. Rejected invoices don't count, so a corrected copy can be sent again.
+- A vendor whose name matches exactly passes even if the invoice shows no tax ID. A tax ID that differs from our
+  record never passes.
 - PO amounts are before tax, so invoices are matched to POs before tax.
 - The brief has no goods-received data. We store quantity received on each PO line, but no check uses it
   yet, so the app confirms what was ordered, not what was delivered.
@@ -68,6 +85,10 @@ A technical failure at any step shows an error, never a recommendation to approv
 
 - **Shared demo data:** everyone with the link sees and changes the same data. If two people use the demo at
   once, one person's approval or reset affects the other. Separate workspaces would fix this.
+- **PO numbers must be printed:** without one, the app asks which PO applies. It does not search for likely ones.
+- **Monthly quantity isn't enforced:** for PO-1005 the app checks the service dates and quantity left, not
+  "4 visits a month".
+- **Small accuracy sample:** the AI reading has been tested on five clean samples and a few degraded scans.
 - **Sleep on free hosting:** the app sleeps when idle, so the first visit can take about a minute.
 
 ## Test invoices
@@ -84,25 +105,17 @@ All five are happy-path invoices and should be recommended for approval.
 
 ## Build stages
 
-1. **Foundations:** starting data, two test PDFs, answer key, database, access code, reset, live on Render
-2. **Read:** upload and extract
-3. **Check:** live checks and recommendation
-4. **Decide:** approve or reject, then update the PO
-5. **Happy-path variety:** BrightDesk, then the three further invoices
-6. **Dashboard and polish**
-7. **Edge cases, then demo**
-
-## Proposed, awaiting confirmation
-
-- **Tolerance:** a one-cent rounding allowance on totals; no price or quantity tolerance.
-- **Checking scans:** one AI reading or two. Stage 2 will test both on scans and recommend one with evidence.
+1. **Foundations:** done
+2. **Read, check and decide** (Stages 2 to 4 together): done
+3. **Happy-path variety** (Stage 5): done
+4. **Edge cases, then demo:** next, once their design is agreed
 
 ## Project layout
 
 | Folder | Contents |
 |---|---|
 | `data/` | Starting vendors, POs and PO lines (CSV) |
-| `samples/invoices/` | Test invoice PDFs, created by `tools/make_invoices.py` |
+| `samples/` | Test invoice PDFs, created by `tools/make_invoices.py`, and the sample list |
 | `app/` | The web app |
 | `tests/` | Automated tests, and the answer key in `tests/answer_key/` |
 
@@ -122,4 +135,10 @@ Tests wipe the database they use, so they refuse to run against anything but thi
 
 ```bash
 TEST_DATABASE_URL=postgresql://postgres@localhost:5432/invoice_test python -m pytest
+```
+
+To compare real Gemini readings with the answer key (uses the free daily allowance):
+
+```bash
+python -m tests.live_check
 ```

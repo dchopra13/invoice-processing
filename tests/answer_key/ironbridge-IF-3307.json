@@ -1,0 +1,65 @@
+{
+  "file": "ironbridge-IF-3307.pdf",
+  "extracted": {
+    "vendor_name": "IRONBRIDGE FACILITIES",
+    "vendor_tax_id": "00-5903417",
+    "invoice_number": "IF-3307",
+    "invoice_date": "2026-11-30",
+    "due_date": "2026-12-30",
+    "po_number": "PO-1005",
+    "currency": "USD",
+    "lines": [
+      {
+        "description": "Office cleaning visit",
+        "quantity": "4",
+        "unit_price": "120.00",
+        "line_total": "480.00"
+      }
+    ],
+    "subtotal": "480.00",
+    "tax_rate": "0.08",
+    "tax_amount": "38.40",
+    "total": "518.40",
+    "service_start": "2026-11-01",
+    "service_end": "2026-11-30",
+    "bank": {
+      "bank_name": "Larkhaven Bank",
+      "routing_number": "990000114",
+      "account_number": "4400962371"
+    }
+  },
+  "checks": {
+    "extract": "pass",
+    "vendor": "pass",
+    "totals_and_tax": "pass",
+    "repeat_invoice": "pass",
+    "find_po": "pass",
+    "match_po": "pass"
+  },
+  "vendor_id": "V-004",
+  "matched_po": "PO-1005",
+  "line_matches": [
+    {
+      "invoice_line": 1,
+      "po_line": 1
+    }
+  ],
+  "explained_differences": [
+    "part_billing"
+  ],
+  "recommendation": "approve",
+  "reviewer_must_confirm_number": true,
+  "po_after_approval": {
+    "remaining": [
+      {
+        "po_line": 1,
+        "quantity": "8"
+      },
+      {
+        "po_line": 2,
+        "quantity": "2"
+      }
+    ],
+    "remaining_value": "1560.00"
+  }
+}
