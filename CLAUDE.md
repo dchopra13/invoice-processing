@@ -7,7 +7,8 @@ Assumptions, proposals and open questions live in `README.md`. Keep it current w
 
 ## Current scope
 Happy path only. **Do not build edge cases** until the happy path works end to end and the user has agreed
-their design. Build the exact-match invoice first, then the BrightDesk invoice.
+their design. Build the exact-match invoice first, then the BrightDesk invoice. By the end of Stage 5, add
+three more happy-path invoices: tax-inclusive prices, a clear scan, and a multi-page invoice.
 
 Flow: upload > extract > check vendor > check totals and tax > check for a repeated invoice number >
 find the PO > match against what's left on it > recommend > a person approves > update the PO balance
@@ -26,7 +27,18 @@ and confirm it saved.
 - Only a person can approve or reject. The app does not make payments.
 - For now, any failed check means "Needs review", with the reason, an owner and a specific question.
 - If something breaks, show an error. Never recommend approval by default.
-- Fictional data only. POs and vendors load from CSV files.
+- Fictional data only. CSVs supply the starting POs and vendors; the database holds live balances.
+  A "Reset demo" button restores the starting data.
+- The exact-match invoice has its own vendor and PO, so it never uses up PO-1007.
+- A differently worded vendor name passes only if the tax ID matches our records.
+- "Needs review" invoices cannot be approved yet. Override rules come with the edge cases.
+- Store vendor alternative names, bank details, phone, and PO quantity received, but build no checks on
+  them yet.
+- The live run view shows each check as it actually finishes.
+- Extraction checks must work on scans, which have no text to search.
+- Expected values and outcomes for test invoices live outside the app. App code must never read them.
+- Stack: Python (FastAPI), Gemini API free tier, Neon Postgres, Render.
+- The access code is included in the shared link. Never commit the code or the full link.
 - Running costs stay at zero.
 - API keys never go in chat, code, commits or logs. Use environment variables or a secrets store.
 
