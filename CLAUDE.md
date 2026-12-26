@@ -34,8 +34,16 @@ and confirm it saved.
 - "Needs review" invoices cannot be approved yet. Override rules come with the edge cases.
 - Store vendor alternative names, bank details, phone, and PO quantity received, but build no checks on
   them yet.
-- The live run view shows each check as it actually finishes.
-- Extraction checks must work on scans, which have no text to search.
+- The live run view shows each check as it actually finishes, with real timings. Each check's result and
+  evidence stay visible after the run.
+- Every invoice prints bank details matching the vendor file. Extract and store them from Stage 2; do not
+  check them yet.
+- PO-1005 is a monthly service (4 visits a month, 3 months). The Stage 5 scan bills November only: 4 visits,
+  $480 + $38.40 tax = $518.40, with the service period shown.
+- PO-1009 stays open and unbilled. No happy-path invoice uses it.
+- PO-1002 and PO-1011 keep identical item wording and price, for a later edge case.
+- Extraction checks must work on scans, which have no text to search. Stage 2 tests one AI reading against
+  two on scans and recommends one with evidence.
 - Expected values and outcomes for test invoices live outside the app. App code must never read them.
 - Stack: Python (FastAPI), Gemini API free tier, Neon Postgres, Render.
 - The access code is included in the shared link. Never commit the code or the full link.
@@ -49,3 +57,6 @@ and confirm it saved.
 - Commit working code after each stage.
 - Challenge the user's decisions when there is a better approach.
 - Do not treat a "Proposed" item in `README.md` as decided until the user confirms it.
+
+## Tests
+Run `python -m pytest` with `TEST_DATABASE_URL` set to a local Postgres database. The tests wipe it.

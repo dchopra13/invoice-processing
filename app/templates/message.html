@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block main %}
+<section class="message">
+  <h1>{{ title }}</h1>
+  {% if details|length > 1 %}<ul>{% for d in details %}<li>{{ d }}</li>{% endfor %}</ul>
+  {% else %}<p>{{ details[0] }}</p>{% endif %}
+  <p><a href="/">Try again</a></p>
+</section>
+{% endblock %}

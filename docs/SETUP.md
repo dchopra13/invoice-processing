@@ -1,0 +1,81 @@
+# Putting the app online
+
+You need about 20 minutes and two free accounts. You will set two private values, both typed only into
+Render's settings:
+
+- `DATABASE_URL`: the address of your database, which includes its password
+- `ACCESS_CODE`: the code that goes in the link you share
+
+Keep both out of chat, email and GitHub. Button names may differ slightly if a provider has changed its screens.
+
+## Before you start
+Merge the Stage 1 branch into `main` on GitHub. Render will publish whatever is on `main`.
+
+## Part 1: Neon (the database)
+1. Go to https://neon.com and sign up. Choose the **Free** plan.
+2. Create a project:
+   - Name: `invoice-processing`
+   - Postgres version: leave as suggested
+   - Region: **AWS US West 2 (Oregon)**, to match Render below
+3. On the project page, select **Connect**.
+4. Make sure **Connection pooling** is on. The address should include `-pooler`.
+5. Show the password if it is hidden, then copy the whole address. It starts with `postgresql://`.
+6. Keep that page open for Part 3. You don't need to create any tables; the app does that.
+
+## Part 2: Choose your access code
+Use at least 12 characters: letters, digits, hyphens and underscores only. Don't reuse a password, because
+this code will be visible in the link you share.
+
+## Part 3: Render (the website)
+1. Go to https://render.com and sign up with GitHub.
+2. Select **New**, then **Web Service**.
+3. Connect the `invoice-processing` repository. If it isn't listed, give Render access to it when asked.
+4. Fill in:
+
+   | Setting | Value |
+   |---|---|
+   | Name | Your choice; it becomes part of the web address |
+   | Language | Python 3 |
+   | Branch | `main` |
+   | Region | Oregon (US West) |
+   | Root Directory | Leave blank |
+   | Build Command | `pip install -r requirements.txt` |
+   | Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-access-log` |
+   | Instance Type | **Free** |
+
+5. Under **Environment Variables**, add:
+
+   | Name | Value |
+   |---|---|
+   | `DATABASE_URL` | The address copied from Neon |
+   | `ACCESS_CODE` | The code you chose |
+
+6. Under **Advanced**, set **Health Check Path** to `/healthz`.
+7. Select **Deploy Web Service** and wait until it shows **Live**.
+
+`--no-access-log` stops the app writing your access link into its own logs.
+
+## Part 4: Check it works
+Your link is the Render address followed by `/?code=` and your code:
+
+    https://YOUR-APP.onrender.com/?code=YOUR-CODE
+
+1. Open the link. You should see 11 purchase orders, and the code should vanish from the address bar.
+2. Select **PO-1007**. It should show 10 chairs and 5 desks, with $3,500.00 left to bill.
+3. Select **Reset demo**, then **Yes, reset it**. A green message should appear and the "Data loaded" time
+   should change.
+4. Open the address without the code in a private window. You should be refused.
+5. In Render, choose **Manual Deploy**, then **Restart service**. Reload the page: the "Data loaded" time
+   should be the same as after your reset. That proves the data is in Neon and survives a restart.
+
+## If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| A long wait on first visit | Normal. The free app sleeps after 15 idle minutes and takes about a minute to wake |
+| "Setup isn't finished" | The page says which of the two settings is missing or unsuitable. Fix it in Render under **Environment** |
+| "The database isn't responding correctly" | Copy the address from Neon again, checking it is complete and has no quotes or spaces |
+| "That link doesn't work" | The code in the link doesn't match `ACCESS_CODE` |
+| The deploy fails | Copy the last lines of the Render log into our chat, after checking they contain no password |
+
+To change the access code, edit `ACCESS_CODE` in Render. Every older link stops working once it restarts.

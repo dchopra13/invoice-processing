@@ -1,0 +1,70 @@
+{
+  "file": "harbor-paper-HP-20418.pdf",
+  "extracted": {
+    "vendor_name": "Harbor Paper Co",
+    "vendor_tax_id": "00-4182736",
+    "invoice_number": "HP-20418",
+    "invoice_date": "2026-12-01",
+    "due_date": "2026-12-31",
+    "po_number": "PO-1001",
+    "currency": "USD",
+    "lines": [
+      {
+        "description": "Copy paper, letter size, 20 lb",
+        "quantity": "20",
+        "unit_price": "45.00",
+        "line_total": "900.00"
+      },
+      {
+        "description": "Envelopes, #10 white, box of 500",
+        "quantity": "10",
+        "unit_price": "18.00",
+        "line_total": "180.00"
+      }
+    ],
+    "subtotal": "1080.00",
+    "tax_rate": "0.08",
+    "tax_amount": "86.40",
+    "total": "1166.40",
+    "bank": {
+      "bank_name": "Larkhaven Bank",
+      "routing_number": "990000114",
+      "account_number": "4400718205"
+    }
+  },
+  "checks": {
+    "extract": "pass",
+    "vendor": "pass",
+    "totals_and_tax": "pass",
+    "repeat_invoice": "pass",
+    "find_po": "pass",
+    "match_po": "pass"
+  },
+  "vendor_id": "V-001",
+  "matched_po": "PO-1001",
+  "line_matches": [
+    {
+      "invoice_line": 1,
+      "po_line": 1
+    },
+    {
+      "invoice_line": 2,
+      "po_line": 2
+    }
+  ],
+  "explained_differences": [],
+  "recommendation": "approve",
+  "po_after_approval": {
+    "remaining": [
+      {
+        "po_line": 1,
+        "quantity": "0"
+      },
+      {
+        "po_line": 2,
+        "quantity": "0"
+      }
+    ],
+    "remaining_value": "0.00"
+  }
+}

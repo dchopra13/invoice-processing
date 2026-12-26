@@ -1,0 +1,12 @@
+po_number,vendor_id,status,order_date,currency,tax_rate,owner_name,owner_email,service_start,service_end
+PO-1001,V-001,open,2026-10-12,USD,0.08,Priya Nair,priya.nair@aldervale.example,,
+PO-1002,V-001,open,2026-10-14,USD,0.08,Priya Nair,priya.nair@aldervale.example,,
+PO-1003,V-002,closed,2026-10-19,USD,0.08,Marcus Bell,marcus.bell@aldervale.example,,
+PO-1004,V-003,open,2026-10-22,USD,0.08,Elena Ortiz,elena.ortiz@aldervale.example,,
+PO-1005,V-004,open,2026-10-26,USD,0.08,Marcus Bell,marcus.bell@aldervale.example,2026-11-01,2027-01-31
+PO-1006,V-005,open,2026-11-03,USD,0.08,Tom Fischer,tom.fischer@aldervale.example,,
+PO-1007,V-002,open,2026-11-10,USD,0.08,Marcus Bell,marcus.bell@aldervale.example,,
+PO-1008,V-002,open,2026-11-13,USD,0.08,Marcus Bell,marcus.bell@aldervale.example,,
+PO-1009,V-003,open,2026-11-16,USD,0.08,Elena Ortiz,elena.ortiz@aldervale.example,,
+PO-1010,V-005,closed,2026-11-19,USD,0.08,Tom Fischer,tom.fischer@aldervale.example,,
+PO-1011,V-001,open,2026-11-24,USD,0.08,Priya Nair,priya.nair@aldervale.example,,
