@@ -21,6 +21,19 @@ and confirm it saved.
 - Expected: recommended for approval, with every difference explained
 - After approval: 4 chairs ($600 before tax) left on PO-1007
 
+### Current build: Stages 2-4 together
+Take the Harbor Paper invoice from upload to approval with a real Gemini reading and real checks, inside the
+designed interface. Screens: dashboard, process invoice, live run, decision, invoice history, purchase orders,
+vendors. Design references are in `docs/mockups/`.
+- Calm finance product: side navigation, one accent colour, consistent status colours with text labels.
+- Design empty, loading and error states. No fake data, fake delays or buttons that do nothing.
+- Must work at laptop screen-share size and be usable on a phone. Do not copy Zamp's branding.
+- Read only the uploaded PDF: never the file name, metadata or answer key. Show where each important value
+  came from. Leave missing or unclear values blank and flag them.
+- If Gemini fails or hits its limit: clear error, Retry button, never a recommendation to approve.
+- Save the PDF and results in the database, because Render loses local files on restart.
+- Test in a real browser with a real Gemini reading.
+
 ## Design decisions
 - AI reads the invoice and helps match wording. Code does the maths and makes the recommendation.
 - Missing or unclear information is flagged, never guessed.

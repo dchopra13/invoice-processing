@@ -3,7 +3,8 @@
 A web app for an accounts payable (AP) team. Upload a vendor invoice PDF, watch each check run, and get a
 clear recommendation with reasons. A person makes the final decision.
 
-**Status:** Stage 1 (foundations) is built and awaiting sign-off. The app shows live PO balances, with an
+**Status:** Stage 1 (foundations) is live. Stages 2 to 4 will be built together in a redesigned interface;
+the design is awaiting sign-off (see `docs/mockups/`). The app shows live PO balances, with an
 access link and a demo reset. It does not read invoices yet.
 
 To put it online, follow [docs/SETUP.md](docs/SETUP.md).
@@ -42,6 +43,8 @@ A technical failure at any step shows an error, never a recommendation to approv
 | An AI wording match on an item counts only if code confirms price and remaining quantity | AI suggests; the numbers decide |
 | The expected tax rate is stored on the PO | The rate is checked against our record, not just the invoice's own maths |
 | "Needs review" invoices cannot be approved yet | Overrides need their own rules, to be designed with the edge cases |
+| The AI sees page images only, never the file name or hidden PDF details | The reading comes from what is printed, and scans work the same way |
+| PDFs and results are saved in the database | Free hosting loses local files on restart |
 | Access code included in the shared link | Reviewers open the app in one click; strangers cannot use up the free AI limit |
 | The live view shows each check as it actually finishes, with its real time | No simulated progress or added delays |
 | Each check's result and evidence stay visible after the run | The decision can be explained later, not just watched live |
@@ -85,17 +88,24 @@ All five are happy-path invoices and should be recommended for approval.
 ## Build stages
 
 1. **Foundations:** starting data, two test PDFs, answer key, database, access code, reset, live on Render
-2. **Read:** upload and extract
-3. **Check:** live checks and recommendation
-4. **Decide:** approve or reject, then update the PO
+2. **Read, check and decide** (Stages 2 to 4, built together): the Harbor Paper invoice from upload to
+   approval, inside the full interface
 5. **Happy-path variety:** BrightDesk, then the three further invoices
-6. **Dashboard and polish**
+6. **Polish**
 7. **Edge cases, then demo**
 
 ## Proposed, awaiting confirmation
 
 - **Tolerance:** a one-cent rounding allowance on totals; no price or quantity tolerance.
-- **Checking scans:** one AI reading or two. Stage 2 will test both on scans and recommend one with evidence.
+- **Model:** `gemini-3.5-flash-lite`. It read 8 of 9 test images perfectly in 4 to 6 seconds, including scans.
+  Two larger models timed out and a third was overloaded.
+- **Checking scans:** one AI reading, then checks against our own records and the invoice's maths. On the worst
+  test scan, two models misread the tax ID identically, so a second reading would have agreed with the
+  mistake. The vendor file catches it. This was a small test. Remaining risk: a misread invoice number has
+  nothing to be checked against, so the reviewer sees where it was read on the page.
+- **Tax rate:** the totals step uses the rate printed on the invoice; the match step compares it with the PO.
+- **Reason for a decision:** required to reject, optional to approve.
+- **Reset demo:** also clears invoice history and saved PDFs.
 
 ## Project layout
 
