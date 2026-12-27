@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from psycopg.types.json import Jsonb
 
-from . import database, runs
+from . import checks, database, runs
 
 
 class Refused(Exception):
@@ -96,7 +96,13 @@ def _choose_po(problem, name, reason, details):
     return True, f"{name} chose {details['po']}" + (f". {reason}" if reason else "")
 
 
-RESOLVERS = {"choose_po": _choose_po}
+def _accept(problem, name, reason, details):
+    if not reason:
+        raise Refused("Please give a reason for accepting this.")
+    return True, f"{name} accepted: {problem['title']}. {reason}"
+
+
+RESOLVERS = {"choose_po": _choose_po, "accept": _accept}
 
 
 def _update_balance(conn, run):
@@ -109,15 +115,27 @@ def _update_balance(conn, run):
     lines = {line["line_number"]: line for line in conn.execute(
         "SELECT * FROM po_lines WHERE po_number = %s ORDER BY line_number FOR UPDATE", [run["po_number"]]).fetchall()}
     billed = {m["line_number"]: Decimal(m["quantity"]) for m in run["matches"]}
+    increases = {m["line_number"]: Decimal(m.get("increase", 0)) for m in run["matches"]}
+    _check_price_limit(conn, run, lines, sum(increases.values()))
     for number, line in lines.items():
         change = _change(line, billed.get(number, Decimal(0)))
         if change["left_after"] < 0:
             raise Refused(f"Another invoice has since used up {run['po_number']}. Nothing was changed. Reject this one, or check it with the PO owner.")
         conn.execute("UPDATE po_lines SET quantity_billed = quantity_billed + %s WHERE po_number = %s AND line_number = %s",
                      [billed.get(number, Decimal(0)), run["po_number"], number])
-        conn.execute("""INSERT INTO balance_changes (run_id, po_number, line_number, description, unit, unit_price, left_before, left_after)
-                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
-                     [run["id"], run["po_number"], number, *(change[k] for k in ("description", "unit", "unit_price", "left_before", "left_after"))])
+        conn.execute("""INSERT INTO balance_changes (run_id, po_number, line_number, description, unit, unit_price, left_before, left_after, price_increase)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+                     [run["id"], run["po_number"], number, *(change[k] for k in ("description", "unit", "unit_price", "left_before", "left_after")), increases.get(number, 0)])
+
+
+def _check_price_limit(conn, run, lines, rise):
+    """Another approval may have used up the allowance since the checks ran. Accepted increases have already been agreed."""
+    if not rise or conn.execute("SELECT 1 FROM resolutions WHERE run_id = %s AND resolves AND problem_key LIKE 'price%%'", [run["id"]]).fetchone():
+        return
+    spent = sum((h["increase"] for h in runs.approved_history(conn, run["po_number"])), Decimal(0))
+    value = sum(line["quantity_ordered"] * line["unit_price"] for line in lines.values())
+    if spent + rise > min(checks.cents(value * checks.PRICE_ALLOWANCE), Decimal(100)):
+        raise Refused(f"Price increases on {run['po_number']} have since reached the limit. Nothing was changed. Check this invoice again.")
 
 
 def confirm_saved(run_id):

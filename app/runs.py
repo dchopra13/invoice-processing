@@ -186,10 +186,11 @@ class _Worker:
         net = self.step("totals", lambda: checks.check_totals(inv))
         order = self.step("po", lambda: self.find_po(inv, vendor))
         self.save(po_number=order and order["po_number"], po_inferred=bool(order and not inv.get("po_number")), wording=Jsonb(self.wording.entries))
-        matches = self.step("match", lambda: checks.check_match(inv, order, net, wording=self.wording))
+        history = approved_history(conn, order["po_number"]) if order else []
+        bill = self.step("match", lambda: checks.check_match(inv, order, net, wording=self.wording, history=history))
         self.save(wording=Jsonb(self.wording.entries))
         self.step("repeat", lambda: (checks.check_repeat(inv, vendor, find_repeat(conn, run_id, vendor, inv.get("invoice_number"))), None))
-        self.finish(matches, net)
+        self.finish(bill, net)
 
     def stop_here(self, inv):
         """Not an invoice, so nothing else is worth checking."""
@@ -198,15 +199,15 @@ class _Worker:
                 self.step(key, lambda: (checks.Result(checks.NOT_RUN, "Not checked", "Not checked, because this isn't an invoice."), None))
         self.finish(None, None)
 
-    def finish(self, matches, net):
+    def finish(self, bill, net):
         """Recommend, then save the outcome. Only a run with nothing left to resolve can become ready."""
         conn, run_id = self.conn, self.run_id
         self.step("recommend", lambda: (checks.recommend(self.results), None))
         verdict = self.results["recommend"]
-        ready = verdict["status"] in (checks.PASSED, checks.ACCEPTED) and matches is not None
+        ready = verdict["status"] in (checks.PASSED, checks.ACCEPTED) and bill is not None
         problems = checks.all_problems(self.results)
         _event(conn, run_id, "Recommended for approval" if ready and not problems else verdict["finding"] if ready else f"Needs review. {verdict['reason']}")
-        self.save(matches=Jsonb(matches) if ready else None, summary=verdict["finding"] if ready else verdict["reason"], state="ready" if ready else "needs_review",
+        self.save(matches=Jsonb(bill["lines"]) if ready else None, charges=Jsonb(bill["charges"]) if ready and bill["charges"] else None, summary=verdict["finding"] if ready else verdict["reason"], state="ready" if ready else "needs_review",
                   net=net, problems=[p["code"] for p in problems], exceptions=len(problems) if ready else 0)
 
     def read(self, run):
@@ -236,6 +237,14 @@ class _Worker:
             order["lines"] = self.conn.execute("SELECT * FROM po_lines WHERE po_number = %s ORDER BY line_number", [order["po_number"]]).fetchall()
         result = checks.check_po(inv, vendor, order)
         return result, order if result.status == checks.PASSED else None
+
+
+def approved_history(conn, po_number):
+    """What approved invoices have already billed on a PO, and any price increases accepted with them."""
+    return conn.execute("""SELECT c.line_number, c.left_before - c.left_after AS quantity, c.price_increase AS increase, r.id AS run,
+                                  r.invoice_number AS number, to_char(d.decided_at, 'FMDD Mon YYYY') AS date
+        FROM balance_changes c JOIN runs r ON r.id = c.run_id JOIN decisions d ON d.run_id = r.id
+        WHERE c.po_number = %s AND r.state = 'approved' AND c.left_before <> c.left_after ORDER BY d.decided_at""", [po_number]).fetchall()
 
 
 def find_repeat(conn, run_id, vendor, number, approved_only=False):
@@ -283,7 +292,7 @@ def counts():
 def get(run_id):
     """Everything about one run except its files, or None."""
     with database.connect() as conn:
-        run = conn.execute(f"SELECT {SUMMARY_COLUMNS}, r.attempt, r.reading, r.matches FROM runs r LEFT JOIN decisions d ON d.run_id = r.id WHERE r.id = %s", [run_id]).fetchone()
+        run = conn.execute(f"SELECT {SUMMARY_COLUMNS}, r.attempt, r.reading, r.matches, r.charges FROM runs r LEFT JOIN decisions d ON d.run_id = r.id WHERE r.id = %s", [run_id]).fetchone()
         if not run:
             return None
         run["pages"] = conn.execute("SELECT page, width, height FROM run_pages WHERE run_id = %s ORDER BY page", [run_id]).fetchall()

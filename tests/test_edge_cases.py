@@ -13,7 +13,7 @@ from .helpers import BRIGHTDESK_WORDING
 
 ROOT = Path(__file__).resolve().parent.parent
 CASES = {c["file"]: c for c in json.loads((ROOT / "tests" / "edge_cases.json").read_text())}
-LEVELS_BUILT = (0, 1, 2)
+LEVELS_BUILT = (0, 1, 2, 3)
 BUILT = [f for f, c in CASES.items() if c["level"] in LEVELS_BUILT]
 
 
@@ -32,12 +32,12 @@ def wording_for(name):
 @pytest.fixture
 def upload(reviewer, monkeypatch):
     """Process a sample with its saved real reading, optionally changed."""
-    def go(name, change=None, wording=None):
+    def go(name, change=None, wording=None, carrier=None):
         answer = saved(name)
         if change:
             change(answer)
         fake_ai(monkeypatch, name, answer, wording_for(name) if wording is None else wording)
-        return finish(runs.create(name, path_of(name).read_bytes()))
+        return finish(runs.create(name, path_of(carrier or name).read_bytes()))
     return go
 
 
@@ -284,3 +284,125 @@ def test_ai_wording_finds_the_order_once_and_is_not_asked_again(upload, monkeypa
     monkeypatch.setattr(checks.check_match, "__defaults__", (wording,))
     run = finish(runs.create("x.pdf", path_of("ironbridge-IF-3307.pdf").read_bytes()))
     assert run["state"] == "ready" and run["po_number"] == "PO-1005" and len(asked) == 1
+
+
+# --- Level 3
+
+SCAN = "ironbridge-IF-3307.pdf"  # a scan has no text to contradict a changed reading
+
+
+@pytest.fixture
+def carpet(upload):
+    """An Ironbridge invoice for carpet cleans on PO-1005, with any lines, on its own date."""
+    def go(number, day, *lines, wording=None):
+        lines = lines or [("Carpet deep clean", 1, "300.00")]
+
+        def change(a):
+            net = sum(q * D(p) for _, q, p in lines)
+            tax = checks.cents(net * D("0.08"))
+            blank = {"value": None, "printed_text": None, "page": None, "box": None}
+            text = lambda v, printed=None: {**blank, "value": str(v), "printed_text": printed or str(v), "page": 1}
+            a["lines"] = [{"description": text(d), "quantity": text(q), "unit": blank, "unit_price": text(p, f"${p}"), "line_total": text(q * D(p), f"${q * D(p):,.2f}")} for d, q, p in lines]
+            for key, v in (("subtotal", net), ("tax_amount", tax), ("total", net + tax)):
+                a[key] = text(v, f"${v:,.2f}")
+            a["invoice_number"] = text(number)
+            a["invoice_date"] = a["service_start"] = a["service_end"] = text(f"2026-12-{day:02}", f"December {day}, 2026")
+        return upload(SCAN, change, wording=wording or {})
+    return go
+
+
+def test_the_excess_is_isolated_with_its_history(upload, approve, reviewer):
+    first = approve(upload("brightdesk-BD-2291.pdf"))
+    run = upload("brightdesk-BD-2318.pdf")
+    v = run["problems"][0]["visual"]
+    assert (v["ordered"], v["billed"], v["this"], v["left"], v["excess"], v["cost"]) == ("10.00", "6.00", "6", "4.00", "2.00", "300.0000")
+    assert [(h["number"], h["quantity"], h["run"]) for h in v["history"]] == [("BD-2291", "6.00", first["id"])]
+    page = reviewer.get(f"/runs/{run['id']}/decision").text
+    assert "10 ordered, 6 already billed, so 4 are left. This invoice bills 6. The excess is 2, worth $300.00" in page and "marcus.bell@aldervale.example" in page
+    response, _ = resolve(reviewer, run, "quantity", reason="Fine")
+    assert response.status_code == 409
+
+
+def test_the_last_four_chairs_finish_the_line(upload, approve):
+    approve(upload("brightdesk-BD-2291.pdf"))
+    approve(upload("brightdesk-BD-2326.pdf"))
+    assert left_on("PO-1007") == 0
+    assert codes(upload("brightdesk-BD-2318.pdf")) == ["quantity"]
+
+
+def test_the_same_item_on_two_lines_counts_together(carpet):
+    run = carpet("IF-1", 5, ("Carpet deep clean", 1, "300.00"), ("Carpet deep clean", 2, "300.00"))
+    assert codes(run) == ["quantity"] and run["problems"][0]["visual"]["this"] == "3"
+
+
+def test_a_small_increase_passes_with_a_note(upload, approve):
+    run = approve(upload("ironbridge-IF-3316.pdf"))
+    assert "$3.00 more than the PO price of $300.00. That's 1%" in " ".join(run["results"]["match"]["explained"])
+    assert [str(c["price_increase"]) for c in run["changes"] if c["left_before"] != c["left_after"]] == ["3.00"]
+
+
+@pytest.mark.parametrize("price, state", [("306.00", "ready"), ("306.01", "needs_review"), ("330.00", "needs_review"), ("294.00", "ready"), ("293.99", "needs_review")])
+def test_two_percent_either_way(carpet, price, state):
+    run = carpet("IF-2", 5, ("Carpet deep clean", 1, price))
+    assert run["state"] == state and (state == "ready" or codes(run) == ["price"])
+
+
+def test_a_reviewer_can_accept_a_price_with_a_reason_and_it_counts(carpet, approve, reviewer):
+    run = carpet("IF-3", 5, ("Carpet deep clean", 1, "338.00"))
+    response, _ = resolve(reviewer, run, "price")
+    assert response.status_code == 409 and "give a reason" in response.text
+    _, run = resolve(reviewer, run, "price", reason="Marcus agreed by phone")
+    assert run["state"] == "ready" and run["exceptions"] == 1
+    approve(run)
+    # $38 of the $40.80 limit is used, so a $3 rise that would pass alone is now held
+    run = carpet("IF-4", 12, ("Carpet deep clean", 1, "303.00"))
+    assert codes(run) == ["price"] and "over the limit" in run["problems"][0]["title"]
+
+
+def test_the_limit_is_checked_again_at_approval(carpet, approve, reviewer):
+    waiting = carpet("IF-5", 5, ("Carpet deep clean", 1, "303.00"))
+    big = carpet("IF-6", 12, ("Carpet deep clean", 1, "339.00"))
+    _, big = resolve(reviewer, big, "price", reason="Agreed")
+    approve(big)
+    refused = reviewer.post(f"/runs/{waiting['id']}/decision", data={"decision": "approved", "name": "Sam", "number_confirmed": "yes"})
+    assert refused.status_code == 409 and "reached the limit" in refused.text
+
+
+def test_ai_wording_needs_the_exact_price(carpet):
+    same = {1: (2, "Both clean carpets.")}
+    assert carpet("IF-7", 5, ("Rug and carpet wash", 1, "300.00"), wording=same)["state"] == "ready"
+    run = carpet("IF-8", 12, ("Rug and carpet wash", 1, "303.00"), wording=same)
+    assert codes(run) == ["match"] and run["problems"][0]["action"] == ""
+
+
+def test_only_the_fee_is_in_question_and_can_be_accepted(upload, approve, reviewer):
+    run = upload("ironbridge-IF-3324.pdf")
+    assert codes(run) == ["charge"] and "The rest of the invoice matches: Carpet deep clean" in run["problems"][0]["detail"]
+    _, run = resolve(reviewer, run, "charge", reason="Weekend visit was our request")
+    assert run["state"] == "ready" and run["charges"] == [{"description": "Weekend call-out fee", "amount": "45.00"}]
+    run = approve(run)
+    assert left_on("PO-1005", 2) == 1 and sum(c["price_increase"] for c in run["changes"]) == 0  # the fee uses no price allowance
+    assert "Weekend visit was our request" in reviewer.get(f"/runs/{run['id']}/decision").text
+
+
+def test_accepting_one_problem_leaves_the_others(carpet, reviewer):
+    run = carpet("IF-9", 5, ("Carpet deep clean", 3, "300.00"), ("Weekend call-out fee", 1, "45.00"))
+    assert codes(run) == ["quantity", "charge"]
+    _, run = resolve(reviewer, run, "charge", reason="Agreed")
+    assert run["state"] == "needs_review" and codes(run) == ["quantity"]
+
+
+def test_a_resolution_stops_counting_if_the_problem_changes(carpet, reviewer):
+    run = carpet("IF-10", 5, ("Carpet deep clean", 1, "300.00"), ("Weekend call-out fee", 1, "45.00"))
+    _, run = resolve(reviewer, run, "charge", reason="Agreed")
+    with database.connect() as conn:  # as if the amount in question were different
+        conn.execute("UPDATE resolutions SET problem_key = replace(problem_key, '45.00', '40.00')")
+    runs.recheck(run["id"])
+    assert codes(runs.get(run["id"])) == ["charge"]
+
+
+def test_a_fee_printed_without_a_quantity_is_a_fee_not_a_lump_sum(carpet, upload):
+    def change(a):
+        for line in a["lines"][1:]:
+            line["quantity"].update(value=None, printed_text=None), line["unit_price"].update(value=None, printed_text=None)
+    assert codes(upload("ironbridge-IF-3324.pdf", change)) == ["charge"]

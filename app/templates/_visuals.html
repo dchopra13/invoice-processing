@@ -22,13 +22,25 @@
   <p class="soft sm">Raised {{ c.raised }} by {{ c.owner }}, {{ c.value|amount }}</p>
   <ul>{% for ok, text in c.reasons %}<li class="{{ "yes" if ok else "no" }}">{{ text }}</li>{% endfor %}</ul>
   {% if p.action == "choose_po" and not p.resolution and run.state == "needs_review" and (c.fits or not v.cards|selectattr("fits")|list) %}<label class="pick"><input type="radio" name="po" value="{{ c.po }}" form="choose-po" required> {{ "Use this order" if c.fits else "Use it anyway" }}</label>{% endif %}</div>{% endfor %}</div>
+{% elif v.type == "excess" %}
+{% set ordered, billed, this, excess = v.ordered|float, v.billed|float, v.this|float, v.excess|float %}{% set whole = [billed + this, ordered]|max %}
+<div class="stack" role="img" aria-label="{{ v.ordered|num }} ordered, {{ v.billed|num }} already billed, {{ v.this|num }} on this invoice, {{ v.excess|num }} too many">
+  <div class="bar3">{% if billed %}<span class="s-billed" style="flex:{{ billed }}"><b>{{ v.billed|num }}</b></span>{% endif %}{% if this - excess > 0 %}<span class="s-this" style="flex:{{ this - excess }}"><b>{{ (this - excess)|num }}</b></span>{% endif %}<span class="s-excess" style="flex:{{ excess }}"><b>+{{ v.excess|num }}</b></span></div>
+  <div class="limit" style="width:{{ 100 * ordered / whole }}%"><span>{{ v.ordered|num }} ordered</span></div></div>
+<ul class="key"><li class="k-billed">Already billed: {{ v.billed|num }}</li><li class="k-this">On this invoice, within the order: {{ (this - excess)|num }}</li><li class="k-excess">Excess: {{ v.excess|num }}, worth {{ v.cost|amount }} before tax</li></ul>
+{% if v.history %}<table class="sums hist"><thead><tr><th>Billing history for {{ v["item"] }}</th><th class="num">Quantity</th></tr></thead><tbody>{% for h in v.history %}<tr><td>{% if h.run %}<a href="/runs/{{ h.run }}">{{ h.number }}</a> <span class="soft sm">approved {{ h.date }}</span>{% else %}{{ h.number }}{% endif %}</td><td class="num">{{ h.quantity|num }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% elif v.type == "charge" %}
+<table class="sums"><tbody>{% for text, amount in v.matched %}<tr class="fine"><td>{{ text }} <span class="r-ok">Matches the PO</span></td><td class="num">{{ amount|amount }}</td></tr>{% endfor %}
+  <tr class="gap"><td>{{ v.text }}</td><td class="num">{{ v.amount|amount }}</td></tr></tbody></table>
 {% endif %}{% endif %}{% endmacro %}
 
 {# What a reviewer can do about a problem, besides rejecting the invoice. #}
 {% macro action_form(p, run, form) %}{% if p.action %}
 <form method="post" action="/runs/{{ run.id }}/resolve" class="decide resolve"{% if p.action == "choose_po" %} id="choose-po"{% endif %}>
   <input type="hidden" name="key" value="{{ p.key }}"><input type="hidden" name="action" value="{{ p.action }}">
-  {% if p.action == "choose_po" %}<label>Your name<input name="name" maxlength="80" autocomplete="name" required value="{{ form.name or "" }}"></label>
+  {% if p.action == "accept" %}<label>Your name<input name="name" maxlength="80" autocomplete="name" required value="{{ form.name or "" }}"></label>
+    <label>Why is this acceptable?<textarea name="reason" rows="2" maxlength="500" required>{{ form.reason or "" }}</textarea></label><button class="btn">{{ "Accept this charge" if p.code == "charge" else "Accept this price" }}</button>
+  {% elif p.action == "choose_po" %}<label>Your name<input name="name" maxlength="80" autocomplete="name" required value="{{ form.name or "" }}"></label>
     <button class="btn">Use the chosen order</button>
   {% endif %}
 </form>{% endif %}{% endmacro %}

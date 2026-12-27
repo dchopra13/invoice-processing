@@ -62,6 +62,7 @@
       <tr class="sum"><td>Value before tax</td><td class="num">{{ ns.before|money }}</td><td class="num">{{ ns.after|money }}</td></tr></tbody></table>
     {% if run.state == "approved" %}{% if run.events[-1].text.endswith("confirmed") %}<p class="saved">Saved. We read the new balance back from the database to confirm it.</p>
       {% else %}<p class="notice bad">We couldn't confirm the new balance. Please check {{ run.po_number }} before relying on it.</p>{% endif %}{% endif %}</section>{% endif %}
+  {% if run.charges %}<section class="card pad"><h2>Accepted charges not on the order</h2><table class="balance"><tbody>{% for c in run.charges %}<tr><td>{{ c.description }}</td><td class="num">{{ c.amount|amount }}</td></tr>{% endfor %}</tbody></table><p class="soft sm">These are recorded with the invoice. They don't reduce what's left on the order.</p></section>{% endif %}
   <aside class="notchecked"><b>Not checked yet</b><p>Whether the goods or services arrived, and whether the bank details match our records.</p></aside>
 </div></div>
 {{ ui.viewer(run) }}

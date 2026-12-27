@@ -24,6 +24,7 @@ log = logging.getLogger("uvicorn.error")
 HERE = Path(__file__).parent
 templates = Jinja2Templates(directory=HERE / "templates")
 templates.env.filters.update(money=checks.money, qty=checks.qty, percent=checks.percent, day=checks.day)
+templates.env.filters["num"] = lambda v: checks.qty(Decimal(str(v)))
 templates.env.filters["amount"] = lambda v, sign=False: ("+" if sign and float(v) > 0 else "−" if float(v) < 0 else "") + checks.money(abs(Decimal(v)))
 templates.env.globals["STATES"] = runs.STATES
 # Changes whenever the script or styles change, so browsers never keep an old copy after an update

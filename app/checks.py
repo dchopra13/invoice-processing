@@ -605,8 +605,12 @@ def check_po(inv, vendor, order):
     return Result(PASSED, f"{order['po_number']} is open", f"{order['po_number']} is open and was raised for {vendor['name']}.", rows=rows, **common)
 
 
-def check_match(inv, order, net, suggest=gemini.match_wording, *, wording=None):
-    """Returns (Result, [{line_number, quantity}] or None). suggest asks AI about wording only."""
+def check_match(inv, order, net, suggest=gemini.match_wording, *, wording=None, history=()):
+    """Compare each invoice line with the PO. Returns (Result, {"lines": [...], "charges": [...]} or None).
+
+    history is what approved invoices have already billed on this PO: [{line_number, quantity, increase, run, number, date}].
+    suggest asks AI about wording only.
+    """
     if order and inv.lump_sum and net is not None:
         left = sum((l["quantity_ordered"] - l["quantity_billed"]) * l["unit_price"] for l in order["lines"])
         compare = "equals everything" if net == left else f"is {money(abs(net - left))} {'more' if net > left else 'less'} than what's"
@@ -614,69 +618,127 @@ def check_match(inv, order, net, suggest=gemini.match_wording, *, wording=None):
     if not order or net is None or not inv.lines_complete():
         what = "the purchase order" if not order else "the invoice amounts"
         return Result(NOT_RUN, "Items not matched", f"We couldn't confirm {what}, so this check didn't run."), None
+
+    po, owner, rate = order["po_number"], order["owner_name"], order["tax_rate"]
     po_lines = {line["line_number"]: line for line in order["lines"]}
     pairs, suggested = pair_lines(inv, po_lines, wording.wrap(suggest) if wording else suggest)
+    billed = {n: sum(inv.line(i, "quantity") for i in pairs if pairs[i] == n) for n in dict.fromkeys(pairs.values())}
+    left = {n: line["quantity_ordered"] - line["quantity_billed"] for n, line in po_lines.items()}
+    rows, explained, problems, charges = [], [], [], []
+    increase = {n: Decimal(0) for n in billed}  # how much more than the PO price, before tax
 
-    rate, rows, explained, problems = order["tax_rate"], [], [], []
     for i in range(len(inv.lines)):
         description, quantity, price = (inv.line(i, k) for k in ("description", "quantity", "unit_price"))
         shown = f"{description}: {qty(quantity)} at {money(price)}"
         if i not in pairs:
             rows.append(row(f"Line {i + 1}", shown, "No matching item", False, bad="Not on PO"))
-            problems.append(f"\"{description}\" isn't on {order['po_number']}")
+            amount = cents(inv.line(i, "line_total") / (1 + rate)) if inv.includes_tax() else inv.line(i, "line_total")
+            charges.append({"description": description, "amount": str(amount)})
+            matched = [po_lines[n]["description"] for n in billed]
+            problems.append(Problem(
+                "charge", f"{money(amount)} isn't on {po}", f"\"{description}\" isn't on the order." + (f" The rest of the invoice matches: {_listed(matched)}." if matched else ""),
+                f"Did you agree to \"{description}\" for {money(amount)}?", owner, "Ask the PO owner. If they agreed, accept it with a reason. If not, reject the invoice.",
+                f"charge:{po}:{words(description)}:{amount}", action="accept",
+                visual={"type": "charge", "matched": [[f"{qty(q)} × {po_lines[n]['description']}", str(sum(inv.line(k, "line_total") for k in pairs if pairs[k] == n))] for n, q in billed.items()],
+                        "text": description, "amount": str(inv.line(i, "line_total"))}))
             continue
-        line = po_lines[pairs[i]]
-        left = line["quantity_ordered"] - line["quantity_billed"]
-        agreed = cents(line["unit_price"] * (1 + rate)) if inv.includes_tax() else line["unit_price"]
-        price_ok, quantity_ok = price == agreed, 0 < quantity <= left
-        record = f"{line['description']}: {qty(left)} left at {money(line['unit_price'])}" + (f" ({money(agreed)} with tax)" if inv.includes_tax() else "")
+        n = pairs[i]
+        line, by_ai = po_lines[n], i in suggested
+        agreed = agreed_price(inv, line, rate)
+        more = (price - agreed) / (1 + rate) * quantity if inv.includes_tax() else (price - agreed) * quantity
+        price_ok, quantity_ok = price_agrees(price, agreed, by_ai), quantity > 0 and billed[n] <= left[n]
+        record = f"{line['description']}: {qty(left[n])} left at {money(line['unit_price'])}" + (f" ({money(agreed)} with tax)" if inv.includes_tax() else "")
         result = row(f"Line {i + 1}", shown, record, price_ok and quantity_ok, bad="Price differs" if not price_ok else "Too many")
-        if i in suggested and price_ok and quantity_ok:
-            result.update(result="Explained", tone="note")
+        change = abs(price - agreed) / agreed if agreed else Decimal(0)
+        direction = "more" if price > agreed else "less"
+        if price_ok:
+            increase[n] += max(cents(more), Decimal(0))
+            if price != agreed:
+                explained.append(f"\"{description}\" costs {money(abs(price - agreed))} {direction} than the PO price of {money(agreed)}. That's {percent(change.quantize(Decimal('0.0001')))}, within the 2% we allow.")
+        if by_ai and price_ok and quantity_ok:
             explained.append(f"\"{description}\" is our \"{line['description']}\". {suggested[i].rstrip('.')}. The price agrees.")
+        if price_ok and quantity_ok and (by_ai or price != agreed):
+            result.update(result="Explained", tone="note")
         rows.append(result)
-        if not price_ok:
-            problems.append(f"\"{description}\" is billed at {money(price)}, and the PO price is {money(agreed)}")
-        elif not quantity_ok:
-            problems.append(f"\"{description}\" bills {qty(quantity)}, and {qty(left)} are left on the PO")
+        if not price_ok and by_ai:
+            problems.append(Problem("match", f"We can't tell what \"{description}\" is", f"It may be our \"{line['description']}\", but the price is {money(price)}, not {money(agreed)}. With different wording, the price must be exact.",
+                                    f"Is \"{description}\" the same as \"{line['description']}\", and did you agree to {money(price)}?", owner, "Ask the PO owner, then reject the invoice or ask for a corrected one.",
+                                    f"match:{po}:{words(description)}:{price}", visual={"type": "compare", "left": [description, money(price)], "right": [line["description"], money(agreed)]}))
+        elif not price_ok:
+            increase[n] += max(cents(more), Decimal(0))
+            problems.append(Problem("price", f"\"{description}\" costs {percent(change.quantize(Decimal('0.0001')))} {direction} than agreed", f"The invoice charges {money(price)}, and the PO price is {money(agreed)}. We allow up to 2%.",
+                                    f"Did you agree to {money(price)} for \"{line['description']}\"?", owner, "Ask the PO owner. If they agreed, accept it with a reason. If not, reject the invoice.",
+                                    f"price:{po}:{n}:{price}:{quantity}", action="accept", visual={"type": "compare", "left": ["Invoice price", money(price)], "right": ["PO price", money(agreed)]}))
 
-    expected_net = sum((inv.line(i, "quantity") * po_lines[n]["unit_price"] for i, n in pairs.items()), Decimal(0))
-    rows.append(row("Amount before tax", money(net), money(expected_net), net == expected_net))
+    for n, quantity in billed.items():
+        if quantity > left[n] or quantity <= 0:
+            line, excess = po_lines[n], quantity - left[n]
+            already = [{"number": h["number"], "date": h["date"], "quantity": str(h["quantity"]), "run": h["run"]} for h in history if h["line_number"] == n]
+            before = line["quantity_billed"] - sum((h["quantity"] for h in history if h["line_number"] == n), Decimal(0))
+            if before:
+                already.insert(0, {"number": "Billed before this system", "date": "", "quantity": str(before), "run": None})
+            cost = excess * line["unit_price"]
+            problems.append(Problem(
+                "quantity", f"It bills {qty(excess)} more than we ordered" if quantity > 0 else "The quantity isn't a normal amount",
+                f"\"{line['description']}\": {qty(line['quantity_ordered'])} ordered, {qty(line['quantity_billed'])} already billed, so {qty(left[n])} {'is' if left[n] == 1 else 'are'} left. This invoice bills {qty(quantity)}. The excess is {qty(excess)}, worth {money(cost)} before tax.",
+                f"Did you order {qty(excess)} more of \"{line['description']}\"?", owner, "Ask the PO owner. This can't be approved as it stands, so reject it or ask for a corrected invoice.",
+                f"quantity:{po}:{n}:{quantity}:{left[n]}",
+                visual={"type": "excess", "item": line["description"], "ordered": str(line["quantity_ordered"]), "billed": str(line["quantity_billed"]), "this": str(quantity), "left": str(left[n]),
+                        "excess": str(excess), "cost": str(cost), "history": already}))
+
+    # Every approved price increase on this PO, plus this one, against one limit
+    spent = sum((h["increase"] for h in history), Decimal(0))
+    value = sum(line["quantity_ordered"] * line["unit_price"] for line in order["lines"])
+    limit = min(cents(value * PRICE_ALLOWANCE), Decimal(100))
+    rise = sum(increase.values(), Decimal(0))
+    if rise and spent + rise > limit and not any(p.code == "price" for p in problems):
+        problems.append(Problem("price", f"Price increases on {po} are over the limit", f"This invoice adds {money(rise)} to {money(spent)} already approved, which makes {money(spent + rise)}. The limit for this order is {money(limit)}.",
+                                f"Do you accept {money(rise)} more on {po}?", owner, "Ask the PO owner. If they agree, accept it with a reason. If not, reject the invoice.", f"price_total:{po}:{rise}:{spent}", action="accept",
+                                visual={"type": "compare", "left": ["Increases with this one", money(spent + rise)], "right": ["Limit for this order", money(limit)]}))
+
+    expected_net = sum((billed[n] * po_lines[n]["unit_price"] for n in billed), Decimal(0))
+    from_lines = cents(inv.lines_total() / (1 + rate)) if inv.includes_tax() else inv.lines_total()
+    line = row("Amount before tax", money(net), money(expected_net), net == expected_net)
+    if net != expected_net and net == from_lines:
+        line.update(result="See above", tone="note")
+    rows.append(line)
+    general = []
     expected_tax, tax_ok = tax_check(inv, net, rate) if inv.get("tax_amount") is not None else (cents(net * rate), True)
     if inv.get("tax_amount") is not None:
         rows.append(row("Tax, at the PO's rate", money(inv.get("tax_amount")), f"{money(expected_tax)} at {percent(rate)}", tax_ok, good="Match" if expected_tax == inv.get("tax_amount") else "Rounding"))
     if not tax_ok:
-        problems.append(f"the tax is {money(inv.get('tax_amount'))}, and the PO's {percent(rate)} rate gives {money(expected_tax)}")
-    if net != expected_net and not problems:
-        problems.append(f"the amount before tax is {money(net)}, and the PO prices give {money(expected_net)}")
+        general.append((f"the tax is {money(inv.get('tax_amount'))}, and the PO's {percent(rate)} rate gives {money(expected_tax)}", ["Tax on the invoice", money(inv.get("tax_amount"))], ["Tax at the PO's rate", money(expected_tax)]))
+    if net != from_lines:
+        general.append((f"the amount before tax is {money(net)}, and the lines come to {money(from_lines)}", ["Amount before tax", money(net)], ["From the lines", money(from_lines)]))
     if inv.get("currency") != order["currency"]:
         rows.append(row("Currency", inv.get("currency") or "Blank", order["currency"], False))
-        problems.append(f"the currency is {inv.get('currency') or 'unclear'}, and the PO is in {order['currency']}")
-    start, end = inv.get("service_start"), inv.get("service_end")
-    if start and end and order["service_start"]:
-        inside = order["service_start"] <= start <= end <= order["service_end"]
-        rows.append(row("Service period", f"{day(start)} to {day(end)}", f"{day(order['service_start'])} to {day(order['service_end'])}", inside, "Inside", "Outside"))
+        general.append((f"the currency is {inv.get('currency') or 'unclear'}, and the PO is in {order['currency']}", ["Currency on the invoice", inv.get("currency") or "Unclear"], ["Currency on the PO", order["currency"]]))
+    period = inv.period()
+    if period and order["service_start"]:
+        inside = order["service_start"] <= period[0] <= period[1] <= order["service_end"]
+        rows.append(row("Service period", f"{day(period[0])} to {day(period[1])}", f"{day(order['service_start'])} to {day(order['service_end'])}", inside, "Inside", "Outside"))
         if not inside:
-            problems.append("the service period is outside the dates on the PO")
+            general.append(("the service period is outside the dates on the PO", ["Service period", f"{day(period[0])} to {day(period[1])}"], ["Dates on the PO", f"{day(order['service_start'])} to {day(order['service_end'])}"]))
+    for text, mine, ours in general:
+        text = text[0].upper() + text[1:]
+        problems.append(Problem("match", f"It doesn't match {po}", f"{text}.", f"{text}. Did you agree to this?", owner, "Ask the PO owner, then reject the invoice or ask for a corrected one.", f"match:{po}:{text}",
+                                visual={"type": "compare", "left": mine, "right": ours}))
 
+    bill = {"lines": [{"line_number": n, "quantity": str(q), **({"increase": str(increase[n])} if increase[n] else {})} for n, q in billed.items()], "charges": charges}
     common = dict(rows=rows, marks=inv.line_marks("description", "quantity", "unit_price") + inv.marks("service_start", "service_end"),
-                  rule="Each item must be on the PO, at the PO price, within the quantity left. Tax must use the PO's rate. AI may suggest that two descriptions mean the same item, but the price and quantity must agree.")
+                  rule="Each item must be on the PO, within the quantity left, at the PO price or up to 2% away. All increases on a PO together must stay within 2% of its value or $100, whichever is lower. Tax must use the PO's rate. If AI suggested that two descriptions mean the same item, the price must be exact.")
     if problems:
-        text = problems[0][0].upper() + problems[0][1:]
-        more = f" There {'is' if len(problems) == 2 else 'are'} {len(problems) - 1} more difference{'s' if len(problems) > 2 else ''} below." if len(problems) > 1 else ""
-        return held([Problem("match", f"It doesn't match {order['po_number']}", f"{text}.{more}", f"{text}. Did you agree to this?", order["owner_name"],
-                             "Ask the PO owner.", f"match:{';'.join(problems)}")], **common), None
+        return held(problems, explained=explained, **common), bill
 
-    billed = {n: inv.line(i, "quantity") for i, n in pairs.items()}
-    left_after = {n: l["quantity_ordered"] - l["quantity_billed"] - billed.get(n, 0) for n, l in po_lines.items()}
+    left_after = {n: left[n] - billed.get(n, 0) for n in po_lines}
     value_after = sum(left_after[n] * po_lines[n]["unit_price"] for n in po_lines)
     if value_after:
         remaining = _listed([f"{qty(q)} × {po_lines[n]['description']}" for n, q in left_after.items() if q])
-        explained.append(f"This bills part of {order['po_number']}. After it, {remaining} will be left, worth {money(value_after)} before tax.")
-    count = len(pairs)
-    finding = f"{'The item is' if count == 1 else 'Both items are' if count == 2 else f'All {count} items are'} on {order['po_number']}, at the agreed price{'' if count == 1 else 's'} and within what's left."
-    return Result(PASSED, f"It matches {order['po_number']}", finding, explained=explained, **common), \
-        [{"line_number": n, "quantity": str(q)} for n, q in billed.items()]
+        explained.append(f"This bills part of {po}. After it, {remaining} will be left, worth {money(value_after)} before tax.")
+    count = len(inv.lines)
+    prices = "at the agreed price" if not rise and all(inv.line(i, "unit_price") == agreed_price(inv, po_lines[pairs[i]], rate) for i in pairs) else "close to the agreed price"
+    finding = f"{'The item is' if count == 1 else 'Both items are' if count == 2 else f'All {count} items are'} on {po}, {prices}{'' if count == 1 else 's'} and within what's left."
+    return Result(PASSED, f"It matches {po}", finding, explained=explained, **common), bill
 
 
 def recommend(results):
