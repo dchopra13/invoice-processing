@@ -89,7 +89,14 @@ def resolve(run_id, key, action, name, reason, details=None):
 
 
 # How each action is checked. Each returns (whether it resolves the problem, the timeline entry).
-RESOLVERS = {}
+def _choose_po(problem, name, reason, details):
+    offered = [card["po"] for card in problem["visual"]["cards"]]
+    if details.get("po") not in offered:
+        raise Refused("Please choose one of the purchase orders shown.")
+    return True, f"{name} chose {details['po']}" + (f". {reason}" if reason else "")
+
+
+RESOLVERS = {"choose_po": _choose_po}
 
 
 def _update_balance(conn, run):

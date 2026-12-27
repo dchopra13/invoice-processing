@@ -78,7 +78,7 @@ def retry(run_id):
         keep = "read" if read["status"] in (checks.PASSED, checks.ACCEPTED) else ""
         if not keep:
             conn.execute("""UPDATE runs SET reading = NULL, vendor_id = NULL, vendor_name = NULL, invoice_number = NULL,
-                            number_key = NULL, total = NULL, po_number = NULL WHERE id = %s""", [run_id])
+                            number_key = NULL, total = NULL, po_number = NULL, wording = NULL WHERE id = %s""", [run_id])
         conn.execute("UPDATE run_steps SET status = 'waiting', result = NULL, duration_ms = NULL WHERE run_id = %s AND key <> %s", [run_id, keep])
         _event(conn, run_id, "Checked again" + (", keeping the earlier reading" if keep else ""))
     workers.submit(_process, run_id, run["attempt"])
@@ -170,6 +170,7 @@ class _Worker:
             raise Stopped
         for found in conn.execute("SELECT * FROM resolutions WHERE run_id = %s AND resolves ORDER BY id", [run_id]).fetchall():
             self.resolutions[found["problem_key"]] = {k: found[k] for k in ("action", "name", "reason", "details")} | {"at": found["at"].isoformat()}
+        self.wording = checks.Wording(run["wording"])
         if run["reading"]:
             inv = checks.Invoice(run["reading"])
             self.results["read"] = conn.execute("SELECT result FROM run_steps WHERE run_id = %s AND key = 'read'", [run_id]).fetchone()["result"]
@@ -184,8 +185,9 @@ class _Worker:
         self.save(vendor_id=vendor and vendor["vendor_id"], vendor_name=vendor["name"] if vendor else inv.get("vendor_name"))
         net = self.step("totals", lambda: checks.check_totals(inv))
         order = self.step("po", lambda: self.find_po(inv, vendor))
-        self.save(po_number=order and order["po_number"])
-        matches = self.step("match", lambda: checks.check_match(inv, order, net))
+        self.save(po_number=order and order["po_number"], po_inferred=bool(order and not inv.get("po_number")), wording=Jsonb(self.wording.entries))
+        matches = self.step("match", lambda: checks.check_match(inv, order, net, wording=self.wording))
+        self.save(wording=Jsonb(self.wording.entries))
         self.step("repeat", lambda: (checks.check_repeat(inv, vendor, find_repeat(conn, run_id, vendor, inv.get("invoice_number"))), None))
         self.finish(matches, net)
 
@@ -221,7 +223,14 @@ class _Worker:
 
     def find_po(self, inv, vendor):
         wanted = checks.code(inv.get("po_number"))
-        orders = self.conn.execute("SELECT p.*, v.name AS vendor_name FROM purchase_orders p JOIN vendors v USING (vendor_id)").fetchall()
+        orders = self.conn.execute("SELECT p.*, v.name AS vendor_name FROM purchase_orders p JOIN vendors v USING (vendor_id) ORDER BY po_number").fetchall()
+        printed = inv.fields["po_number"]["printed"] or inv.fields["po_number"]["note"]
+        if not printed and vendor:  # nothing printed at all; an unclear or wrong number is never replaced by a guess
+            mine = [o for o in orders if o["vendor_id"] == vendor["vendor_id"] and o["status"] == "open"]
+            for o in mine:
+                o["lines"] = self.conn.execute("SELECT * FROM po_lines WHERE po_number = %s ORDER BY line_number", [o["po_number"]]).fetchall()
+            chosen = self.resolutions.get(checks.NO_PO, {}).get("details", {}).get("po")
+            return checks.infer_po(inv, vendor, mine, chosen, self.wording.wrap(gemini.match_wording))
         order = next((o for o in orders if wanted and checks.code(o["po_number"]) == wanted), None)
         if order:
             order["lines"] = self.conn.execute("SELECT * FROM po_lines WHERE po_number = %s ORDER BY line_number", [order["po_number"]]).fetchall()
@@ -243,7 +252,7 @@ def find_repeat(conn, run_id, vendor, number, approved_only=False):
 # --- Reading runs back ------------------------------------------------------
 
 SUMMARY_COLUMNS = """r.id, r.created_at, r.state, r.file_name, r.is_scan, r.vendor_id, r.vendor_name, r.invoice_number, r.total,
-                     r.po_number, r.summary, d.name AS decided_by, d.reason AS decision_reason, d.decided_at"""
+                     r.po_number, r.po_inferred, r.summary, r.net, r.problems AS problem_codes, r.exceptions, r.model, d.name AS decided_by, d.reason AS decision_reason, d.decided_at"""
 
 
 def recent(limit=None, states=None):

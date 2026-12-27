@@ -1,7 +1,7 @@
 {% macro tag(state, label=None) %}<span class="tag {{ {'ready':'ok','passed':'ok','needs_review':'warn','review':'warn','accepted':'note','error':'bad','running':'run'}.get(state, 'idle') }}">{{ label or {'waiting':'Waiting','passed':'Passed','review':'Needs review','accepted':'Accepted','not_run':'Not run'}.get(state) or STATES[state] }}</span>{% endmacro %}
 {% macro when(t) %}<time datetime="{{ t.isoformat() }}">{{ t.strftime("%d %b, %H:%M") }} UTC</time>{% endmacro %}
 {% macro vendor(run) %}<b>{{ run.vendor_name or "Not read yet" }}</b><span class="soft sm block">{{ run.invoice_number or run.file_name }}</span>{% endmacro %}
-{% macro result(run) %}{% if run.po_number %}<b class="mid">{{ run.po_number }}</b>{% endif %}<span class="{{ 'soft sm ' if run.po_number }}block">{{ run.outcome }}</span>{% endmacro %}
+{% macro result(run) %}{% if run.po_number %}<b class="mid">{{ run.po_number }}{% if run.po_inferred %} <span class="soft sm">(inferred)</span>{% endif %}</b>{% endif %}<span class="{{ 'soft sm ' if run.po_number }}block">{{ run.outcome }}</span>{% endmacro %}
 {% macro run_table(runs) %}
 <div class="card"><table class="runs">
   <thead><tr><th>Vendor</th><th class="num">Amount</th><th>Status</th><th>Result</th><th class="num">Processed</th></tr></thead>

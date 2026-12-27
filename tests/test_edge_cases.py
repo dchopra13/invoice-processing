@@ -13,7 +13,7 @@ from .helpers import BRIGHTDESK_WORDING
 
 ROOT = Path(__file__).resolve().parent.parent
 CASES = {c["file"]: c for c in json.loads((ROOT / "tests" / "edge_cases.json").read_text())}
-LEVELS_BUILT = (0, 1)
+LEVELS_BUILT = (0, 1, 2)
 BUILT = [f for f, c in CASES.items() if c["level"] in LEVELS_BUILT]
 
 
@@ -197,3 +197,90 @@ def test_a_corrected_copy_is_not_a_repeat_once_the_first_is_sent_back(upload, re
     assert "Message to copy" in reviewer.get(f"/runs/{wrong['id']}/decision").text
     right = upload("text-aimed-at-ai.pdf", lambda a: put("total", "972.00", "$972.00")(a))
     assert "duplicate" not in codes(right)
+
+
+# --- Level 2
+
+def resolve(client, run, code="", **data):
+    problem = next(p for p in run["problems"] if p["code"] == code and not p["resolution"])
+    response = client.post(f"/runs/{run['id']}/resolve", data={"key": problem["key"], "action": problem["action"], "name": "Sam Carter", **data})
+    return response, runs.get(run["id"])
+
+
+def left_on(po, line=1):
+    order = next(o for o in database.purchase_orders() if o["po_number"] == po)
+    return order["lines"][line - 1]["quantity_ordered"] - order["lines"][line - 1]["quantity_billed"]
+
+
+def test_the_only_order_that_fits_is_inferred_and_explained(upload, approve, reviewer):
+    run = upload("harbor-HP-20462.pdf")
+    assert run["po_number"] == "PO-1002" and run["po_inferred"]
+    cards = {c["po"]: c for c in run["results"]["po"]["visual"]["cards"]}
+    assert set(cards) == {"PO-1001", "PO-1002", "PO-1011", "PO-1012"} and [p for p, c in cards.items() if c["fits"]] == ["PO-1002"]
+    page = reviewer.get(f"/runs/{run['id']}/decision").text
+    assert "Inferred" in page and "Only 30 left, and this bills 35" in page
+    approve(run)
+    assert left_on("PO-1002") == 25
+
+
+@pytest.mark.parametrize("po", ["PO-1002", "PO-1011"])
+def test_the_reviewer_chooses_between_two_orders_and_the_match_reruns(upload, approve, reviewer, po):
+    run = upload("harbor-HP-20455.pdf")
+    assert [c["po"] for c in run["problems"][0]["visual"]["cards"] if c["fits"]] == ["PO-1002", "PO-1011"]
+    before = left_on(po)
+    response, run = resolve(reviewer, run, "po", po=po)
+    assert response.status_code == 200 and run["state"] == "ready" and run["po_number"] == po and run["exceptions"] == 1
+    assert "with 1 exception" in run["summary"] and run["results"]["match"]["status"] == "passed"
+    approve(run)
+    assert left_on(po) == before - 25
+
+
+def test_an_order_that_was_not_offered_cannot_be_chosen(upload, reviewer):
+    run = upload("harbor-HP-20455.pdf")
+    for po in ("PO-1007", "PO-1003", "", "nonsense"):
+        response, after = resolve(reviewer, run, "po", po=po)
+        assert response.status_code == 409 and after["state"] == "needs_review"
+
+
+def test_choosing_an_order_that_does_not_fit_shows_why_and_stays_held(upload, reviewer):
+    run = upload("harbor-HP-20455.pdf")
+    _, run = resolve(reviewer, run, "po", po="PO-1012")
+    assert run["state"] == "needs_review" and run["results"]["match"]["status"] == "review"
+
+
+def test_when_nothing_fits_the_closest_order_and_reason_are_shown(upload):
+    run = upload("ironbridge-IF-3341.pdf", lambda a: (a["po_number"].update(value=None, printed_text=None), a["lines"][0]["quantity"].update(value="13", printed_text="13"),
+                 a["lines"][0]["line_total"].update(value="1560.00", printed_text="$1,560.00"), put("subtotal", "1560.00", "$1,560.00")(a), put("tax_amount", "124.80", "$124.80")(a), put("total", "1684.80", "$1,684.80")(a)))
+    assert codes(run) == ["po"] and run["problems"][0]["title"] == "We couldn't find an order that fits"
+    assert "PO-1005 is the closest" in run["problems"][0]["detail"] and "only 12 left" in run["problems"][0]["detail"]
+
+
+@pytest.mark.parametrize("value, printed", [(None, "PO-1?05"), ("PO-9999", "PO-9999"), ("PO-1003", "PO-1003"), ("PO-1001", "PO-1001")])
+def test_a_printed_po_number_is_never_replaced_by_a_guess(upload, value, printed):
+    """Unreadable, unknown, closed, and another vendor's."""
+    run = upload("ironbridge-IF-3307.pdf", lambda a: a["po_number"].update(value=value, printed_text=printed))
+    assert codes(run)[-1] == "po" and not run["po_inferred"] and run["problems"][-1]["action"] == ""
+
+
+def test_an_order_raised_after_the_invoice_does_not_fit(upload):
+    run = upload("ironbridge-IF-3307.pdf", lambda a: (a["po_number"].update(value=None, printed_text=None), put("invoice_date", "2026-10-01", "October 1, 2026")(a)))
+    assert codes(run) == ["po"] and "raised on 26 Oct 2026, after the invoice" in run["problems"][0]["detail"]
+
+
+def test_ai_wording_finds_the_order_once_and_is_not_asked_again(upload, monkeypatch):
+    asked = []
+
+    def wording(items, options):
+        asked.append(items)
+        return {i: (next(n for n, text in options.items() if text == "Office cleaning visit"), "Both are office cleaning.") for i in items}
+    monkeypatch.setattr(gemini, "match_wording", wording)
+
+    def change(a):
+        a["po_number"].update(value=None, printed_text=None)
+        a["lines"][0]["description"].update(value="Janitorial service", printed_text="Janitorial service")
+    answer = saved("ironbridge-IF-3307.pdf")
+    change(answer)
+    monkeypatch.setattr(gemini, "read_invoice", lambda images: answer)
+    monkeypatch.setattr(checks.check_match, "__defaults__", (wording,))
+    run = finish(runs.create("x.pdf", path_of("ironbridge-IF-3307.pdf").read_bytes()))
+    assert run["state"] == "ready" and run["po_number"] == "PO-1005" and len(asked) == 1

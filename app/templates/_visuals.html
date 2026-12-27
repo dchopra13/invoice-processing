@@ -16,4 +16,19 @@
 <table class="sums"><tbody><tr class="stop"><td>{{ v.text or "One amount" }}</td><td class="num">{{ v.amount|amount }}</td></tr>
   <tr class="gap"><td>Quantities and prices</td><td class="num">None shown</td></tr></tbody></table>
 {% if run.results.match and run.results.match.finding %}<p class="sm">{{ run.results.match.finding }}</p>{% endif %}
+{% elif v.type == "po_cards" %}
+<div class="po-cards">{% for c in v.cards %}<div class="po-card{% if c.fits %} fits{% endif %}{% if c.po == v.inferred %} chosen{% endif %}">
+  <div class="po-top"><b>{{ c.po }}</b><span class="tag {{ "ok" if c.fits else "idle" }}">{{ "Inferred" if c.po == v.inferred else "Fits" if c.fits else "Doesn't fit" }}</span></div>
+  <p class="soft sm">Raised {{ c.raised }} by {{ c.owner }}, {{ c.value|amount }}</p>
+  <ul>{% for ok, text in c.reasons %}<li class="{{ "yes" if ok else "no" }}">{{ text }}</li>{% endfor %}</ul>
+  {% if p.action == "choose_po" and not p.resolution and run.state == "needs_review" and (c.fits or not v.cards|selectattr("fits")|list) %}<label class="pick"><input type="radio" name="po" value="{{ c.po }}" form="choose-po" required> {{ "Use this order" if c.fits else "Use it anyway" }}</label>{% endif %}</div>{% endfor %}</div>
 {% endif %}{% endif %}{% endmacro %}
+
+{# What a reviewer can do about a problem, besides rejecting the invoice. #}
+{% macro action_form(p, run, form) %}{% if p.action %}
+<form method="post" action="/runs/{{ run.id }}/resolve" class="decide resolve"{% if p.action == "choose_po" %} id="choose-po"{% endif %}>
+  <input type="hidden" name="key" value="{{ p.key }}"><input type="hidden" name="action" value="{{ p.action }}">
+  {% if p.action == "choose_po" %}<label>Your name<input name="name" maxlength="80" autocomplete="name" required value="{{ form.name or "" }}"></label>
+    <button class="btn">Use the chosen order</button>
+  {% endif %}
+</form>{% endif %}{% endmacro %}

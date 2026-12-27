@@ -14,11 +14,12 @@
 {% for p in open_problems %}
 <article class="card problem{% if loop.first %} main{% endif %}">
   <header><span class="rank">{{ "Main problem" if loop.first else "Also found" }}</span><h2>{{ p.title }}</h2><p>{{ p.detail }}</p></header>
-  <div class="problem-body"><div>{{ pics.visual(p, run, vendor) }}</div>
+  <div class="problem-body{% if p.visual and p.visual.type in ("po_cards", "side_by_side") %} wide{% endif %}"><div>{{ pics.visual(p, run, vendor) }}</div>
   <div class="next"><p><b>Question for {{ p.owner }}</b>{{ p.question }}{% if p.link %} <a href="/runs/{{ p.link.run }}">{{ p.link.text }}</a>{% endif %}</p>
     <p><b>Next step</b>{{ p.next_step }}</p>
     {% if p.message %}<details class="message-draft"><summary>Message to copy</summary><div><p class="sm">{% if p.message.to %}To: {{ p.message.to }}<br>{% endif %}Subject: {{ p.message.subject }}</p>
       <textarea readonly rows="9" aria-label="Message text">{{ p.message.body }}</textarea><button class="btn line small" type="button" data-copy>Copy message</button> <span class="soft sm">We never send it for you.</span></div></details>{% endif %}
+    {% if not decided %}{{ pics.action_form(p, run, form) }}{% endif %}
   </div></div>
 </article>{% endfor %}</section>{% endif %}
 <div class="two">
@@ -29,6 +30,7 @@
       <a class="link" href="/runs/{{ run.id }}">See every check and its evidence</a></div></section>
   {% set explained = r.values()|map(attribute="explained")|sum(start=[]) %}
   {% if explained %}<section class="card pad"><h2>Differences we can explain</h2><ul class="plain">{% for text in explained %}<li>{{ text }}</li>{% endfor %}</ul></section>{% endif %}
+  {% if r.po and r.po.visual and r.po.visual.inferred %}<section class="card pad"><h2>How we worked out the order</h2>{{ pics.visual({"visual": r.po.visual}, run, vendor) }}</section>{% endif %}
   {% if settled %}<section class="card pad"><h2>Exceptions accepted</h2>{% for p in settled %}<div class="question"><p><b>{{ p.title }}</b></p><p>{{ p.resolution.reason }}</p><span class="soft sm">{{ p.resolution.name }}</span></div>{% endfor %}</section>{% endif %}
   {% if not decided and not open_problems %}<section class="card pad"><h2>Questions to answer</h2><p>None. {{ "Every exception has been accepted." if settled else "Nothing on this invoice needs clarifying." }}</p></section>{% endif %}
 </div>

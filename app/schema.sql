@@ -126,3 +126,4 @@ CREATE TABLE IF NOT EXISTS resolutions (
     details     jsonb NOT NULL DEFAULT '{}',
     at          timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE runs ADD COLUMN IF NOT EXISTS po_inferred boolean NOT NULL DEFAULT false;

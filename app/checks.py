@@ -10,6 +10,7 @@ from .reading import LABELS, NUMBERS, REQUIRED, REQUIRED_ON_LINES
 PASSED, REVIEW, NOT_RUN, ACCEPTED = "passed", "review", "not_run", "accepted"
 AP, RECORDS, PURCHASING = "AP team", "Vendor records team", "Purchasing team"
 CENT = Decimal("0.01")
+PRICE_ALLOWANCE = Decimal("0.02")
 
 STEPS = [
     ("read", "Read the invoice"),
@@ -448,6 +449,137 @@ def check_repeat(inv, vendor, earlier):
                 rows=[row("Invoice number", number, found, False, bad="Already used")], **common)
 
 
+class Wording:
+    """Remembers AI's wording matches for one invoice, so checking again or choosing a PO doesn't ask twice."""
+
+    def __init__(self, entries=None):
+        self.entries = entries or []  # [{item, options, choice, reason}]
+
+    def wrap(self, ask):
+        def suggest(invoice_items, po_items):
+            found, unknown = {}, {}
+            for i, item in invoice_items.items():
+                known = next((e for e in reversed(self.entries) if e["item"] == item and set(po_items.values()) <= set(e["options"])
+                              and (e["choice"] is None or e["choice"] in po_items.values())), None)
+                if known is None:
+                    unknown[i] = item
+                elif known["choice"]:
+                    found[i] = (next(n for n, text in po_items.items() if text == known["choice"]), known["reason"])
+            if unknown:
+                answer = ask(unknown, po_items)
+                for i, item in unknown.items():
+                    line, reason = answer.get(i, (None, ""))
+                    self.entries.append({"item": item, "options": list(po_items.values()), "choice": po_items.get(line), "reason": reason})
+                    if line in po_items:
+                        found[i] = (line, reason)
+            return found
+        return suggest
+
+
+def pair_lines(inv, po_lines, suggest):
+    """Match invoice lines to PO lines by wording. Returns ({invoice line: PO line}, {invoice line: AI's reason}).
+
+    Identical wording comes first, and may appear on more than one invoice line. AI is asked only about what is left.
+    """
+    pairs, suggested = {}, {}
+    for i in range(len(inv.lines)):
+        same = [n for n, line in po_lines.items() if words(line["description"]) == words(inv.line(i, "description"))]
+        unused = [n for n in same if n not in pairs.values()]
+        if same:
+            pairs[i] = next((n for n in unused if po_lines[n]["unit_price"] == inv.line(i, "unit_price")), (unused or same)[0])
+    unmatched = [i for i in range(len(inv.lines)) if i not in pairs]
+    free = {n: line["description"] for n, line in po_lines.items() if n not in pairs.values()}
+    if unmatched and free and suggest:
+        answer = suggest({i + 1: inv.line(i, "description") for i in unmatched}, free)
+        for i in unmatched:
+            if i + 1 in answer and answer[i + 1][0] not in pairs.values():
+                pairs[i], suggested[i] = answer[i + 1]
+    return pairs, suggested
+
+
+def agreed_price(inv, line, rate):
+    """The PO price as it should appear on this invoice, with tax added if the invoice's prices include it."""
+    return cents(line["unit_price"] * (1 + rate)) if inv.includes_tax() else line["unit_price"]
+
+
+def price_agrees(price, agreed, by_ai):
+    """Within 2% of the PO price. If AI suggested the match, the price must be exact, because it is the proof."""
+    return price == agreed if by_ai else abs(price - agreed) <= agreed * PRICE_ALLOWANCE
+
+
+def fit(inv, order, suggest):
+    """Why an open PO does or doesn't fit an invoice that has no PO number."""
+    lines = {line["line_number"]: line for line in order["lines"]}
+    pairs, suggested = pair_lines(inv, lines, suggest)
+    reasons, short = [], Decimal(0)
+    raised, dated = order["order_date"], inv.get("invoice_date")
+    if dated and raised > dated:
+        reasons.append([False, f"Raised on {day(raised)}, after the invoice"])
+    if not inv.lines_complete():
+        reasons.append([False, "The invoice has no items to compare"])
+    else:
+        for i in range(len(inv.lines)):
+            if i not in pairs:
+                reasons.append([False, f"{inv.line(i, 'description')} isn't on it"])
+        for n in dict.fromkeys(pairs.values()):
+            line, mine = lines[n], [i for i in pairs if pairs[i] == n]
+            left, billed = line["quantity_ordered"] - line["quantity_billed"], sum(inv.line(i, "quantity") for i in mine)
+            agreed = agreed_price(inv, line, order["tax_rate"])
+            prices_ok = all(price_agrees(inv.line(i, "unit_price"), agreed, i in suggested) for i in mine)
+            reasons.append([prices_ok, f"{line['description']} at {money(line['unit_price'])}" + ("" if prices_ok else ", a different price")])
+            enough = billed <= left
+            reasons.append([enough, f"{qty(left)} left, and this bills {qty(billed)}" if enough else f"Only {qty(left)} left, and this bills {qty(billed)}"])
+            short += max(billed - left, Decimal(0))
+    period = inv.period()
+    if period and order["service_start"] and not order["service_start"] <= period[0] <= period[1] <= order["service_end"]:
+        reasons.append([False, "The service dates are outside the order's"])
+    value = sum(line["quantity_ordered"] * line["unit_price"] for line in order["lines"])
+    return {"po": order["po_number"], "raised": day(raised), "owner": order["owner_name"], "value": str(value), "fits": bool(reasons) and all(ok for ok, _ in reasons),
+            "reasons": reasons, "failed": sum(not ok for ok, _ in reasons), "short": str(short)}
+
+
+NO_PO = "po:not_printed"
+
+
+def infer_po(inv, vendor, orders, chosen=None, suggest=gemini.match_wording):
+    """For an invoice with no PO number at all. orders are the vendor's open POs with their lines.
+
+    Returns (Result, order or None). One fit is inferred. Otherwise a person chooses.
+    """
+    # Ask AI once, about every order together, and only if wording alone finds no order that fits
+    cards = {o["po_number"]: fit(inv, o, None) for o in orders}
+    if orders and inv.lines_complete() and not any(c["fits"] for c in cards.values()):
+        texts = list(dict.fromkeys(line["description"] for o in orders for line in o["lines"]))
+        unknown = {i + 1: inv.line(i, "description") for i in range(len(inv.lines)) if words(inv.line(i, "description")) not in map(words, texts)}
+        if unknown:
+            suggest(unknown, dict(enumerate(texts, 1)))
+        cards = {o["po_number"]: fit(inv, o, suggest) for o in orders}
+    ranked = sorted(cards.values(), key=lambda c: (not c["fits"], c["failed"], Decimal(c["short"]), c["po"]))
+    fits = [c["po"] for c in ranked if c["fits"]]
+    by_number = {o["po_number"]: o for o in orders}
+    common = dict(rule="With no PO number, we compare the vendor's open orders. An order fits if it was raised in time and covers every item, price and quantity. If exactly one fits, we use it. If not, a person chooses.",
+                  rows=[row(c["po"], "Fits" if c["fits"] else "Doesn't fit", ". ".join(text for ok, text in c["reasons"] if ok == c["fits"]), c["fits"], "Fits", "No") for c in ranked],
+                  columns=("This invoice", "Why"))
+    if len(fits) == 1 and not chosen:
+        only = fits[0]
+        others = f"{len(ranked) - 1} other open order{'s' if len(ranked) > 2 else ''} from {vendor['name']}" if len(ranked) > 1 else ""
+        visual = {"type": "po_cards", "cards": ranked, "inferred": only}
+        return Result(PASSED, f"We worked out it's for {only}", f"The invoice shows no PO number. {only} is the only open order that fits, so we inferred it.", visual=visual,
+                      explained=[f"No PO number is printed. We inferred {only}, the only open order that fits: it covers every item, price and quantity." + (f" We ruled out {others}." if others else "")], **common), by_number[only]
+    if fits:
+        title, detail = "It could be for more than one order", f"The invoice shows no PO number, and {_listed(fits)} {'both' if len(fits) == 2 else 'all'} fit."
+        question, step = "Which purchase order is this invoice for?", "Choose the right order. We'll then run the match again."
+    elif ranked:
+        why = next(text for ok, text in ranked[0]["reasons"] if not ok)
+        title, detail = "We couldn't find an order that fits", f"The invoice shows no PO number. {ranked[0]['po']} is the closest, but it doesn't fit: {why[0].lower() + why[1:]}."
+        question, step = "Which purchase order is this invoice for?", "Ask the vendor or the purchasing team. If you know the order, choose it and we'll run the match again."
+    else:
+        title, detail = "We couldn't find an order that fits", f"The invoice shows no PO number, and {vendor['name']} has no open orders."
+        question, step = "Was this ordered, and is there a purchase order for it?", "Ask the purchasing team, or reject it."
+    problem = Problem("po", title, detail, question, PURCHASING, step, NO_PO, action="choose_po" if ranked else "", visual={"type": "po_cards", "cards": ranked, "inferred": None})
+    return held([problem], **common), by_number.get(chosen)
+
+
 def check_po(inv, vendor, order):
     """order is the PO with the number on the invoice, or None."""
     number = inv.get("po_number")
@@ -473,7 +605,7 @@ def check_po(inv, vendor, order):
     return Result(PASSED, f"{order['po_number']} is open", f"{order['po_number']} is open and was raised for {vendor['name']}.", rows=rows, **common)
 
 
-def check_match(inv, order, net, suggest=gemini.match_wording):
+def check_match(inv, order, net, suggest=gemini.match_wording, *, wording=None):
     """Returns (Result, [{line_number, quantity}] or None). suggest asks AI about wording only."""
     if order and inv.lump_sum and net is not None:
         left = sum((l["quantity_ordered"] - l["quantity_billed"]) * l["unit_price"] for l in order["lines"])
@@ -483,18 +615,7 @@ def check_match(inv, order, net, suggest=gemini.match_wording):
         what = "the purchase order" if not order else "the invoice amounts"
         return Result(NOT_RUN, "Items not matched", f"We couldn't confirm {what}, so this check didn't run."), None
     po_lines = {line["line_number"]: line for line in order["lines"]}
-    pairs, suggested = {}, {}  # invoice line index: PO line number, AI's reason
-    for i in range(len(inv.lines)):
-        same = [n for n, line in po_lines.items() if words(line["description"]) == words(inv.line(i, "description")) and n not in pairs.values()]
-        if len(same) == 1:
-            pairs[i] = same[0]
-    unmatched = [i for i in range(len(inv.lines)) if i not in pairs]
-    free = {n: line["description"] for n, line in po_lines.items() if n not in pairs.values()}
-    if unmatched and free:
-        answer = suggest({i + 1: inv.line(i, "description") for i in unmatched}, free)
-        for i in unmatched:
-            if i + 1 in answer and answer[i + 1][0] not in pairs.values():
-                pairs[i], suggested[i] = answer[i + 1]
+    pairs, suggested = pair_lines(inv, po_lines, wording.wrap(suggest) if wording else suggest)
 
     rate, rows, explained, problems = order["tax_rate"], [], [], []
     for i in range(len(inv.lines)):
