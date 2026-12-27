@@ -1,25 +1,29 @@
 {% extends "base.html" %}{% import "_parts.html" as ui with context %}
 {% block title %}Dashboard | Invoice desk{% endblock %}
+{% macro group(items, button) %}<div class="card wait">{% for run in items %}
+  <div class="w"><div>{{ ui.vendor(run) }}</div><div class="why">{{ ui.result(run) }}</div><b class="num">{{ run.total|money if run.total is not none else "No total" }}</b>
+    <a class="btn{{ " line" if button == "Resolve" }}" href="/runs/{{ run.id }}/decision" aria-label="{{ button }}: {{ run.vendor_name or run.file_name }} {{ run.invoice_number or "" }}">{{ button }}</a></div>{% endfor %}</div>{% endmacro %}
 {% block main %}
 {% if just_reset %}<p class="notice ok" role="status">The demo has been reset. All invoices are cleared and the starting balances are back.</p>{% endif %}
+{% set n = ready|length + held|length %}{% set blank = held|selectattr("total", "none")|list %}
 <header class="head">
-  <div><h1>{% if waiting %}{{ waiting|length }} invoice{{ "s" if waiting|length > 1 }} need{{ "s" if waiting|length == 1 }} your decision{% else %}No invoices are waiting for you{% endif %}</h1>
-  <p class="soft">Upload an invoice and we'll check it against your vendors and purchase orders.</p></div>
+  <div><h1>{% if n %}{{ n }} invoice{{ "s" if n > 1 }} need{{ "s" if n == 1 }} your decision{% else %}No invoices are waiting for you{% endif %}</h1>
+  <p class="soft">Upload an invoice and we'll check it against your vendors, orders and past invoices.</p></div>
   <a class="btn big" href="/process">Process invoice</a>
 </header>
 {% if recent %}
-<div class="card counts">{% for state, n in counts.items() if state != "running" or n %}
-  <a href="/history?status={{ state }}">{{ ui.tag(state) }}<strong>{{ n }}</strong></a>{% endfor %}</div>
-<h2>Waiting for a decision</h2>
-<div class="card wait">{% for run in waiting %}
-  <div class="w"><div>{{ ui.vendor(run) }}</div><div class="why">{{ ui.result(run) }}</div><b class="num">{{ run.total|money if run.total is not none else "" }}</b>
-    <div>{{ ui.tag(run.state) }}</div><a class="btn line" href="/runs/{{ run.id }}/decision" aria-label="Review {{ run.vendor_name or run.file_name }}">Review</a></div>
-{% else %}<p class="empty">Nothing is waiting. New invoices appear here once their checks finish.</p>{% endfor %}</div>
+<div class="values">
+  <a class="card value" href="#ready"><span>Ready to approve</span><strong>{{ (ready|sum(attribute="total") or 0)|amount }}</strong><span class="soft sm">{{ ready|length }} invoice{{ "s" if ready|length != 1 }}, tax included</span></a>
+  <a class="card value held" href="#held"><span>Held for review</span><strong>{{ (held|rejectattr("total", "none")|sum(attribute="total") or 0)|amount }}</strong><span class="soft sm">{{ held|length }} invoice{{ "s" if held|length != 1 }}, as printed{% if repeats %}. {{ repeats }} may be {{ "a duplicate" if repeats == 1 else "duplicates" }}{% endif %}{% if blank %}. {{ blank|length }} with no total{% endif %}</span></a>
+  <div class="card tally">{% for state in ("approved", "rejected", "error", "running") if state != "running" or counts.running %}<a href="/history?status={{ state }}">{{ ui.tag(state) }}<b>{{ counts[state] }}</b></a>{% endfor %}</div>
+</div>
+<section id="ready"><h2>Ready to approve</h2>{% if ready %}{{ group(ready, "Review and approve") }}{% else %}<p class="card empty">Nothing is ready yet. Invoices that pass every check appear here.</p>{% endif %}</section>
+<section id="held"><h2>Needs review</h2>{% if held %}{{ group(held, "Resolve") }}{% else %}<p class="card empty">Nothing is held. Invoices with a problem appear here, most serious first.</p>{% endif %}</section>
 <h2>Recent runs</h2>
 {{ ui.run_table(recent) }}
 {% else %}
 <section class="card welcome"><h2>Process your first invoice</h2>
-  <ol><li><b>Upload a PDF</b><span>Or pick one of the sample invoices.</span></li><li><b>Watch the checks</b><span>We read it, then compare it with your vendors and purchase orders.</span></li><li><b>Make the decision</b><span>You approve or reject. We never pay anyone.</span></li></ol>
+  <ol><li><b>Upload a PDF</b><span>Or pick one of the sample invoices.</span></li><li><b>Watch the checks</b><span>We read it, then compare it with your vendors, orders and past invoices.</span></li><li><b>Make the decision</b><span>You approve or reject. We never pay anyone.</span></li></ol>
   <a class="btn" href="/process">Choose an invoice</a></section>
 {% endif %}
 {% if counts.running %}<script>setTimeout(() => location.reload(), 5000)</script>{% endif %}

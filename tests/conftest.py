@@ -28,7 +28,7 @@ from . import helpers  # noqa: E402
 def db():
     """A database with no tables, as on the very first start."""
     with database.connect() as conn:
-        conn.execute("""DROP TABLE IF EXISTS balance_changes, decisions, run_events, run_steps, run_pages, runs,
+        conn.execute("""DROP TABLE IF EXISTS resolutions, balance_changes, decisions, run_events, run_steps, run_pages, runs,
                         data_loads, po_lines, purchase_orders, vendors""")
     main._ready = False
     return database
@@ -48,22 +48,35 @@ def reviewer(visitor):
     return visitor
 
 
+def fake_ai(monkeypatch, name, answer=None, wording=helpers.BRIGHTDESK_WORDING):
+    def read(images):
+        if isinstance(answer, Exception):
+            raise answer
+        return answer or helpers.ai_answer(name)
+
+    def match(invoice_items, po_items):
+        if isinstance(wording, Exception):
+            raise wording
+        return wording
+    monkeypatch.setattr(gemini, "read_invoice", read)
+    monkeypatch.setattr(gemini, "match_wording", match)
+    monkeypatch.setattr(runs.checks.check_match, "__defaults__", (match,))
+
+
+@pytest.fixture
+def process_on(monkeypatch):
+    """Like process, but straight into whatever database is there."""
+    def go(name):
+        fake_ai(monkeypatch, name)
+        return finish(runs.create(name, helpers.pdf_bytes(name)))
+    return go
+
+
 @pytest.fixture
 def process(reviewer, monkeypatch):
     """Upload an invoice, wait for it to finish, and return the run. Gemini's answers are faked; everything else is real."""
     def go(name, answer=None, wording=helpers.BRIGHTDESK_WORDING, upload_as="document.pdf"):
-        def read(images):
-            if isinstance(answer, Exception):
-                raise answer
-            return answer or helpers.ai_answer(name)
-
-        def match(invoice_items, po_items):
-            if isinstance(wording, Exception):
-                raise wording
-            return wording
-        monkeypatch.setattr(gemini, "read_invoice", read)
-        monkeypatch.setattr(gemini, "match_wording", match)
-        monkeypatch.setattr(runs.checks.check_match, "__defaults__", (match,))
+        fake_ai(monkeypatch, name, answer, wording)
         response = reviewer.post("/process", files={"file": (upload_as, helpers.pdf_bytes(name), "application/pdf")}, follow_redirects=False)
         return finish(int(response.headers["location"].split("/")[-1]))
     return go

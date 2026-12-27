@@ -19,8 +19,8 @@ def left_on(po):
 def test_first_start_loads_all_data(db):
     db.prepare()
     orders = db.purchase_orders()
-    assert len(db.vendors()) == 5 and len(orders) == 11
-    assert sum(len(o["lines"]) for o in orders) == 26
+    assert len(db.vendors()) == 6 and len(orders) == 15
+    assert sum(len(o["lines"]) for o in orders) == 32
     assert left_on("PO-1007") == 3500 and left_on("PO-1003") == 0
 
 

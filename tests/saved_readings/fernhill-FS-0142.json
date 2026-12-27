@@ -1,0 +1,262 @@
+{
+ "document_type": "invoice",
+ "vendor_name": {
+  "value": "FERNHILL SIGNS",
+  "printed_text": "FERNHILL SIGNS",
+  "page": 1,
+  "box": [
+   83,
+   348,
+   103,
+   648
+  ]
+ },
+ "vendor_tax_id": {
+  "value": "00-3961528",
+  "printed_text": "00-3961528",
+  "page": 1,
+  "box": [
+   115,
+   720,
+   127,
+   817
+  ]
+ },
+ "vendor_phone": {
+  "value": "(555) 555-0166",
+  "printed_text": "(555) 555-0166",
+  "page": 1,
+  "box": [
+   115,
+   182,
+   127,
+   318
+  ]
+ },
+ "document_title": {
+  "value": "INVOICE",
+  "printed_text": "INVOICE",
+  "page": 1,
+  "box": [
+   180,
+   146,
+   192,
+   223
+  ]
+ },
+ "billed_to": {
+  "value": "Alder & Vale Inc.",
+  "printed_text": "Alder & Vale Inc.",
+  "page": 1,
+  "box": [
+   270,
+   310,
+   282,
+   491
+  ]
+ },
+ "invoice_number": {
+  "value": "FS-0142",
+  "printed_text": "FS-0142",
+  "page": 1,
+  "box": [
+   180,
+   310,
+   192,
+   387
+  ]
+ },
+ "invoice_date": {
+  "value": "2026-12-15",
+  "printed_text": "December 15, 2026",
+  "page": 1,
+  "box": [
+   203,
+   310,
+   215,
+   492
+  ]
+ },
+ "due_date": {
+  "value": "2027-01-14",
+  "printed_text": "January 14, 2027",
+  "page": 1,
+  "box": [
+   226,
+   310,
+   238,
+   482
+  ]
+ },
+ "po_number": {
+  "value": "PO-1015",
+  "printed_text": "PO-1015",
+  "page": 1,
+  "box": [
+   248,
+   310,
+   260,
+   385
+  ]
+ },
+ "currency": {
+  "value": "$",
+  "printed_text": "$",
+  "page": 1,
+  "box": [
+   376,
+   777,
+   388,
+   786
+  ]
+ },
+ "service_start": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "service_end": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "subtotal": {
+  "value": "420.00",
+  "printed_text": "420.00",
+  "page": 1,
+  "box": [
+   456,
+   803,
+   468,
+   851
+  ]
+ },
+ "tax_rate": {
+  "value": "8",
+  "printed_text": "8",
+  "page": 1,
+  "box": [
+   479,
+   256,
+   491,
+   265
+  ]
+ },
+ "tax_amount": {
+  "value": "33.60",
+  "printed_text": "33.60",
+  "page": 1,
+  "box": [
+   479,
+   812,
+   491,
+   851
+  ]
+ },
+ "total": {
+  "value": "453.60",
+  "printed_text": "453.60",
+  "page": 1,
+  "box": [
+   501,
+   803,
+   513,
+   851
+  ]
+ },
+ "prices_include_tax": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "bank_name": {
+  "value": "Quillstone Bank",
+  "printed_text": "Quillstone Bank",
+  "page": 1,
+  "box": [
+   763,
+   310,
+   775,
+   457
+  ]
+ },
+ "bank_routing_number": {
+  "value": "990000331",
+  "printed_text": "990000331",
+  "page": 1,
+  "box": [
+   786,
+   310,
+   798,
+   405
+  ]
+ },
+ "bank_account_number": {
+  "value": "1185774206",
+  "printed_text": "1185774206",
+  "page": 1,
+  "box": [
+   808,
+   310,
+   820,
+   405
+  ]
+ },
+ "lines": [
+  {
+   "description": {
+    "value": "Lobby sign, brushed steel",
+    "printed_text": "Lobby sign, brushed steel",
+    "page": 1,
+    "box": [
+     331,
+     146,
+     343,
+     416
+    ]
+   },
+   "quantity": {
+    "value": "1",
+    "printed_text": "1",
+    "page": 1,
+    "box": [
+     354,
+     843,
+     366,
+     851
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "420.00",
+    "printed_text": "420.00",
+    "page": 1,
+    "box": [
+     376,
+     803,
+     388,
+     851
+    ]
+   },
+   "line_total": {
+    "value": "420.00",
+    "printed_text": "420.00",
+    "page": 1,
+    "box": [
+     399,
+     803,
+     411,
+     851
+    ]
+   }
+  }
+ ]
+}

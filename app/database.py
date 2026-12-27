@@ -6,7 +6,8 @@ import psycopg
 from psycopg import sql
 from psycopg.rows import dict_row
 
-from .starting_data import LINE_COLUMNS, PO_COLUMNS, VENDOR_COLUMNS, read_starting_data
+from .starting_data import (LINE_COLUMNS, PO_COLUMNS, VENDOR_COLUMNS, StartingDataError, data_version,  # noqa: F401
+                            read_starting_data)
 
 SCHEMA = (Path(__file__).parent / "schema.sql").read_text()
 TABLES = {"vendors": VENDOR_COLUMNS, "purchase_orders": PO_COLUMNS, "po_lines": LINE_COLUMNS}
@@ -27,12 +28,16 @@ def connect(autocommit=False):
 
 
 def prepare():
-    """Create the tables and, only if the database is empty, load the starting data."""
+    """Create or upgrade the tables. Load the starting data if the database is empty or holds an older set.
+
+    A newer starting set can't be merged into balances that invoices have already changed, so the demo is reset.
+    """
     with connect() as conn:
         conn.execute("SELECT pg_advisory_xact_lock(%s)", [LOCK])
         conn.execute(SCHEMA)
-        if not conn.execute("SELECT 1 FROM data_loads LIMIT 1").fetchone():
-            _load(conn, "first start")
+        last = conn.execute("SELECT version FROM data_loads ORDER BY id DESC LIMIT 1").fetchone()
+        if not last or last["version"] != data_version():
+            _load(conn, "new starting data" if last else "first start")
 
 
 def reset():
@@ -44,7 +49,7 @@ def reset():
 
 def _load(conn, reason):
     data = read_starting_data()  # validated before anything is deleted
-    conn.execute("""TRUNCATE balance_changes, decisions, run_events, run_steps, run_pages, runs,
+    conn.execute("""TRUNCATE resolutions, balance_changes, decisions, run_events, run_steps, run_pages, runs,
                              po_lines, purchase_orders, vendors""")
     for table, columns in TABLES.items():
         statement = sql.SQL("INSERT INTO {} ({}) VALUES ({})").format(
@@ -55,7 +60,7 @@ def _load(conn, reason):
         saved = conn.execute(sql.SQL("SELECT count(*) AS n FROM {}").format(sql.Identifier(table))).fetchone()["n"]
         if saved != len(data[table]):
             raise RuntimeError(f"{table}: expected {len(data[table])} rows, saved {saved}")
-    conn.execute("INSERT INTO data_loads (reason) VALUES (%s)", [reason])
+    conn.execute("INSERT INTO data_loads (reason, version) VALUES (%s, %s)", [reason, data_version()])
 
 
 def purchase_orders():
@@ -73,14 +78,32 @@ def purchase_orders():
     return orders
 
 
+def vendor(vendor_id):
+    with connect() as conn:
+        return conn.execute("SELECT * FROM vendors WHERE vendor_id = %s", [vendor_id]).fetchone() if vendor_id else None
+
+
+def purchase_order(po_number):
+    with connect() as conn:
+        return conn.execute("SELECT * FROM purchase_orders WHERE po_number = %s", [po_number]).fetchone() if po_number else None
+
+
 def last_loaded():
     with connect() as conn:
         return conn.execute("SELECT loaded_at FROM data_loads ORDER BY id DESC LIMIT 1").fetchone()["loaded_at"]
 
 
 def vendors():
+    """Each vendor with its order totals and waiting invoices, all before tax."""
     with connect() as conn:
         return conn.execute("""
-            SELECT v.*, count(p.po_number) FILTER (WHERE p.status = 'open') AS open_orders
-            FROM vendors v LEFT JOIN purchase_orders p USING (vendor_id)
-            GROUP BY v.vendor_id ORDER BY v.vendor_id""").fetchall()
+            SELECT v.*, coalesce(o.open_orders, 0) AS open_orders, coalesce(o.ordered, 0) AS ordered, coalesce(o.billed, 0) AS billed,
+                   coalesce(o.ordered - o.billed, 0) AS left_to_bill, coalesce(w.waiting, 0) AS waiting, w.waiting_net, coalesce(w.unconfirmed, 0) AS unconfirmed
+            FROM vendors v
+            LEFT JOIN (SELECT vendor_id, count(DISTINCT po_number) FILTER (WHERE status = 'open' AND quantity_billed < quantity_ordered) AS open_orders,
+                              sum(quantity_ordered * unit_price) AS ordered, sum(quantity_billed * unit_price) AS billed
+                       FROM purchase_orders JOIN po_lines USING (po_number) GROUP BY vendor_id) o USING (vendor_id)
+            LEFT JOIN (SELECT vendor_id, count(*) AS waiting, sum(net) FILTER (WHERE NOT 'totals' = ANY(problems)) AS waiting_net,
+                              count(*) FILTER (WHERE net IS NULL OR 'totals' = ANY(problems)) AS unconfirmed
+                       FROM runs WHERE state IN ('ready', 'needs_review') GROUP BY vendor_id) w USING (vendor_id)
+            ORDER BY v.vendor_id""").fetchall()

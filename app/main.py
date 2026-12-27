@@ -4,6 +4,7 @@ import json
 import logging
 import threading
 from contextlib import asynccontextmanager
+from decimal import Decimal
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
@@ -16,18 +17,22 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as AnyHTTPError
 
-from . import access, checks, database, decisions, pdf, runs
-from .starting_data import StartingDataError
+from . import access, checks, database, decisions, messages, pdf, runs
+from .starting_data import StartingDataError, our_company
 
 log = logging.getLogger("uvicorn.error")
 HERE = Path(__file__).parent
 templates = Jinja2Templates(directory=HERE / "templates")
 templates.env.filters.update(money=checks.money, qty=checks.qty, percent=checks.percent, day=checks.day)
+templates.env.filters["num"] = lambda v: checks.qty(Decimal(str(v)))
+templates.env.filters["amount"] = lambda v, sign=False: ("+" if sign and float(v) > 0 else "−" if float(v) < 0 else "") + checks.money(abs(Decimal(v)))
 templates.env.globals["STATES"] = runs.STATES
 # Changes whenever the script or styles change, so browsers never keep an old copy after an update
 templates.env.globals["ASSETS"] = hashlib.sha256(b"".join((HERE / "static" / f).read_bytes() for f in ("app.js", "style.css"))).hexdigest()[:10]
 SAMPLES_DIR = HERE.parent / "samples"
 SAMPLES = json.loads((SAMPLES_DIR / "samples.json").read_text(encoding="utf-8"))
+EDGE_CASES = json.loads((SAMPLES_DIR / "edge_cases.json").read_text(encoding="utf-8"))
+SAMPLE_FILES = {s["file"]: SAMPLES_DIR / "invoices" / s["file"] for s in SAMPLES} | {s["file"]: SAMPLES_DIR / "edge_cases" / s["file"] for s in EDGE_CASES["samples"]}
 
 _ready = False
 _ready_lock = threading.Lock()
@@ -152,29 +157,36 @@ def get_run(run_id):
 def dashboard(request: Request, reset: str = ""):
     ensure_ready()
     runs.close_stuck()
-    return page(request, "dashboard.html", nav="dashboard", counts=runs.counts(), waiting=runs.recent(states=["ready", "needs_review"]),
+    held = sorted(runs.recent(states=["needs_review"]), key=lambda r: min((checks.SERIOUSNESS.index(c) for c in r["problem_codes"]), default=99))
+    return page(request, "dashboard.html", nav="dashboard", counts=runs.counts(), ready=runs.recent(states=["ready"]), held=held,
+                repeats=sum("duplicate" in r["problem_codes"] for r in held),
                 recent=runs.recent(limit=8), just_reset=reset == "done")
 
 
 @app.get("/process")
 def process(request: Request):
-    return page(request, "process.html", nav="process", samples=SAMPLES, problem="")
+    return process_page(request)
+
+
+def process_page(request, http_status=200, problem=""):
+    ensure_ready()
+    return page(request, "process.html", http_status, nav="process", start_here=SAMPLES, levels=EDGE_CASES["levels"], samples=EDGE_CASES["samples"],
+                approved=runs.approved_numbers(), problem=problem)
 
 
 @app.post("/process")
 def start(request: Request, file: UploadFile | None = File(None), sample: str = Form("")):
     ensure_ready()
-    chosen = next((s for s in SAMPLES if s["file"] == sample), None)
     try:
-        if chosen:
-            name, data = chosen["file"], (SAMPLES_DIR / "invoices" / chosen["file"]).read_bytes()
+        if sample in SAMPLE_FILES:
+            name, data = sample, SAMPLE_FILES[sample].read_bytes()
         elif file and file.filename:
             name, data = file.filename[-120:], file.file.read(pdf.MAX_BYTES + 1)
         else:
             raise pdf.UploadProblem("Please choose an invoice PDF or one of the samples.")
         run_id = runs.create(name, data)
     except pdf.UploadProblem as e:
-        return page(request, "process.html", 400, nav="process", samples=SAMPLES, problem=str(e))
+        return process_page(request, 400, str(e))
     return RedirectResponse(f"/runs/{run_id}", status_code=303)
 
 
@@ -226,7 +238,12 @@ def retry(run_id: int):
 
 def decision_page(request, run, status=200, problem="", form=None):
     changes = run["changes"] or decisions.preview(run)
-    return page(request, "decision.html", status, nav="history", run=run, changes=changes, problem=problem, form=form or {})
+    vendor, order = database.vendor(run["vendor_id"]), database.purchase_order(run["po_number"])
+    company = our_company()
+    for item in run["problems"]:
+        item["message"] = messages.draft(item, run, vendor, order, company)
+    return page(request, "decision.html", status, nav="history", run=run, changes=changes, problem=problem, form=form or {},
+                vendor=vendor, order=order)
 
 
 @app.get("/runs/{run_id}/decision")
@@ -255,6 +272,29 @@ def decide(request: Request, run_id: int, decision: str = Form(""), name: str = 
     return RedirectResponse(f"/runs/{run_id}/decision", status_code=303)
 
 
+@app.get("/runs/{run_id}/resolve")
+def resolve_opened_as_page(run_id: int):
+    return RedirectResponse(f"/runs/{run_id}/decision", status_code=303)
+
+
+@app.post("/runs/{run_id}/resolve")
+async def resolve(request: Request, run_id: int):
+    form = {k: v for k, v in (await request.form()).items() if isinstance(v, str)}
+    details = {k: v.strip()[:200] for k, v in form.items() if k not in ("key", "action", "name", "reason")}
+
+    def work():
+        ensure_ready()
+        try:
+            decisions.resolve(run_id, form.get("key", ""), form.get("action", ""), form.get("name", ""), form.get("reason", ""), details)
+        except decisions.Refused as e:
+            run = get_run(run_id)
+            if run["state"] in ("running", "error"):
+                return error_page(request, "That wasn't recorded", [str(e)], 409)
+            return decision_page(request, run, 409, str(e), form)
+        return RedirectResponse(f"/runs/{run_id}/decision", status_code=303)
+    return await run_in_threadpool(work)
+
+
 def file_response(content, media_type, headers=None):
     if not content:
         raise HTTPException(404)
@@ -279,6 +319,14 @@ def number_close_up(run_id: int):
     return file_response(pdf.close_up(runs.pdf_file(run_id), number["page"], number["box"]), "image/jpeg")
 
 
+@app.get("/runs/{run_id}/close-up/{field}.jpg")
+def close_up(run_id: int, field: str):
+    value = get_run(run_id)["fields"].get(field) if field in ("bank_routing_number", "bank_account_number") else None
+    if not value or not value["box"]:
+        raise HTTPException(404)
+    return file_response(pdf.close_up(runs.pdf_file(run_id), value["page"], value["box"]), "image/jpeg")
+
+
 @app.get("/history")
 def history(request: Request, status: str = ""):
     ensure_ready()
@@ -297,6 +345,16 @@ def orders(request: Request):
 def vendors(request: Request):
     ensure_ready()
     return page(request, "vendors.html", nav="vendors", vendors=database.vendors())
+
+
+@app.get("/vendors/{vendor_id}")
+def vendor_page(request: Request, vendor_id: str):
+    ensure_ready()
+    vendor = next((v for v in database.vendors() if v["vendor_id"] == vendor_id), None)
+    if not vendor:
+        raise HTTPException(404)
+    return page(request, "vendor.html", nav="vendors", vendor=vendor, orders=[o for o in database.purchase_orders() if o["vendor_id"] == vendor_id],
+                invoices=runs.recent(vendor_id=vendor_id))
 
 
 @app.get("/reset")

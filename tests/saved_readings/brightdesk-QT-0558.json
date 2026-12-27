@@ -1,0 +1,237 @@
+{
+ "document_type": "quotation",
+ "vendor_name": {
+  "value": "BrightDesk Office Supplies LLC",
+  "printed_text": "BrightDesk Office Supplies LLC",
+  "page": 1,
+  "box": [
+   46,
+   81,
+   69,
+   612
+  ]
+ },
+ "vendor_tax_id": {
+  "value": "00-7319054",
+  "printed_text": "00-7319054",
+  "page": 1,
+  "box": [
+   923,
+   338,
+   932,
+   409
+  ]
+ },
+ "vendor_phone": {
+  "value": "(555) 555-0127",
+  "printed_text": "(555) 555-0127",
+  "page": 1,
+  "box": [
+   923,
+   435,
+   932,
+   527
+  ]
+ },
+ "document_title": {
+  "value": "Quotation",
+  "printed_text": "Quotation",
+  "page": 1,
+  "box": [
+   74,
+   792,
+   92,
+   918
+  ]
+ },
+ "billed_to": {
+  "value": "Alder & Vale Inc.",
+  "printed_text": "Alder & Vale Inc.",
+  "page": 1,
+  "box": [
+   242,
+   79,
+   253,
+   226
+  ]
+ },
+ "invoice_number": {
+  "value": "QT-0558",
+  "printed_text": "QT-0558",
+  "page": 1,
+  "box": [
+   179,
+   79,
+   191,
+   153
+  ]
+ },
+ "invoice_date": {
+  "value": "2026-12-09",
+  "printed_text": "9 December 2026",
+  "page": 1,
+  "box": [
+   179,
+   292,
+   191,
+   444
+  ]
+ },
+ "due_date": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "po_number": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "currency": {
+  "value": "$",
+  "printed_text": "$",
+  "page": 1,
+  "box": [
+   367,
+   520,
+   378,
+   529
+  ]
+ },
+ "service_start": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "service_end": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "subtotal": {
+  "value": "780.00",
+  "printed_text": "780.00",
+  "page": 1,
+  "box": [
+   431,
+   855,
+   442,
+   902
+  ]
+ },
+ "tax_rate": {
+  "value": "8",
+  "printed_text": "8",
+  "page": 1,
+  "box": [
+   456,
+   643,
+   466,
+   652
+  ]
+ },
+ "tax_amount": {
+  "value": "62.40",
+  "printed_text": "62.40",
+  "page": 1,
+  "box": [
+   456,
+   855,
+   466,
+   902
+  ]
+ },
+ "total": {
+  "value": "842.40",
+  "printed_text": "842.40",
+  "page": 1,
+  "box": [
+   484,
+   846,
+   495,
+   902
+  ]
+ },
+ "prices_include_tax": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "bank_name": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "bank_routing_number": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "bank_account_number": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "lines": [
+  {
+   "description": {
+    "value": "Meeting table, oak",
+    "printed_text": "Meeting table, oak",
+    "page": 1,
+    "box": [
+     367,
+     96,
+     378,
+     248
+    ]
+   },
+   "quantity": {
+    "value": "1",
+    "printed_text": "1",
+    "page": 1,
+    "box": [
+     367,
+     705,
+     378,
+     712
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "780.00",
+    "printed_text": "780.00",
+    "page": 1,
+    "box": [
+     367,
+     529,
+     378,
+     587
+    ]
+   },
+   "line_total": {
+    "value": "780.00",
+    "printed_text": "780.00",
+    "page": 1,
+    "box": [
+     367,
+     846,
+     378,
+     902
+    ]
+   }
+  }
+ ]
+}

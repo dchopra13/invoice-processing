@@ -18,7 +18,7 @@ def pdf_bytes(name):
 
 def expected_fields(name):
     x = KEYS[name]["extracted"]
-    fields = {k: x.get(k) for k in gemini.FIELDS}
+    fields = {k: x.get(k) for k in gemini.FIELDS if k not in ("vendor_phone", "document_title") or k in x}
     fields.update(tax_rate="8", prices_include_tax="yes" if x.get("prices_include_tax") else None, bank_name=x["bank"]["bank_name"],
                   bank_routing_number=x["bank"]["routing_number"], bank_account_number=x["bank"]["account_number"])
     return fields

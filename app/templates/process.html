@@ -1,5 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Process invoice | Invoice desk{% endblock %}
+{% macro sample(s) %}{% set met = s.needs and (s.needs.vendor_id, s.needs.number) in approved %}
+<form method="post" action="/process"><button name="sample" value="{{ s.file }}"><span><b>{{ s.name }}</b><span class="soft sm block">{{ s.about }}</span>
+  {% if s.needs %}<span class="needs{% if met %} met{% endif %}">{{ s.needs.name ~ " " ~ s.needs.number ~ " is approved" if met else "First approve " ~ s.needs.name ~ " " ~ s.needs.number }}</span>{% endif %}</span><i class="go" aria-hidden="true">→</i></button></form>{% endmacro %}
 {% block main %}
 <header class="head"><div><h1>Process an invoice</h1><p class="soft">We'll read it, run the checks and recommend what to do. You make the decision.</p></div></header>
 <p class="notice bad" role="alert" id="problem"{% if not problem %} hidden{% endif %}>{{ problem }}</p>
@@ -14,9 +17,15 @@
     <noscript><button class="btn">Process invoice</button></noscript>
     <p class="soft sm">Please use fictional invoices only. Google's free Gemini service reads them and may use them to improve its products.</p>
   </form>
-  <section><h2>Or try a sample</h2>
-    <div class="card samples">{% for s in samples %}
-      <form method="post" action="/process"><button name="sample" value="{{ s.file }}"><span><b>{{ s.name }}</b><span class="soft sm block">{{ s.about }}</span></span><i aria-hidden="true">→</i></button></form>
-    {% endfor %}</div></section>
+  <section><h2>Start with an invoice that should pass</h2>
+    <div class="card samples">{% for s in start_here[:2] %}{{ sample(s) }}{% endfor %}{{ sample(start_here[3]) }}</div></section>
 </div>
+<h2 class="gallery-title">Then try harder ones</h2>
+<p class="soft">Each level is harder to catch than the last, because we have to look further than the page itself.</p>
+<div class="gallery">{% for l in levels %}<section class="card level"><header><span class="rank">Level {{ l.level }}</span><h3>{{ l.title }}</h3><p class="soft sm">{{ l.look }}</p></header>
+  <div class="samples">{% for s in samples if s.level == l.level and s.main %}{{ sample(s) }}{% endfor %}</div></section>{% endfor %}</div>
+<details class="more card"><summary>More examples</summary><div class="more-grid">
+  <section><h3>Should pass</h3><div class="samples">{{ sample(start_here[2]) }}{{ sample(start_here[4]) }}</div></section>
+  {% for l in levels if samples|selectattr("level", "equalto", l.level)|rejectattr("main", "defined")|list %}<section><h3>Level {{ l.level }}</h3><div class="samples">{% for s in samples if s.level == l.level and not s.main %}{{ sample(s) }}{% endfor %}</div></section>{% endfor %}
+</div></details>
 {% endblock %}

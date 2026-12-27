@@ -1,0 +1,314 @@
+{
+ "document_type": "invoice",
+ "vendor_name": {
+  "value": "BrightDesk Office Supplies LLC",
+  "printed_text": "BrightDesk Office Supplies LLC",
+  "page": 1,
+  "box": [
+   48,
+   81,
+   68,
+   613
+  ]
+ },
+ "vendor_tax_id": {
+  "value": "00-7319054",
+  "printed_text": "00-7319054",
+  "page": 1,
+  "box": [
+   923,
+   339,
+   933,
+   410
+  ]
+ },
+ "vendor_phone": {
+  "value": "(555) 555-0127",
+  "printed_text": "(555) 555-0127",
+  "page": 1,
+  "box": [
+   923,
+   436,
+   933,
+   527
+  ]
+ },
+ "document_title": {
+  "value": "Invoice",
+  "printed_text": "Invoice",
+  "page": 1,
+  "box": [
+   79,
+   850,
+   90,
+   918
+  ]
+ },
+ "billed_to": {
+  "value": "Alder & Vale Properties LLC",
+  "printed_text": "Alder & Vale Properties LLC",
+  "page": 1,
+  "box": [
+   241,
+   81,
+   254,
+   327
+  ]
+ },
+ "invoice_number": {
+  "value": "BD-2302",
+  "printed_text": "BD-2302",
+  "page": 1,
+  "box": [
+   180,
+   81,
+   190,
+   153
+  ]
+ },
+ "invoice_date": {
+  "value": "2026-12-16",
+  "printed_text": "16 December 2026",
+  "page": 1,
+  "box": [
+   180,
+   294,
+   190,
+   453
+  ]
+ },
+ "due_date": {
+  "value": "2027-01-15",
+  "printed_text": "15 January 2027",
+  "page": 1,
+  "box": [
+   180,
+   507,
+   191,
+   649
+  ]
+ },
+ "po_number": {
+  "value": "PO-1008",
+  "printed_text": "PO-1008",
+  "page": 1,
+  "box": [
+   180,
+   721,
+   190,
+   793
+  ]
+ },
+ "currency": {
+  "value": "$",
+  "printed_text": "$",
+  "page": 1,
+  "box": [
+   366,
+   520,
+   378,
+   528
+  ]
+ },
+ "service_start": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "service_end": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "subtotal": {
+  "value": "435.00",
+  "printed_text": "435.00",
+  "page": 1,
+  "box": [
+   472,
+   848,
+   482,
+   901
+  ]
+ },
+ "tax_rate": {
+  "value": "8",
+  "printed_text": "8",
+  "page": 1,
+  "box": [
+   496,
+   644,
+   506,
+   653
+  ]
+ },
+ "tax_amount": {
+  "value": "34.80",
+  "printed_text": "34.80",
+  "page": 1,
+  "box": [
+   496,
+   855,
+   506,
+   902
+  ]
+ },
+ "total": {
+  "value": "469.80",
+  "printed_text": "469.80",
+  "page": 1,
+  "box": [
+   526,
+   847,
+   536,
+   901
+  ]
+ },
+ "prices_include_tax": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "bank_name": {
+  "value": "Pinemere Bank",
+  "printed_text": "Pinemere Bank",
+  "page": 1,
+  "box": [
+   784,
+   204,
+   795,
+   319
+  ]
+ },
+ "bank_routing_number": {
+  "value": "990000228",
+  "printed_text": "990000228",
+  "page": 1,
+  "box": [
+   801,
+   142,
+   811,
+   227
+  ]
+ },
+ "bank_account_number": {
+  "value": "7302946618",
+  "printed_text": "7302946618",
+  "page": 1,
+  "box": [
+   801,
+   325,
+   811,
+   418
+  ]
+ },
+ "lines": [
+  {
+   "description": {
+    "value": "Executive chair, leather",
+    "printed_text": "Executive chair, leather",
+    "page": 1,
+    "box": [
+     366,
+     97,
+     380,
+     290
+    ]
+   },
+   "quantity": {
+    "value": "2",
+    "printed_text": "2",
+    "page": 1,
+    "box": [
+     367,
+     702,
+     378,
+     711
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "165.00",
+    "printed_text": "165.00",
+    "page": 1,
+    "box": [
+     366,
+     528,
+     378,
+     588
+    ]
+   },
+   "line_total": {
+    "value": "330.00",
+    "printed_text": "330.00",
+    "page": 1,
+    "box": [
+     367,
+     842,
+     378,
+     901
+    ]
+   }
+  },
+  {
+   "description": {
+    "value": "Desk lamp, LED",
+    "printed_text": "Desk lamp, LED",
+    "page": 1,
+    "box": [
+     408,
+     97,
+     421,
+     232
+    ]
+   },
+   "quantity": {
+    "value": "3",
+    "printed_text": "3",
+    "page": 1,
+    "box": [
+     408,
+     703,
+     419,
+     713
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "35.00",
+    "printed_text": "35.00",
+    "page": 1,
+    "box": [
+     407,
+     537,
+     419,
+     587
+    ]
+   },
+   "line_total": {
+    "value": "105.00",
+    "printed_text": "105.00",
+    "page": 1,
+    "box": [
+     407,
+     843,
+     418,
+     901
+    ]
+   }
+  }
+ ]
+}

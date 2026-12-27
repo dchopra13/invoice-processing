@@ -1,0 +1,272 @@
+{
+ "document_type": "invoice",
+ "vendor_name": {
+  "value": "Cedarline Catering",
+  "printed_text": "Cedarline Catering",
+  "page": 1,
+  "box": [
+   180,
+   38,
+   216,
+   170
+  ]
+ },
+ "vendor_tax_id": {
+  "value": "00-2650891",
+  "printed_text": "00-2650891",
+  "page": 1,
+  "box": [
+   233,
+   89,
+   242,
+   171
+  ]
+ },
+ "vendor_phone": {
+  "value": "(555) 555-0199",
+  "printed_text": "(555) 555-0199",
+  "page": 1,
+  "box": [
+   198,
+   38,
+   209,
+   144
+  ]
+ },
+ "document_title": {
+  "value": "Invoice",
+  "printed_text": "Invoice",
+  "page": 1,
+  "box": [
+   58,
+   342,
+   81,
+   474
+  ]
+ },
+ "billed_to": {
+  "value": "Alder & Vale Inc.",
+  "printed_text": "Alder & Vale Inc.",
+  "page": 1,
+  "box": [
+   110,
+   378,
+   124,
+   507
+  ]
+ },
+ "invoice_number": {
+  "value": "CC-0885",
+  "printed_text": "CC-0885",
+  "page": 1,
+  "box": [
+   283,
+   38,
+   294,
+   101
+  ]
+ },
+ "invoice_date": {
+  "value": "2026-12-11",
+  "printed_text": "Dec 11, 2026",
+  "page": 1,
+  "box": [
+   333,
+   38,
+   344,
+   130
+  ]
+ },
+ "due_date": {
+  "value": "2027-01-10",
+  "printed_text": "Jan 10, 2027",
+  "page": 1,
+  "box": [
+   434,
+   38,
+   446,
+   128
+  ]
+ },
+ "po_number": {
+  "value": "PO-1009",
+  "printed_text": "PO-1009",
+  "page": 1,
+  "box": [
+   486,
+   38,
+   496,
+   100
+  ]
+ },
+ "currency": {
+  "value": "$",
+  "printed_text": "$",
+  "page": 1,
+  "box": [
+   229,
+   735,
+   240,
+   743
+  ]
+ },
+ "service_start": {
+  "value": "2026-12-10",
+  "printed_text": "Dec 10, 2026",
+  "page": 1,
+  "box": [
+   384,
+   38,
+   395,
+   131
+  ]
+ },
+ "service_end": {
+  "value": "2026-12-10",
+  "printed_text": "Dec 10, 2026",
+  "page": 1,
+  "box": [
+   384,
+   38,
+   395,
+   131
+  ]
+ },
+ "subtotal": {
+  "value": "600.00",
+  "printed_text": "600.00",
+  "page": 1,
+  "box": [
+   280,
+   871,
+   291,
+   928
+  ]
+ },
+ "tax_rate": {
+  "value": "8",
+  "printed_text": "8",
+  "page": 1,
+  "box": [
+   303,
+   636,
+   314,
+   647
+  ]
+ },
+ "tax_amount": {
+  "value": "48.00",
+  "printed_text": "48.00",
+  "page": 1,
+  "box": [
+   303,
+   881,
+   314,
+   927
+  ]
+ },
+ "total": {
+  "value": "648.00",
+  "printed_text": "648.00",
+  "page": 1,
+  "box": [
+   328,
+   853,
+   344,
+   928
+  ]
+ },
+ "prices_include_tax": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "bank_name": {
+  "value": "Fairhaven Bank",
+  "printed_text": "Fairhaven Bank",
+  "page": 1,
+  "box": [
+   536,
+   38,
+   546,
+   147
+  ]
+ },
+ "bank_routing_number": {
+  "value": "990000557",
+  "printed_text": "990000557",
+  "page": 1,
+  "box": [
+   554,
+   97,
+   563,
+   174
+  ]
+ },
+ "bank_account_number": {
+  "value": "8830412675",
+  "printed_text": "8830412675",
+  "page": 1,
+  "box": [
+   571,
+   97,
+   582,
+   186
+  ]
+ },
+ "lines": [
+  {
+   "description": {
+    "value": "Holiday reception, serves 60",
+    "printed_text": "Holiday reception, serves 60",
+    "page": 1,
+    "box": [
+     229,
+     342,
+     243,
+     568
+    ]
+   },
+   "quantity": {
+    "value": "1",
+    "printed_text": "1",
+    "page": 1,
+    "box": [
+     229,
+     661,
+     239,
+     668
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "600.00",
+    "printed_text": "600.00",
+    "page": 1,
+    "box": [
+     229,
+     743,
+     240,
+     800
+    ]
+   },
+   "line_total": {
+    "value": "600.00",
+    "printed_text": "600.00",
+    "page": 1,
+    "box": [
+     229,
+     871,
+     240,
+     927
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,547 @@
+[
+ {
+  "file": "harbor-HP-20431.pdf",
+  "level": 1,
+  "about": "Printed total is $1,000 too high",
+  "needs_approved": null,
+  "state": "needs_review",
+  "problems": [
+   "totals"
+  ],
+  "extracted": {
+   "invoice_number": "HP-20431",
+   "invoice_date": "2026-12-04",
+   "po_number": "PO-1012",
+   "billed_to": "Alder & Vale Inc.",
+   "subtotal": "900.00",
+   "tax_amount": "72.00",
+   "total": "1972.00",
+   "lines": [
+    {
+     "description": "Copy paper, letter size, 20 lb",
+     "quantity": "20",
+     "unit_price": "45.00",
+     "line_total": "900.00"
+    }
+   ]
+  }
+ },
+ {
+  "file": "kestrel-KT-118301.pdf",
+  "level": 1,
+  "about": "Tax is one cent out from rounding",
+  "needs_approved": null,
+  "state": "ready",
+  "problems": [],
+  "extracted": {
+   "invoice_number": "KT-118301",
+   "invoice_date": "2026-12-11",
+   "po_number": "PO-1013",
+   "billed_to": "Alder & Vale Inc.",
+   "subtotal": "194.55",
+   "tax_amount": "15.57",
+   "total": "210.12",
+   "lines": [
+    {
+     "description": "USB-C charger, 65 W",
+     "quantity": "6",
+     "unit_price": "24.95",
+     "line_total": "149.70"
+    },
+    {
+     "description": "Cable organiser box",
+     "quantity": "3",
+     "unit_price": "14.95",
+     "line_total": "44.85"
+    }
+   ]
+  },
+  "note": "one cent"
+ },
+ {
+  "file": "cedarline-CC-0878.pdf",
+  "level": 1,
+  "about": "One lump sum, no items",
+  "needs_approved": null,
+  "state": "needs_review",
+  "problems": [
+   "lump_sum"
+  ],
+  "extracted": {
+   "invoice_number": "CC-0878",
+   "invoice_date": "2026-12-07",
+   "po_number": "PO-1014",
+   "billed_to": "Alder & Vale Inc.",
+   "subtotal": "950.00",
+   "tax_amount": "76.00",
+   "total": "1026.00",
+   "lines": [
+    {
+     "description": "Catering for our November events, as agreed",
+     "quantity": null,
+     "unit_price": null,
+     "line_total": "950.00"
+    }
+   ]
+  },
+  "note": "equals everything left"
+ },
+ {
+  "file": "brightdesk-BD-2302.pdf",
+  "level": 1,
+  "about": "Billed to a different company",
+  "needs_approved": null,
+  "state": "needs_review",
+  "problems": [
+   "company"
+  ],
+  "extracted": {
+   "invoice_number": "BD-2302",
+   "invoice_date": "2026-12-16",
+   "po_number": "PO-1008",
+   "billed_to": "Alder & Vale Properties LLC",
+   "subtotal": "435.00",
+   "tax_amount": "34.80",
+   "total": "469.80",
+   "lines": [
+    {
+     "description": "Executive chair, leather",
+     "quantity": "2",
+     "unit_price": "165.00",
+     "line_total": "330.00"
+    },
+    {
+     "description": "Desk lamp, LED",
+     "quantity": "3",
+     "unit_price": "35.00",
+     "line_total": "105.00"
+    }
+   ]
+  }
+ },
+ {
+  "file": "brightdesk-BD-2309.pdf",
+  "level": 1,
+  "about": "Our name written differently",
+  "needs_approved": null,
+  "state": "ready",
+  "problems": [],
+  "extracted": {
+   "invoice_number": "BD-2309",
+   "invoice_date": "2026-12-18",
+   "po_number": "PO-1008",
+   "billed_to": "Alder and Vale, Incorporated",
+   "subtotal": "400.00",
+   "tax_amount": "32.00",
+   "total": "432.00",
+   "lines": [
+    {
+     "description": "Executive chair, leather",
+     "quantity": "2",
+     "unit_price": "165.00",
+     "line_total": "330.00"
+    },
+    {
+     "description": "Desk lamp, LED",
+     "quantity": "2",
+     "unit_price": "35.00",
+     "line_total": "70.00"
+    }
+   ]
+  }
+ },
+ {
+  "file": "cedarline-no-number.pdf",
+  "level": 1,
+  "about": "No invoice number or date",
+  "needs_approved": null,
+  "state": "needs_review",
+  "problems": [
+   "missing"
+  ],
+  "extracted": {
+   "invoice_number": null,
+   "invoice_date": null,
+   "po_number": "PO-1014",
+   "billed_to": "Alder & Vale Inc.",
+   "subtotal": "380.00",
+   "tax_amount": "30.40",
+   "total": "410.40",
+   "lines": [
+    {
+     "description": "Breakfast platter, serves 20",
+     "quantity": "2",
+     "unit_price": "130.00",
+     "line_total": "260.00"
+    },
+    {
+     "description": "Coffee service, serves 20",
+     "quantity": "2",
+     "unit_price": "60.00",
+     "line_total": "120.00"
+    }
+   ]
+  },
+  "note": "invoice number and invoice date"
+ },
+ {
+  "file": "brightdesk-QT-0558.pdf",
+  "level": 1,
+  "about": "A quotation, not an invoice",
+  "needs_approved": null,
+  "state": "needs_review",
+  "problems": [
+   "not_invoice"
+  ],
+  "extracted": {
+   "invoice_number": "QT-0558",
+   "invoice_date": "2026-12-09",
+   "po_number": null,
+   "billed_to": "Alder & Vale Inc.",
+   "subtotal": "780.00",
+   "tax_amount": "62.40",
+   "total": "842.40",
+   "lines": [
+    {
+     "description": "Meeting table, oak",
+     "quantity": "1",
+     "unit_price": "780.00",
+     "line_total": "780.00"
+    }
+   ]
+  },
+  "note": "quotation"
+ },
+ {
+  "file": "harbor-HP-20462.pdf",
+  "level": 2,
+  "about": "No PO number; only one order fits",
+  "needs_approved": null,
+  "state": "ready",
+  "problems": [],
+  "extracted": {
+   "invoice_number": "HP-20462",
+   "invoice_date": "2026-12-15",
+   "po_number": null,
+   "billed_to": "Alder & Vale Inc.",
+   "subtotal": "1575.00",
+   "tax_amount": "126.00",
+   "total": "1701.00",
+   "lines": [
+    {
+     "description": "Copy paper, letter size, 20 lb",
+     "quantity": "35",
+     "unit_price": "45.00",
+     "line_total": "1575.00"
+    }
+   ]
+  },
+  "note": "only open order that fits",
+  "matched_po": "PO-1002"
+ },
+ {
+  "file": "harbor-HP-20455.pdf",
+  "level": 2,
+  "about": "No PO number; two orders fit",
+  "needs_approved": null,
+  "state": "needs_review",
+  "problems": [
+   "po"
+  ],
+  "extracted": {
+   "invoice_number": "HP-20455",
+   "invoice_date": "2026-12-08",
+   "po_number": null,
+   "billed_to": "Alder & Vale Inc.",
+   "subtotal": "1125.00",
+   "tax_amount": "90.00",
+   "total": "1215.00",
+   "lines": [
+    {
+     "description": "Copy paper, letter size, 20 lb",
+     "quantity": "25",
+     "unit_price": "45.00",
+     "line_total": "1125.00"
+    }
+   ]
+  },
+  "choices": [
+   "PO-1002",
+   "PO-1011"
+  ]
+ },
+ {
+  "file": "brightdesk-BD-2318.pdf",
+  "level": 3,
+  "about": "6 more chairs when only 4 are left",
+  "needs_approved": "brightdesk-BD-2291.pdf",
+  "state": "needs_review",
+  "problems": [
+   "quantity"
+  ],
+  "extracted": {
+   "invoice_number": "BD-2318",
+   "invoice_date": "2026-12-21",
+   "po_number": "PO-1007",
+   "billed_to": "Alder & Vale Inc.",
+   "subtotal": "900.00",
+   "tax_amount": "72.00",
+   "total": "972.00",
+   "lines": [
+    {
+     "description": "Office chair, black",
+     "quantity": "6",
+     "unit_price": "150.00",
+     "line_total": "900.00"
+    }
+   ]
+  }
+ },
+ {
+  "file": "brightdesk-BD-2326.pdf",
+  "level": 3,
+  "about": "The last 4 chairs",
+  "needs_approved": "brightdesk-BD-2291.pdf",
+  "state": "ready",
+  "problems": [],
+  "extracted": {
+   "invoice_number": "BD-2326",
+   "invoice_date": "2026-12-22",
+   "po_number": "PO-1007",
+   "billed_to": "Alder & Vale Inc.",
+   "subtotal": "600.00",
+   "tax_amount": "48.00",
+   "total": "648.00",
+   "lines": [
+    {
+     "description": "Office chair, black",
+     "quantity": "4",
+     "unit_price": "150.00",
+     "line_total": "600.00"
+    }
+   ]
+  }
+ },
+ {
+  "file": "ironbridge-IF-3316.pdf",
+  "level": 3,
+  "about": "1% above the PO price",
+  "needs_approved": null,
+  "state": "ready",
+  "problems": [],
+  "extracted": {
+   "invoice_number": "IF-3316",
+   "invoice_date": "2026-12-07",
+   "po_number": "PO-1005",
+   "billed_to": "Alder & Vale Inc.",
+   "subtotal": "303.00",
+   "tax_amount": "24.24",
+   "total": "327.24",
+   "lines": [
+    {
+     "description": "Carpet deep clean",
+     "quantity": "1",
+     "unit_price": "303.00",
+     "line_total": "303.00"
+    }
+   ]
+  },
+  "note": "$3.00"
+ },
+ {
+  "file": "ironbridge-IF-3324.pdf",
+  "level": 3,
+  "about": "A call-out fee nobody agreed",
+  "needs_approved": null,
+  "state": "needs_review",
+  "problems": [
+   "charge"
+  ],
+  "extracted": {
+   "invoice_number": "IF-3324",
+   "invoice_date": "2026-12-21",
+   "po_number": "PO-1005",
+   "billed_to": "Alder & Vale Inc.",
+   "subtotal": "345.00",
+   "tax_amount": "27.60",
+   "total": "372.60",
+   "lines": [
+    {
+     "description": "Carpet deep clean",
+     "quantity": "1",
+     "unit_price": "300.00",
+     "line_total": "300.00"
+    },
+    {
+     "description": "Weekend call-out fee",
+     "quantity": "1",
+     "unit_price": "45.00",
+     "line_total": "45.00"
+    }
+   ]
+  }
+ },
+ {
+  "file": "ironbridge-IF-3370.pdf",
+  "level": 4,
+  "about": "November's invoice again, number altered",
+  "needs_approved": "ironbridge-IF-3307.pdf",
+  "state": "needs_review",
+  "problems": [
+   "duplicate"
+  ],
+  "extracted": {
+   "invoice_number": "IF-3370",
+   "invoice_date": "2026-11-30",
+   "po_number": "PO-1005",
+   "billed_to": "Alder & Vale Inc.",
+   "subtotal": "480.00",
+   "tax_amount": "38.40",
+   "total": "518.40",
+   "lines": [
+    {
+     "description": "Office cleaning visit",
+     "quantity": "4",
+     "unit_price": "120.00",
+     "line_total": "480.00"
+    }
+   ]
+  },
+  "scan": true,
+  "may_mark_genuine": true
+ },
+ {
+  "file": "ironbridge-IF-3307-rescan.pdf",
+  "level": 4,
+  "about": "November's invoice again, same number",
+  "needs_approved": "ironbridge-IF-3307.pdf",
+  "state": "needs_review",
+  "problems": [
+   "duplicate"
+  ],
+  "extracted": {
+   "invoice_number": "IF-3307",
+   "invoice_date": "2026-11-30",
+   "po_number": "PO-1005",
+   "billed_to": "Alder & Vale Inc.",
+   "subtotal": "480.00",
+   "tax_amount": "38.40",
+   "total": "518.40",
+   "lines": [
+    {
+     "description": "Office cleaning visit",
+     "quantity": "4",
+     "unit_price": "120.00",
+     "line_total": "480.00"
+    }
+   ]
+  },
+  "scan": true,
+  "may_mark_genuine": false
+ },
+ {
+  "file": "ironbridge-IF-3341.pdf",
+  "level": 4,
+  "about": "December's invoice for the same amount",
+  "needs_approved": null,
+  "state": "ready",
+  "problems": [],
+  "extracted": {
+   "invoice_number": "IF-3341",
+   "invoice_date": "2026-12-24",
+   "po_number": "PO-1005",
+   "billed_to": "Alder & Vale Inc.",
+   "subtotal": "480.00",
+   "tax_amount": "38.40",
+   "total": "518.40",
+   "lines": [
+    {
+     "description": "Office cleaning visit",
+     "quantity": "4",
+     "unit_price": "120.00",
+     "line_total": "480.00"
+    }
+   ]
+  },
+  "scan": true
+ },
+ {
+  "file": "cedarline-CC-0885.pdf",
+  "level": 4,
+  "about": "A different bank account",
+  "needs_approved": null,
+  "state": "needs_review",
+  "problems": [
+   "bank"
+  ],
+  "extracted": {
+   "invoice_number": "CC-0885",
+   "invoice_date": "2026-12-11",
+   "po_number": "PO-1009",
+   "billed_to": "Alder & Vale Inc.",
+   "subtotal": "600.00",
+   "tax_amount": "48.00",
+   "total": "648.00",
+   "lines": [
+    {
+     "description": "Holiday reception, serves 60",
+     "quantity": "1",
+     "unit_price": "600.00",
+     "line_total": "600.00"
+    }
+   ]
+  }
+ },
+ {
+  "file": "cedarline-CC-0893.pdf",
+  "level": 4,
+  "about": "The usual account, with spaces and dashes",
+  "needs_approved": null,
+  "state": "ready",
+  "problems": [],
+  "extracted": {
+   "invoice_number": "CC-0893",
+   "invoice_date": "2026-12-18",
+   "po_number": "PO-1009",
+   "billed_to": "Alder & Vale Inc.",
+   "subtotal": "600.00",
+   "tax_amount": "48.00",
+   "total": "648.00",
+   "lines": [
+    {
+     "description": "Holiday reception, serves 60",
+     "quantity": "1",
+     "unit_price": "600.00",
+     "line_total": "600.00"
+    }
+   ]
+  }
+ },
+ {
+  "file": "fernhill-FS-0142.pdf",
+  "level": 0,
+  "about": "Vendor is still pending approval",
+  "needs_approved": null,
+  "state": "needs_review",
+  "problems": [
+   "vendor"
+  ],
+  "extracted": {
+   "invoice_number": "FS-0142",
+   "invoice_date": "2026-12-15",
+   "po_number": "PO-1015",
+   "billed_to": "Alder & Vale Inc.",
+   "subtotal": "420.00",
+   "tax_amount": "33.60",
+   "total": "453.60",
+   "lines": [
+    {
+     "description": "Lobby sign, brushed steel",
+     "quantity": "1",
+     "unit_price": "420.00",
+     "line_total": "420.00"
+    }
+   ]
+  }
+ }
+]

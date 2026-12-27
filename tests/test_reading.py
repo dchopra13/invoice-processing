@@ -90,7 +90,7 @@ GOOD = (200, {"choices": [{"finish_reason": "stop", "message": {"content": "{\"o
 
 
 @pytest.mark.parametrize("replies, message", [
-    ([(429, {})], "free usage limit"), ([(503, {}), (503, {})], "overloaded"), ([(401, {})], "refused"), ([(404, {})], "refused"),
+    ([(429, {}), (429, {})], "free usage limit"), ([(503, {}), (503, {})], "overloaded"), ([(401, {})], "refused"), ([(404, {})], "refused"),
     ([httpx.ReadTimeout("x"), httpx.ReadTimeout("x")], "in time"), ([httpx.ConnectError("x"), httpx.ConnectError("x")], "reach"),
     ([(200, {"choices": []})], "incomplete"),
     ([(200, {"choices": [{"finish_reason": "length", "message": {"content": "{}"}}]})], "incomplete")])
@@ -111,3 +111,33 @@ def test_prices_are_withheld_when_asking_about_wording(monkeypatch):
         "matches": [{"invoice_line": 1, "purchase_order_line": 1, "reason": "Same"}, {"invoice_line": 2, "purchase_order_line": 9, "reason": "Invented"}]})
     assert gemini.match_wording({1: "Task chair", 2: "Desk"}, {1: "Office chair"}) == {1: (1, "Same")}
     assert "$" not in asked["text"] and "150" not in asked["text"]
+
+
+@pytest.mark.parametrize("failure", [(429, {}), (503, {}), httpx.ReadTimeout("x")])
+def test_the_backup_model_takes_over_and_is_named(monkeypatch, failure):
+    calls = gemini_says(monkeypatch, failure, GOOD)
+    assert gemini.read_invoice([b"page"]) == {"ok": True}
+    assert [c["json"]["model"] for c in calls] == [gemini.MODEL, gemini.BACKUP_MODEL]
+    assert gemini.model_used() == "Gemini 3.1 Flash-Lite"
+    gemini_says(monkeypatch, GOOD)
+    gemini.read_invoice([b"page"])
+    assert gemini.model_used() == "Gemini 3.5 Flash-Lite"
+
+
+@pytest.mark.parametrize("wrong", ["2026-01-12", "12/01/2026"])
+def test_a_date_read_day_first_is_corrected_only_when_the_pdf_confirms_it(monkeypatch, wrong):
+    """Seen live: Gemini sometimes reads 12/01/2026 as 12 January."""
+    answer = ai_answer(HARBOR)
+    answer["invoice_date"].update(value=wrong, printed_text="12/01/2026")
+    found = read(monkeypatch, HARBOR, answer)["fields"]["invoice_date"]
+    assert found["value"] == "2026-12-01" and found["note"] == "Read as month/day/year"
+    answer = ai_answer(IRONBRIDGE)
+    answer["invoice_date"].update(value=wrong, printed_text="12/01/2026")
+    assert read(monkeypatch, IRONBRIDGE, answer)["fields"]["invoice_date"]["value"] is None
+
+
+def test_spaces_and_dashes_in_long_numbers_are_not_a_misreading():
+    clean = lambda key, value, printed: reading._clean(key, {"value": value, "printed_text": printed}, 1)["value"]
+    assert clean("bank_account_number", "1185530947", "1185-5309-47") == "1185530947"
+    assert clean("vendor_phone", "5555550127", "(555) 555-0127") == "5555550127"
+    assert clean("bank_account_number", "1185530948", "1185-5309-47") is None

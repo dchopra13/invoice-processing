@@ -1,0 +1,67 @@
+{# How each kind of problem is pictured. v is the problem's visual. #}
+{% macro visual(p, run, vendor) %}{% set v = p.visual %}{% if v %}
+{% if v.type == "breakdown" %}
+<table class="sums"><tbody>
+  {% for text, amount, wrong in v.lines %}<tr{% if wrong %} class="off"{% endif %}><td>{{ text }}</td><td class="num">{{ amount|amount }}</td></tr>{% endfor %}
+  {% if v.tax is not none %}<tr><td>Tax</td><td class="num">{{ v.tax|amount }}</td></tr>{% endif %}
+  <tr class="sum"><td>The lines{{ " and tax" if v.tax is not none }} add up to</td><td class="num">{{ v.added|amount }}</td></tr>
+  <tr class="stop"><td>The invoice says</td><td class="num">{{ v.printed|amount }}</td></tr>
+  {% if v.gap|float %}<tr class="gap"><td>Gap</td><td class="num">{{ v.gap|amount(sign=True) }}</td></tr>{% endif %}
+</tbody></table>
+{% elif v.type == "compare" %}
+<div class="versus"><div class="off"><span>{{ v.left[0] }}</span><b>{{ v.left[1] }}</b></div><i aria-hidden="true">≠</i><div><span>{{ v.right[0] }}</span><b>{{ v.right[1] }}</b></div></div>
+{% elif v.type == "missing" %}
+<ul class="blanks">{% for item in v["items"] %}<li><span>{{ item }}</span><i>Blank</i></li>{% endfor %}</ul>
+{% elif v.type == "lump" %}
+<table class="sums"><tbody><tr class="stop"><td>{{ v.text or "One amount" }}</td><td class="num">{{ v.amount|amount }}</td></tr>
+  <tr class="gap"><td>Quantities and prices</td><td class="num">None shown</td></tr></tbody></table>
+{% if run.results.match and run.results.match.finding %}<p class="sm">{{ run.results.match.finding }}</p>{% endif %}
+{% elif v.type == "po_cards" %}
+<div class="po-cards">{% for c in v.cards %}<div class="po-card{% if c.fits %} fits{% endif %}{% if c.po == v.inferred %} chosen{% endif %}">
+  <div class="po-top"><b>{{ c.po }}</b><span class="tag {{ "ok" if c.fits else "idle" }}">{{ "Inferred" if c.po == v.inferred else "Fits" if c.fits else "Doesn't fit" }}</span></div>
+  <p class="soft sm">Raised {{ c.raised }} by {{ c.owner }}, {{ c.value|amount }}</p>
+  <ul>{% for ok, text in c.reasons %}<li class="{{ "yes" if ok else "no" }}">{{ text }}</li>{% endfor %}</ul>
+  {% if p.action == "choose_po" and not p.resolution and run.state == "needs_review" and (c.fits or not v.cards|selectattr("fits")|list) %}<label class="pick"><input type="radio" name="po" value="{{ c.po }}" form="choose-po" required> {{ "Use this order" if c.fits else "Use it anyway" }}</label>{% endif %}</div>{% endfor %}</div>
+{% elif v.type == "excess" %}
+{% set ordered, billed, this, excess = v.ordered|float, v.billed|float, v.this|float, v.excess|float %}{% set whole = [billed + this, ordered]|max %}
+<div class="stack" role="img" aria-label="{{ v.ordered|num }} ordered, {{ v.billed|num }} already billed, {{ v.this|num }} on this invoice, {{ v.excess|num }} too many">
+  <div class="bar3">{% if billed %}<span class="s-billed" style="flex:{{ billed }}"><b>{{ v.billed|num }}</b></span>{% endif %}{% if this - excess > 0 %}<span class="s-this" style="flex:{{ this - excess }}"><b>{{ (this - excess)|num }}</b></span>{% endif %}<span class="s-excess" style="flex:{{ excess }}"><b>+{{ v.excess|num }}</b></span></div>
+  <div class="limit" style="width:{{ 100 * ordered / whole }}%"><span>{{ v.ordered|num }} ordered</span></div></div>
+<ul class="key"><li class="k-billed">Already billed: {{ v.billed|num }}</li><li class="k-this">On this invoice, within the order: {{ (this - excess)|num }}</li><li class="k-excess">Excess: {{ v.excess|num }}, worth {{ v.cost|amount }} before tax</li></ul>
+{% if v.history %}<table class="sums hist"><thead><tr><th>Billing history for {{ v["item"] }}</th><th class="num">Quantity</th></tr></thead><tbody>{% for h in v.history %}<tr><td>{% if h.run %}<a href="/runs/{{ h.run }}">{{ h.number }}</a> <span class="soft sm">approved {{ h.date }}</span>{% else %}{{ h.number }}{% endif %}</td><td class="num">{{ h.quantity|num }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% elif v.type == "charge" %}
+<table class="sums"><tbody>{% for text, amount in v.matched %}<tr class="fine"><td>{{ text }} <span class="r-ok">Matches the PO</span></td><td class="num">{{ amount|amount }}</td></tr>{% endfor %}
+  <tr class="gap"><td>{{ v.text }}</td><td class="num">{{ v.amount|amount }}</td></tr></tbody></table>
+{% elif v.type == "side_by_side" %}
+{% macro pieces(parts) %}{% for text, changed in parts %}{% if changed %}<mark>{{ text }}</mark>{% else %}{{ text }}{% endif %}{% endfor %}{% endmacro %}
+<div class="scroll"><table class="sides"><thead><tr><th></th><th>This invoice</th><th><a href="/runs/{{ v.other }}">Earlier invoice</a> <span class="soft">{{ {"approved":"approved","ready":"waiting","needs_review":"held"}[v.other_state] }}, uploaded {{ v.other_date }}</span></th><th></th></tr></thead><tbody>
+  <tr class="pics"><td></td><td><button type="button" data-open-viewer aria-label="Open this invoice"><img src="/runs/{{ run.id }}/pages/1.jpg" alt="This invoice"></button></td><td><a href="/runs/{{ v.other }}"><img src="/runs/{{ v.other }}/pages/1.jpg" alt="The earlier invoice"></a></td><td></td></tr>
+  {% for label, mine, theirs, same in v.rows %}<tr class="{{ "same" if same else "changed" }}"><td>{{ label }}</td><td>{{ pieces(mine) }}</td><td>{{ pieces(theirs) }}</td><td>{{ "Same" if same else "Changed" }}</td></tr>{% endfor %}</tbody></table></div>
+{% elif v.type == "bank" %}
+<table class="sides"><thead><tr><th></th><th>On the invoice</th><th>In our vendor file</th><th></th></tr></thead><tbody>
+  {% for label, mine, ours, same in v.rows %}<tr class="{{ "same" if same else "changed" }}"><td>{{ label }}</td><td>{{ mine }}</td><td>{{ ours }}</td><td>{{ "Same" if same else "Different" }}</td></tr>{% endfor %}</tbody></table>
+{% for field in v.close_ups %}<figure class="zoom"><img src="/runs/{{ run.id }}/close-up/{{ field }}.jpg" alt="Close-up from the scan"><figcaption class="soft sm">{{ "Routing" if "routing" in field else "Account" }} number as scanned</figcaption></figure>{% endfor %}
+<div class="phone"><span>Call this number, from our vendor file</span><b>{{ v.phone }}</b>{% if v.invoice_phone %}<span class="dont">Don't use {{ v.invoice_phone }}, which is printed on the invoice</span>{% endif %}</div>
+{% endif %}{% endif %}{% endmacro %}
+
+{# What a reviewer can do about a problem, besides rejecting the invoice. #}
+{% macro action_form(p, run, form) %}{% if p.action %}
+<form method="post" action="/runs/{{ run.id }}/resolve" class="decide resolve"{% if p.action == "choose_po" %} id="choose-po"{% endif %}>
+  <input type="hidden" name="key" value="{{ p.key }}"><input type="hidden" name="action" value="{{ p.action }}">
+  {% if p.action == "accept" %}<label>Your name<input name="name" maxlength="80" autocomplete="name" required value="{{ form.name or "" }}"></label>
+    <label>Why is this acceptable?<textarea name="reason" rows="2" maxlength="500" required>{{ form.reason or "" }}</textarea></label><button class="btn">{{ "Accept this charge" if p.code == "charge" else "Accept this price" }}</button>
+  {% elif p.action == "genuine" %}<label>Your name<input name="name" maxlength="80" autocomplete="name" required value="{{ form.name or "" }}"></label>
+    <label>How do you know it's a separate bill?<textarea name="reason" rows="2" maxlength="500" required>{{ form.reason or "" }}</textarea></label><button class="btn line">Mark as genuine</button>
+  {% elif p.action == "call" %}
+    {% for c in run.calls %}<p class="sm call-log">{{ c.name }} called: {{ {"denied":"the vendor said these details aren't theirs","no_answer":"nobody could confirm"}[c.details.outcome] }}.</p>{% endfor %}
+    {% if run.calls|selectattr("details.outcome", "equalto", "denied")|list %}<p><b>Reject this invoice</b>The vendor said the bank details aren't theirs.</p>{% else %}
+    <fieldset class="confirm"><legend>Record your call</legend>
+      <label>Who did you speak to?<input name="spoke_to" maxlength="80" value="{{ form.spoke_to or "" }}"></label>
+      <label>When?<input type="datetime-local" name="called_at" required value="{{ form.called_at or "" }}"></label>
+      <label>What did they say?<select name="outcome" required><option value="">Choose the outcome</option><option value="confirmed">They confirmed the new details</option><option value="denied">The details aren't theirs</option><option value="no_answer">No answer, or they couldn't confirm</option></select></label>
+      <label>Your name<input name="name" maxlength="80" autocomplete="name" required value="{{ form.name or "" }}"></label></fieldset>
+    <button class="btn">Save the call</button><p class="soft sm">Only a confirmed call lets this be approved. It never changes the vendor file.</p>{% endif %}
+  {% elif p.action == "choose_po" %}<label>Your name<input name="name" maxlength="80" autocomplete="name" required value="{{ form.name or "" }}"></label>
+    <button class="btn">Use the chosen order</button>
+  {% endif %}
+</form>{% endif %}{% endmacro %}

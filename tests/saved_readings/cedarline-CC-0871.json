@@ -1,0 +1,262 @@
+{
+ "document_type": "invoice",
+ "vendor_name": {
+  "value": "Cedarline Catering",
+  "printed_text": "Cedarline Catering",
+  "page": 1,
+  "box": [
+   58,
+   38,
+   119,
+   194
+  ]
+ },
+ "vendor_tax_id": {
+  "value": "00-2650891",
+  "printed_text": "00-2650891",
+  "page": 1,
+  "box": [
+   238,
+   89,
+   248,
+   170
+  ]
+ },
+ "vendor_phone": {
+  "value": "(555) 555-0135",
+  "printed_text": "(555) 555-0135",
+  "page": 1,
+  "box": [
+   202,
+   38,
+   215,
+   147
+  ]
+ },
+ "document_title": {
+  "value": "Invoice",
+  "printed_text": "Invoice",
+  "page": 1,
+  "box": [
+   57,
+   341,
+   83,
+   477
+  ]
+ },
+ "billed_to": {
+  "value": "Alder & Vale Inc.",
+  "printed_text": "Alder & Vale Inc.",
+  "page": 1,
+  "box": [
+   109,
+   378,
+   123,
+   507
+  ]
+ },
+ "invoice_number": {
+  "value": "CC-0871",
+  "printed_text": "CC-0871",
+  "page": 1,
+  "box": [
+   290,
+   38,
+   301,
+   99
+  ]
+ },
+ "invoice_date": {
+  "value": "2026-12-03",
+  "printed_text": "Dec 3, 2026",
+  "page": 1,
+  "box": [
+   344,
+   38,
+   355,
+   126
+  ]
+ },
+ "due_date": {
+  "value": "2027-01-02",
+  "printed_text": "Jan 2, 2027",
+  "page": 1,
+  "box": [
+   397,
+   38,
+   408,
+   120
+  ]
+ },
+ "po_number": {
+  "value": "PO-1004",
+  "printed_text": "PO-1004",
+  "page": 1,
+  "box": [
+   450,
+   39,
+   460,
+   100
+  ]
+ },
+ "currency": {
+  "value": "$",
+  "printed_text": "$",
+  "page": 1,
+  "box": [
+   229,
+   848,
+   242,
+   859
+  ]
+ },
+ "service_start": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "service_end": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "subtotal": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "tax_rate": {
+  "value": "8",
+  "printed_text": "8%",
+  "page": 1,
+  "box": [
+   320,
+   698,
+   333,
+   714
+  ]
+ },
+ "tax_amount": {
+  "value": "80.00",
+  "printed_text": "80.00",
+  "page": 1,
+  "box": [
+   321,
+   889,
+   332,
+   928
+  ]
+ },
+ "total": {
+  "value": "1,080.00",
+  "printed_text": "1,080.00",
+  "page": 1,
+  "box": [
+   290,
+   829,
+   305,
+   928
+  ]
+ },
+ "prices_include_tax": {
+  "value": "yes",
+  "printed_text": "All prices include sales tax.",
+  "page": 1,
+  "box": [
+   381,
+   339,
+   396,
+   561
+  ]
+ },
+ "bank_name": {
+  "value": "Quillstone Bank",
+  "printed_text": "Quillstone Bank",
+  "page": 1,
+  "box": [
+   504,
+   38,
+   514,
+   147
+  ]
+ },
+ "bank_routing_number": {
+  "value": "990000331",
+  "printed_text": "990000331",
+  "page": 1,
+  "box": [
+   521,
+   98,
+   531,
+   174
+  ]
+ },
+ "bank_account_number": {
+  "value": "1185530947",
+  "printed_text": "1185530947",
+  "page": 1,
+  "box": [
+   538,
+   97,
+   549,
+   185
+  ]
+ },
+ "lines": [
+  {
+   "description": {
+    "value": "Team lunch, serves 25",
+    "printed_text": "Team lunch, serves 25",
+    "page": 1,
+    "box": [
+     229,
+     341,
+     243,
+     524
+    ]
+   },
+   "quantity": {
+    "value": "4",
+    "printed_text": "4",
+    "page": 1,
+    "box": [
+     229,
+     658,
+     241,
+     668
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "270.00",
+    "printed_text": "270.00",
+    "page": 1,
+    "box": [
+     228,
+     744,
+     241,
+     800
+    ]
+   },
+   "line_total": {
+    "value": "1,080.00",
+    "printed_text": "1,080.00",
+    "page": 1,
+    "box": [
+     229,
+     859,
+     242,
+     928
+    ]
+   }
+  }
+ ]
+}

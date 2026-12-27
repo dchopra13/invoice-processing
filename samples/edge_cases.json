@@ -1,0 +1,29 @@
+{
+  "levels": [
+    {"level": 1, "title": "The invoice has a problem of its own", "look": "We look at the invoice alone, and send it back."},
+    {"level": 2, "title": "It doesn't say which order it's for", "look": "We look at our open orders, and work it out."},
+    {"level": 3, "title": "It bills more than we agreed", "look": "We look at the order and everything billed so far, and isolate the excess."},
+    {"level": 4, "title": "Everything matches, but it shouldn't be paid", "look": "We look at past invoices and vendor records, and investigate."}
+  ],
+  "samples": [
+    {"file": "harbor-HP-20431.pdf", "level": 1, "main": true, "name": "Wrong total", "about": "The printed total is $1,000 more than its own lines."},
+    {"file": "kestrel-KT-118301.pdf", "level": 1, "main": true, "name": "One cent out", "about": "The tax is a cent out from honest rounding."},
+    {"file": "harbor-HP-20455.pdf", "level": 2, "main": true, "name": "No PO number, two orders fit", "about": "25 cases of paper that could belong to either of two orders."},
+    {"file": "harbor-HP-20462.pdf", "level": 2, "main": true, "name": "No PO number, one order fits", "about": "35 cases of paper that only one order can cover."},
+    {"file": "brightdesk-BD-2318.pdf", "level": 3, "main": true, "name": "Six more chairs", "about": "Only four are left on the order.", "needs": {"vendor_id": "V-002", "number": "BD-2291", "name": "BrightDesk"}},
+    {"file": "brightdesk-BD-2326.pdf", "level": 3, "main": true, "name": "The last four chairs", "about": "Exactly what's left on the order. Run it after \"Six more chairs\".", "needs": {"vendor_id": "V-002", "number": "BD-2291", "name": "BrightDesk"}},
+    {"file": "ironbridge-IF-3370.pdf", "level": 4, "main": true, "name": "Same bill, altered number", "about": "November's cleaning scanned again, with two digits swapped.", "needs": {"vendor_id": "V-004", "number": "IF-3307", "name": "Ironbridge Facilities"}},
+    {"file": "ironbridge-IF-3307-rescan.pdf", "level": 4, "main": true, "name": "Same bill, same number", "about": "November's cleaning scanned a second time.", "needs": {"vendor_id": "V-004", "number": "IF-3307", "name": "Ironbridge Facilities"}},
+    {"file": "ironbridge-IF-3341.pdf", "level": 4, "main": true, "name": "December's genuine bill", "about": "The same amount again, but for a different month."},
+    {"file": "cedarline-CC-0878.pdf", "level": 1, "name": "One lump sum", "about": "A single amount with no items listed."},
+    {"file": "brightdesk-BD-2302.pdf", "level": 1, "name": "Billed to another company", "about": "Everything matches, except that it's billed to Alder & Vale Properties LLC."},
+    {"file": "brightdesk-BD-2309.pdf", "level": 1, "name": "Our name, written differently", "about": "Billed to \"Alder and Vale, Incorporated\"."},
+    {"file": "cedarline-no-number.pdf", "level": 1, "name": "Missing details", "about": "No invoice number and no date."},
+    {"file": "brightdesk-QT-0558.pdf", "level": 1, "name": "A quotation", "about": "It looks like an invoice, but isn't one."},
+    {"file": "ironbridge-IF-3316.pdf", "level": 3, "name": "1% over the price", "about": "A carpet clean at $303 instead of $300."},
+    {"file": "ironbridge-IF-3324.pdf", "level": 3, "name": "An unagreed fee", "about": "A carpet clean plus a $45 call-out fee that isn't on the order."},
+    {"file": "cedarline-CC-0885.pdf", "level": 4, "name": "New bank details", "about": "Asks for payment to a different account."},
+    {"file": "cedarline-CC-0893.pdf", "level": 4, "name": "Usual account, new format", "about": "The account we hold, written with spaces and dashes."},
+    {"file": "fernhill-FS-0142.pdf", "level": 4, "name": "Vendor pending approval", "about": "Matches its order, but the vendor isn't approved yet."}
+  ]
+}

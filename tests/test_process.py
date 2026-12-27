@@ -101,7 +101,7 @@ def test_a_bug_in_a_check_is_an_error_not_an_approval(process, monkeypatch):
 
 @pytest.mark.parametrize("changes, step", [
     ({"invoice_number": None}, "read"), ({"total": "518.41"}, "totals"), ({"vendor_tax_id": "00-0000000"}, "vendor"),
-    ({"po_number": None}, "po"), ({"po_number": "PO-1009"}, "po"), ({"service_end": "2027-03-31"}, "match")])
+    ({"po_number": "PO-9999"}, "po"), ({"po_number": "PO-1009"}, "po"), ({"service_end": "2027-03-31"}, "match")])
 def test_any_failed_check_needs_review_with_an_owner_and_question(process, changes, step):
     run = process(IRONBRIDGE, answer=ai_answer(IRONBRIDGE, **changes))
     result = run["results"][step]

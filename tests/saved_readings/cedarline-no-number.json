@@ -1,0 +1,304 @@
+{
+ "document_type": "invoice",
+ "vendor_name": {
+  "value": "Cedarline Catering",
+  "printed_text": "Cedarline Catering",
+  "page": 1,
+  "box": [
+   177,
+   37,
+   192,
+   169
+  ]
+ },
+ "vendor_tax_id": {
+  "value": "00-2650891",
+  "printed_text": "00-2650891",
+  "page": 1,
+  "box": [
+   231,
+   89,
+   242,
+   171
+  ]
+ },
+ "vendor_phone": {
+  "value": "(555) 555-0135",
+  "printed_text": "(555) 555-0135",
+  "page": 1,
+  "box": [
+   197,
+   38,
+   211,
+   147
+  ]
+ },
+ "document_title": {
+  "value": "Invoice",
+  "printed_text": "Invoice",
+  "page": 1,
+  "box": [
+   56,
+   341,
+   81,
+   474
+  ]
+ },
+ "billed_to": {
+  "value": "Alder & Vale Inc.",
+  "printed_text": "Alder & Vale Inc.",
+  "page": 1,
+  "box": [
+   109,
+   380,
+   123,
+   507
+  ]
+ },
+ "invoice_number": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "invoice_date": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "due_date": {
+  "value": "2027-01-09",
+  "printed_text": "Jan 9, 2027",
+  "page": 1,
+  "box": [
+   283,
+   38,
+   294,
+   121
+  ]
+ },
+ "po_number": {
+  "value": "PO-1014",
+  "printed_text": "PO-1014",
+  "page": 1,
+  "box": [
+   333,
+   38,
+   343,
+   99
+  ]
+ },
+ "currency": {
+  "value": "$",
+  "printed_text": "$",
+  "page": 1,
+  "box": [
+   229,
+   735,
+   241,
+   745
+  ]
+ },
+ "service_start": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "service_end": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "subtotal": {
+  "value": "380.00",
+  "printed_text": "380.00",
+  "page": 1,
+  "box": [
+   321,
+   873,
+   332,
+   928
+  ]
+ },
+ "tax_rate": {
+  "value": "8",
+  "printed_text": "8",
+  "page": 1,
+  "box": [
+   342,
+   638,
+   355,
+   651
+  ]
+ },
+ "tax_amount": {
+  "value": "30.40",
+  "printed_text": "30.40",
+  "page": 1,
+  "box": [
+   341,
+   880,
+   355,
+   929
+  ]
+ },
+ "total": {
+  "value": "410.40",
+  "printed_text": "410.40",
+  "page": 1,
+  "box": [
+   365,
+   851,
+   384,
+   928
+  ]
+ },
+ "prices_include_tax": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "bank_name": {
+  "value": "Quillstone Bank",
+  "printed_text": "Quillstone Bank",
+  "page": 1,
+  "box": [
+   378,
+   38,
+   393,
+   147
+  ]
+ },
+ "bank_routing_number": {
+  "value": "990000331",
+  "printed_text": "990000331",
+  "page": 1,
+  "box": [
+   401,
+   98,
+   413,
+   174
+  ]
+ },
+ "bank_account_number": {
+  "value": "1185530947",
+  "printed_text": "1185530947",
+  "page": 1,
+  "box": [
+   419,
+   100,
+   430,
+   186
+  ]
+ },
+ "lines": [
+  {
+   "description": {
+    "value": "Breakfast platter, serves 20",
+    "printed_text": "Breakfast platter, serves 20",
+    "page": 1,
+    "box": [
+     229,
+     343,
+     243,
+     561
+    ]
+   },
+   "quantity": {
+    "value": "2",
+    "printed_text": "2",
+    "page": 1,
+    "box": [
+     230,
+     659,
+     241,
+     671
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "130.00",
+    "printed_text": "130.00",
+    "page": 1,
+    "box": [
+     230,
+     744,
+     241,
+     801
+    ]
+   },
+   "line_total": {
+    "value": "260.00",
+    "printed_text": "260.00",
+    "page": 1,
+    "box": [
+     229,
+     871,
+     241,
+     927
+    ]
+   }
+  },
+  {
+   "description": {
+    "value": "Coffee service, serves 20",
+    "printed_text": "Coffee service, serves 20",
+    "page": 1,
+    "box": [
+     269,
+     343,
+     283,
+     545
+    ]
+   },
+   "quantity": {
+    "value": "2",
+    "printed_text": "2",
+    "page": 1,
+    "box": [
+     270,
+     659,
+     281,
+     670
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "60.00",
+    "printed_text": "60.00",
+    "page": 1,
+    "box": [
+     269,
+     753,
+     281,
+     801
+    ]
+   },
+   "line_total": {
+    "value": "120.00",
+    "printed_text": "120.00",
+    "page": 1,
+    "box": [
+     269,
+     871,
+     281,
+     928
+    ]
+   }
+  }
+ ]
+}
