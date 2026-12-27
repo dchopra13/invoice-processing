@@ -231,7 +231,7 @@ def test_the_reviewer_chooses_between_two_orders_and_the_match_reruns(upload, ap
     before = left_on(po)
     response, run = resolve(reviewer, run, "po", po=po)
     assert response.status_code == 200 and run["state"] == "ready" and run["po_number"] == po and run["exceptions"] == 1
-    assert "with 1 exception" in run["summary"] and run["results"]["match"]["status"] == "passed"
+    assert "1 exception accepted by a reviewer" in run["summary"] and run["results"]["match"]["status"] == "passed"
     approve(run)
     assert left_on(po) == before - 25
 
@@ -383,7 +383,8 @@ def test_only_the_fee_is_in_question_and_can_be_accepted(upload, approve, review
     assert run["state"] == "ready" and run["charges"] == [{"description": "Weekend call-out fee", "amount": "45.00"}]
     run = approve(run)
     assert left_on("PO-1005", 2) == 1 and sum(c["price_increase"] for c in run["changes"]) == 0  # the fee uses no price allowance
-    assert "Weekend visit was our request" in reviewer.get(f"/runs/{run['id']}/decision").text
+    page = reviewer.get(f"/runs/{run['id']}/decision").text
+    assert "Weekend visit was our request" in page and "Accepted by Sam Carter" in page and "checks passed." not in page.replace("Every other check passed.", "")
 
 
 def test_accepting_one_problem_leaves_the_others(carpet, reviewer):

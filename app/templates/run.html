@@ -10,7 +10,7 @@
 {% else %}
 {% set good = run.state in ("ready", "approved") %}
 <section class="banner {{ {'ready':'ok','approved':'ok','needs_review':'warn'}.get(run.state, 'idle') }}"><div>{{ ui.tag(run.state) }}
-  <h1>{% if run.state == "ready" %}We recommend approving this invoice{% elif run.state == "needs_review" %}This invoice needs review{% else %}{{ STATES[run.state] }} by {{ run.decided_by }}{% endif %}</h1>
+  <h1>{% if run.state == "ready" and run.exceptions %}Ready to approve, with {{ "an exception" if run.exceptions == 1 else "exceptions" }}{% elif run.state == "ready" %}We recommend approving this invoice{% elif run.state == "needs_review" %}This invoice needs review{% else %}{{ STATES[run.state] }} by {{ run.decided_by }}{% endif %}</h1>
   <p>{{ run.vendor_name or run.file_name }}{% if run.invoice_number %}, {{ run.invoice_number }}{% endif %}. {% if run.state in ("ready", "needs_review") %}{{ run.summary }}{{ "." if not run.summary.endswith(".") }}{% elif run.decision_reason %}{{ run.decision_reason }}{% endif %}</p></div>
   <div class="act">{% if run.total is not none %}<strong class="amt">{{ run.total|money }}</strong>{% endif %}
   <a class="btn" href="/runs/{{ run.id }}/decision">{{ {"ready": "Review and decide", "needs_review": "Resolve"}.get(run.state, "See the decision") }}</a></div></section>

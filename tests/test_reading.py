@@ -122,3 +122,22 @@ def test_the_backup_model_takes_over_and_is_named(monkeypatch, failure):
     gemini_says(monkeypatch, GOOD)
     gemini.read_invoice([b"page"])
     assert gemini.model_used() == "Gemini 3.5 Flash-Lite"
+
+
+@pytest.mark.parametrize("wrong", ["2026-01-12", "12/01/2026"])
+def test_a_date_read_day_first_is_corrected_only_when_the_pdf_confirms_it(monkeypatch, wrong):
+    """Seen live: Gemini sometimes reads 12/01/2026 as 12 January."""
+    answer = ai_answer(HARBOR)
+    answer["invoice_date"].update(value=wrong, printed_text="12/01/2026")
+    found = read(monkeypatch, HARBOR, answer)["fields"]["invoice_date"]
+    assert found["value"] == "2026-12-01" and found["note"] == "Read as month/day/year"
+    answer = ai_answer(IRONBRIDGE)
+    answer["invoice_date"].update(value=wrong, printed_text="12/01/2026")
+    assert read(monkeypatch, IRONBRIDGE, answer)["fields"]["invoice_date"]["value"] is None
+
+
+def test_spaces_and_dashes_in_long_numbers_are_not_a_misreading():
+    clean = lambda key, value, printed: reading._clean(key, {"value": value, "printed_text": printed}, 1)["value"]
+    assert clean("bank_account_number", "1185530947", "1185-5309-47") == "1185530947"
+    assert clean("vendor_phone", "5555550127", "(555) 555-0127") == "5555550127"
+    assert clean("bank_account_number", "1185530948", "1185-5309-47") is None

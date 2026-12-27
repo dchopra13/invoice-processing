@@ -320,11 +320,11 @@ def check_company(inv, company):
                              visual={"type": "compare", "left": ["Billed to", printed], "right": ["Our company", ours]})],
                     rows=[row("Billed to", printed, ours, False)], **common)
     same_letters = words(printed.replace("&", " and ")) == words(ours.replace("&", " and "))
-    explained = [] if same_letters else [f"The invoice says \"{printed}\". That is {ours}, " + ("without the company type." if verdict == "no_type" else "written differently.")]
+    explained = [] if same_letters else [f"The invoice says \"{printed}\". That's {ours}, " + ("without the company type." if verdict == "no_type" else "written differently.")]
     line = row("Billed to", printed, ours, True)
     if explained:
         line.update(result="Explained", tone="note")
-    return Result(PASSED, "It's billed to us", f"The invoice is billed to {ours}.", rows=[line], explained=explained, **common)
+    return Result(PASSED, "It's billed to us", f"The invoice is billed to {ours.rstrip('.')}.", rows=[line], explained=explained, **common)
 
 
 def check_vendor(inv, vendors):
@@ -900,6 +900,6 @@ def recommend(results):
         if not problems:
             return Result(PASSED, "Ready to approve", f"All {len(checks)} checks passed.", rule=rule)
         count = f"{len(problems)} exception{'s' if len(problems) > 1 else ''}"
-        return Result(ACCEPTED, "Ready to approve, with exceptions", f"Ready to approve, with {count} accepted by a reviewer.", rule=rule)
+        return Result(ACCEPTED, "Ready to approve, with exceptions", f"{count} accepted by a reviewer. Every other check passed.", rule=rule)
     left = len(unresolved)
     return Result(REVIEW, unresolved[0]["title"], f"{left} problem{'s need' if left != 1 else ' needs'} resolving before this can be approved.", rule=rule)

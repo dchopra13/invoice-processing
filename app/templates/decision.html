@@ -4,7 +4,7 @@
 {% set r = run.results %}{% set decided = run.state in ("approved", "rejected") %}
 {% if problem %}<p class="notice bad" role="alert">{{ problem }}</p>{% endif %}
 <section class="banner {{ {'ready':'ok','approved':'ok','needs_review':'warn'}.get(run.state, 'idle') }}"><div>{{ ui.tag(run.state) }}
-  <h1>{% if run.state == "ready" %}We recommend approving this invoice{% elif run.state == "needs_review" %}This invoice needs review{% else %}{{ STATES[run.state] }} by {{ run.decided_by }}{% endif %}</h1>
+  <h1>{% if run.state == "ready" and run.exceptions %}Ready to approve, with {{ "an exception" if run.exceptions == 1 else "exceptions" }}{% elif run.state == "ready" %}We recommend approving this invoice{% elif run.state == "needs_review" %}This invoice needs review{% else %}{{ STATES[run.state] }} by {{ run.decided_by }}{% endif %}</h1>
   <p>{{ run.vendor_name or run.file_name }}{% if run.invoice_number %}, {{ run.invoice_number }}{% endif %}.
   {% if run.state == "ready" %}{{ run.summary }}{% elif run.state == "needs_review" %}{{ r.recommend.finding }}{% else %}{{ ui.when(run.decided_at) }}{% endif %}</p></div>
   {% if run.total is not none %}<strong class="amt">{{ run.total|money }}{% set tax = run.fields.tax_amount.value if run.fields else none %}{% if tax %}<span>including ${{ tax }} tax</span>{% endif %}</strong>{% endif %}</section>
@@ -26,7 +26,7 @@
 <div>
   <section class="card pad reasons"><button class="thumb" data-open-viewer aria-label="Open the invoice at full size"><img src="/runs/{{ run.id }}/pages/1.jpg" alt=""><span>Open full size</span></button>
     <div><h2>{{ "Why" if run.state != "needs_review" else "What we checked" }}</h2><ul class="why-list">{% for key in ["read", "company", "vendor", "bank", "totals", "po", "match", "repeat"] if r[key] and (key not in ("read", "company", "po") or r[key].status != "passed") and r[key].status != "review" and r[key].reason != "Not checked" %}
-      <li class="{{ r[key].status }}"><b>{{ r[key].reason }}</b><span>{{ r[key].finding }}</span></li>{% endfor %}</ul>
+      <li class="{{ r[key].status }}"><b>{{ r[key].reason }}</b><span>{% if r[key].status == "accepted" %}Accepted by {{ r[key].problems|map(attribute="resolution.name")|unique|join(" and ") }}. See "Exceptions accepted".{% else %}{{ r[key].finding }}{% endif %}</span></li>{% endfor %}</ul>
       <a class="link" href="/runs/{{ run.id }}">See every check and its evidence</a></div></section>
   {% set explained = r.values()|map(attribute="explained")|sum(start=[]) %}
   {% if explained %}<section class="card pad"><h2>Differences we can explain</h2><ul class="plain">{% for text in explained %}<li>{{ text }}</li>{% endfor %}</ul></section>{% endif %}
