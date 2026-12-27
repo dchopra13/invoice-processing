@@ -14,7 +14,7 @@
 {% for p in open_problems %}
 <article class="card problem{% if loop.first %} main{% endif %}">
   <header><span class="rank">{{ "Main problem" if loop.first else "Also found" }}</span><h2>{{ p.title }}</h2><p>{{ p.detail }}</p></header>
-  <div class="problem-body{% if p.visual and p.visual.type in ("po_cards", "side_by_side") %} wide{% endif %}"><div>{{ pics.visual(p, run, vendor) }}</div>
+  <div class="problem-body{% if p.visual and p.visual.type in ("po_cards",) %} wide{% endif %}"><div>{{ pics.visual(p, run, vendor) }}</div>
   <div class="next"><p><b>Question for {{ p.owner }}</b>{{ p.question }}{% if p.link %} <a href="/runs/{{ p.link.run }}">{{ p.link.text }}</a>{% endif %}</p>
     <p><b>Next step</b>{{ p.next_step }}</p>
     {% if p.message %}<details class="message-draft"><summary>Message to copy</summary><div><p class="sm">{% if p.message.to %}To: {{ p.message.to }}<br>{% endif %}Subject: {{ p.message.subject }}</p>
@@ -31,7 +31,7 @@
   {% set explained = r.values()|map(attribute="explained")|sum(start=[]) %}
   {% if explained %}<section class="card pad"><h2>Differences we can explain</h2><ul class="plain">{% for text in explained %}<li>{{ text }}</li>{% endfor %}</ul></section>{% endif %}
   {% if r.po and r.po.visual and r.po.visual.inferred %}<section class="card pad"><h2>How we worked out the order</h2>{{ pics.visual({"visual": r.po.visual}, run, vendor) }}</section>{% endif %}
-  {% if settled %}<section class="card pad"><h2>Exceptions accepted</h2>{% for p in settled %}<div class="question"><p><b>{{ p.title }}</b></p><p>{{ p.resolution.reason }}</p><span class="soft sm">{{ p.resolution.name }}</span></div>{% endfor %}</section>{% endif %}
+  {% if settled %}<section class="card pad"><h2>Exceptions accepted</h2>{% for p in settled %}<div class="question"><p><b>{{ p.title }}</b></p><p>{% if p.action == "call" %}{{ p.resolution.details.spoke_to }} confirmed the details by phone. Ask the vendor records team to update the file.{% elif p.action == "choose_po" %}Chose {{ p.resolution.details.po }}. {% endif %}{{ p.resolution.reason }}</p><span class="soft sm">{{ p.resolution.name }}</span></div>{% endfor %}</section>{% endif %}
   {% if not decided and not open_problems %}<section class="card pad"><h2>Questions to answer</h2><p>None. {{ "Every exception has been accepted." if settled else "Nothing on this invoice needs clarifying." }}</p></section>{% endif %}
 </div>
 <div>
@@ -63,7 +63,7 @@
     {% if run.state == "approved" %}{% if run.events[-1].text.endswith("confirmed") %}<p class="saved">Saved. We read the new balance back from the database to confirm it.</p>
       {% else %}<p class="notice bad">We couldn't confirm the new balance. Please check {{ run.po_number }} before relying on it.</p>{% endif %}{% endif %}</section>{% endif %}
   {% if run.charges %}<section class="card pad"><h2>Accepted charges not on the order</h2><table class="balance"><tbody>{% for c in run.charges %}<tr><td>{{ c.description }}</td><td class="num">{{ c.amount|amount }}</td></tr>{% endfor %}</tbody></table><p class="soft sm">These are recorded with the invoice. They don't reduce what's left on the order.</p></section>{% endif %}
-  <aside class="notchecked"><b>Not checked yet</b><p>Whether the goods or services arrived, and whether the bank details match our records.</p></aside>
+  <aside class="notchecked"><b>Not checked yet</b><p>Whether the goods or services arrived.</p></aside>
 </div></div>
 {{ ui.viewer(run) }}
 {% endblock %}

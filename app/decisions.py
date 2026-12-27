@@ -81,6 +81,8 @@ def resolve(run_id, key, action, name, reason, details=None):
         problem = found[0]
         if not problem["action"] or action != problem["action"]:
             raise Refused("This problem can't be accepted. Reject the invoice, or ask for a corrected one.")
+        if action == "call" and conn.execute("SELECT 1 FROM resolutions WHERE run_id = %s AND problem_key = %s AND details->>'outcome' = 'denied'", [run_id, key]).fetchone():
+            raise Refused("The vendor has already said these bank details aren't theirs. Please reject this invoice.")
         resolves, event = RESOLVERS[action](problem, name, reason, details)
         conn.execute("INSERT INTO resolutions (run_id, problem_key, action, resolves, name, reason, details) VALUES (%s, %s, %s, %s, %s, %s, %s)",
                      [run_id, key, action, resolves, name, reason, Jsonb(details)])
@@ -102,13 +104,32 @@ def _accept(problem, name, reason, details):
     return True, f"{name} accepted: {problem['title']}. {reason}"
 
 
-RESOLVERS = {"choose_po": _choose_po, "accept": _accept}
+def _genuine(problem, name, reason, details):
+    if not reason:
+        raise Refused("Please say how you know this is a separate bill.")
+    return True, f"{name} marked it as genuine. {reason}"
+
+
+def _call(problem, name, reason, details):
+    """Only a confirmed call resolves a bank problem. Other outcomes are recorded, and the invoice stays held."""
+    outcomes = {"confirmed": "the vendor confirmed the new details", "denied": "the vendor said the details aren't theirs", "no_answer": "nobody could confirm"}
+    if details.get("outcome") not in outcomes:
+        raise Refused("Please record the outcome of the call.")
+    if not details.get("spoke_to") and details["outcome"] != "no_answer":
+        raise Refused("Please record who you spoke to.")
+    if not details.get("called_at"):
+        raise Refused("Please record when you called.")
+    who = details.get("spoke_to") or "no one"
+    when = details["called_at"].replace("T", " at ")
+    return details["outcome"] == "confirmed", f"{name} called {problem['visual']['phone']} on {when} and spoke to {who}: {outcomes[details['outcome']]}" + (f". {reason}" if reason else "")
+
+
+RESOLVERS = {"choose_po": _choose_po, "accept": _accept, "genuine": _genuine, "call": _call}
 
 
 def _update_balance(conn, run):
     """Check again that nothing has changed since the checks ran, then reduce what is left on the PO."""
-    if runs.find_repeat(conn, run["id"], run, run["invoice_number"], approved_only=True):
-        raise Refused("Another invoice with this number has since been approved. Nothing was changed.")
+    _check_for_repeats(conn, run)
     order = conn.execute("SELECT status FROM purchase_orders WHERE po_number = %s", [run["po_number"]]).fetchone()
     if not order or order["status"] != "open" or not run["matches"]:
         raise Refused(f"{run['po_number']} is no longer open. Nothing was changed.")
@@ -126,6 +147,19 @@ def _update_balance(conn, run):
         conn.execute("""INSERT INTO balance_changes (run_id, po_number, line_number, description, unit, unit_price, left_before, left_after, price_increase)
                         VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
                      [run["id"], run["po_number"], number, *(change[k] for k in ("description", "unit", "unit_price", "left_before", "left_after")), increases.get(number, 0)])
+
+
+def _check_for_repeats(conn, run):
+    """Look again for the same invoice, or a near match, among those approved since the checks ran."""
+    full = conn.execute("SELECT reading, items FROM runs WHERE id = %s", [run["id"]]).fetchone()
+    settled = {r["problem_key"] for r in conn.execute("SELECT problem_key FROM resolutions WHERE run_id = %s AND resolves", [run["id"]]).fetchall()}
+    inv = checks.Invoice(full["reading"])
+    vendor = {"name": "the vendor"}
+    found = checks.check_repeat(inv, vendor, runs.other_invoices(conn, run["id"], run["vendor_id"], approved_only=True), full["items"])
+    for problem in found.problems:
+        if problem.key not in settled:
+            what = "Another invoice with this number" if "already used" in problem.title else "A very similar invoice"
+            raise Refused(f"{what} has since been approved. Nothing was changed. Check this invoice again to compare them.")
 
 
 def _check_price_limit(conn, run, lines, rise):

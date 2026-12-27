@@ -183,13 +183,16 @@ class _Worker:
         self.step("company", lambda: (checks.check_company(inv, our_company()), None))
         vendor = self.step("vendor", lambda: checks.check_vendor(inv, conn.execute("SELECT * FROM vendors").fetchall()))
         self.save(vendor_id=vendor and vendor["vendor_id"], vendor_name=vendor["name"] if vendor else inv.get("vendor_name"))
+        self.step("bank", lambda: (checks.check_bank(inv, vendor, run["is_scan"]), None))
         net = self.step("totals", lambda: checks.check_totals(inv))
         order = self.step("po", lambda: self.find_po(inv, vendor))
         self.save(po_number=order and order["po_number"], po_inferred=bool(order and not inv.get("po_number")), wording=Jsonb(self.wording.entries))
         history = approved_history(conn, order["po_number"]) if order else []
         bill = self.step("match", lambda: checks.check_match(inv, order, net, wording=self.wording, history=history))
         self.save(wording=Jsonb(self.wording.entries))
-        self.step("repeat", lambda: (checks.check_repeat(inv, vendor, find_repeat(conn, run_id, vendor, inv.get("invoice_number"))), None))
+        items = checks.items_of(inv, order, bill)
+        self.save(items=Jsonb(items))
+        self.step("repeat", lambda: (checks.check_repeat(inv, vendor, other_invoices(conn, run_id, vendor and vendor["vendor_id"]), items), None))
         self.finish(bill, net)
 
     def stop_here(self, inv):
@@ -247,15 +250,14 @@ def approved_history(conn, po_number):
         WHERE c.po_number = %s AND r.state = 'approved' AND c.left_before <> c.left_after ORDER BY d.decided_at""", [po_number]).fetchall()
 
 
-def find_repeat(conn, run_id, vendor, number, approved_only=False):
-    """Another invoice from this vendor with the same number: an earlier upload, or any approved one."""
-    if not vendor or not number:
-        return None
-    return conn.execute(f"""SELECT id, created_at, file_name, state FROM runs
-        WHERE vendor_id = %s AND number_key = %s AND id <> %s AND (state = 'approved' OR ({'FALSE' if approved_only else 'id < %s'}
-              AND state IN ('running', 'ready', 'needs_review')))
-        ORDER BY state = 'approved' DESC, id LIMIT 1""",
-        [vendor["vendor_id"], checks.code(number), run_id] + ([] if approved_only else [run_id])).fetchone()
+def other_invoices(conn, run_id, vendor_id, approved_only=False):
+    """This vendor's invoices to compare with: every approved one, and earlier ones still waiting for a decision."""
+    rows = conn.execute("""SELECT id, created_at, state, reading, items FROM runs WHERE vendor_id = %s AND id <> %s AND reading IS NOT NULL
+            AND (state = 'approved' OR (NOT %s AND id < %s AND state IN ('ready', 'needs_review'))) ORDER BY id""", [vendor_id, run_id, approved_only, run_id]).fetchall()
+    for found in rows:
+        found["inv"] = checks.Invoice(found.pop("reading"))
+        found["items"] = found["items"] or checks.items_of(found["inv"], None, None)
+    return rows
 
 
 # --- Reading runs back ------------------------------------------------------
@@ -299,6 +301,7 @@ def get(run_id):
         run["steps"] = conn.execute("SELECT * FROM run_steps WHERE run_id = %s ORDER BY position", [run_id]).fetchall()
         run["events"] = conn.execute("SELECT at, text FROM run_events WHERE run_id = %s ORDER BY id", [run_id]).fetchall()
         run["changes"] = conn.execute("SELECT * FROM balance_changes WHERE run_id = %s ORDER BY line_number", [run_id]).fetchall()
+        run["calls"] = conn.execute("SELECT name, reason, details, at FROM resolutions WHERE run_id = %s AND NOT resolves ORDER BY id", [run_id]).fetchall()
     titles = dict(checks.STEPS)
     for step in run["steps"]:
         step["title"] = titles[step["key"]]

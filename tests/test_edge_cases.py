@@ -1,11 +1,12 @@
 """The edge cases, using Gemini's real answers saved from each sample. Expected results were written before the rules."""
 import json
+import random
 from decimal import Decimal as D
 from pathlib import Path
 
 import pytest
 
-from app import checks, database, gemini, pdf, reading, runs
+from app import checks, database, decisions, gemini, pdf, reading, runs
 from app.starting_data import our_company
 
 from .conftest import fake_ai, finish
@@ -13,7 +14,7 @@ from .helpers import BRIGHTDESK_WORDING
 
 ROOT = Path(__file__).resolve().parent.parent
 CASES = {c["file"]: c for c in json.loads((ROOT / "tests" / "edge_cases.json").read_text())}
-LEVELS_BUILT = (0, 1, 2, 3)
+LEVELS_BUILT = (0, 1, 2, 3, 4)
 BUILT = [f for f, c in CASES.items() if c["level"] in LEVELS_BUILT]
 
 
@@ -406,3 +407,209 @@ def test_a_fee_printed_without_a_quantity_is_a_fee_not_a_lump_sum(carpet, upload
         for line in a["lines"][1:]:
             line["quantity"].update(value=None, printed_text=None), line["unit_price"].update(value=None, printed_text=None)
     assert codes(upload("ironbridge-IF-3324.pdf", change)) == ["charge"]
+
+
+# --- Level 4
+
+NOVEMBER, ALTERED, COPY, DECEMBER = "ironbridge-IF-3307.pdf", "ironbridge-IF-3370.pdf", "ironbridge-IF-3307-rescan.pdf", "ironbridge-IF-3341.pdf"
+
+
+def test_an_altered_number_is_caught_and_shown_side_by_side(upload, approve, reviewer):
+    first = approve(upload(NOVEMBER))
+    run = upload(ALTERED)
+    v = run["problems"][0]["visual"]
+    assert v["other"] == first["id"] and v["changed"] == ["Invoice number"] and v["same"] == 5
+    assert v["rows"][0][1] == [["IF-33", False], ["70", True]]
+    assert run["results"]["match"]["status"] == "passed"  # nothing else is wrong with it
+    page = reviewer.get(f"/runs/{run['id']}/decision").text
+    assert "<mark>70</mark>" in page and "<mark>07</mark>" in page and "Mark as genuine" in page
+
+
+def test_an_exact_copy_of_an_approved_invoice_can_only_be_rejected(upload, approve, reviewer):
+    approve(upload(NOVEMBER))
+    run = upload(COPY)
+    assert run["problems"][0]["action"] == "" and "copy" in run["problems"][0]["detail"]
+    for action in ("genuine", "accept"):
+        assert reviewer.post(f"/runs/{run['id']}/resolve", data={"key": run["problems"][0]["key"], "action": action, "name": "Sam", "reason": "ok"}).status_code == 409
+    page = reviewer.get(f"/runs/{run['id']}/decision").text
+    assert "Mark as genuine" not in page and "Approve invoice" not in page
+
+
+def test_a_near_match_can_be_marked_genuine_with_a_reason(upload, approve, reviewer):
+    approve(upload(NOVEMBER))
+    run = upload(ALTERED)
+    assert resolve(reviewer, run, "duplicate")[0].status_code == 409
+    _, run = resolve(reviewer, run, "duplicate", reason="Two crews came in November; confirmed with Marcus")
+    assert run["state"] == "ready"
+    approve(run)
+
+
+def test_december_is_a_separate_invoice_in_either_order(upload, approve):
+    approve(upload(DECEMBER))
+    assert approve(upload(NOVEMBER))["state"] == "approved"
+    assert left_on("PO-1005") == 4
+
+
+@pytest.mark.parametrize("a, b", [("IF-3307", "IF 3307"), ("IF-3307", "if3307"), ("IF-3307", "IF-33O7"), ("INV-1058", "INV-lOSB")])
+def test_punctuation_and_lookalikes_do_not_make_a_new_number(a, b):
+    assert checks.number_key(a) == checks.number_key(b)
+
+
+def paper(number, day_, quantity=10, period=None):
+    """A minimal invoice for comparing, with or without service dates."""
+    v = lambda x: {"value": None if x is None else str(x), "note": "", "printed": None}
+    fields = {k: v(None) for k in gemini.FIELDS} | {"invoice_number": v(number), "invoice_date": v(day_), "total": v(quantity * 45)}
+    if period:
+        fields |= {"service_start": v(period[0]), "service_end": v(period[1])}
+    line = {"description": v("Copy paper"), "quantity": v(quantity), "unit": v(None), "unit_price": v("45"), "line_total": v(quantity * 45)}
+    inv = checks.Invoice({"fields": fields, "lines": [line]})
+    return inv, checks.items_of(inv, None, None)
+
+
+@pytest.mark.parametrize("second, verdict", [
+    (paper("HP-100", "2026-12-01"), "exact"), (paper("HP-100", "2026-12-09"), "number"), (paper("HP-100", "2026-12-01", 12), "number"),
+    (paper("HP-109", "2026-12-01"), "near"), (paper("HP-100-R", "2026-12-08"), "near"), (paper("HP-1OO", "2026-12-08"), "number"),
+    (paper("HP-101", "2026-12-08"), "similar"), (paper("HP-215", "2026-12-08"), "similar"), (paper("HP-109", "2026-12-01", 12), None),
+    (paper(None, "2026-12-01"), "near"), (paper(None, None), "similar")])
+def test_near_match_rule_without_service_dates(second, verdict):
+    assert checks.compare_invoices(*second, *paper("HP-100", "2026-12-01")) == verdict
+
+
+@pytest.mark.parametrize("number, period, quantity, verdict", [
+    ("IF-2", ("2026-11-01", "2026-11-30"), 10, "near"), ("IF-2", ("2026-11-30", "2026-12-30"), 10, "near"), ("IF-2", ("2026-11-01", "2026-11-30"), 3, "near"),
+    ("IF-2", ("2026-12-01", "2026-12-31"), 10, None), ("IF-1", ("2026-12-01", "2026-12-31"), 10, "number"), ("IF-1", ("2026-11-01", "2026-11-30"), 10, "exact")])
+def test_near_match_rule_with_service_dates(number, period, quantity, verdict):
+    first = paper("IF-1", "2026-11-30", period=("2026-11-01", "2026-11-30"))
+    assert checks.compare_invoices(*paper(number, "2026-12-05", quantity, period), *first) == verdict
+
+
+def test_the_repeat_check_still_runs_when_the_match_fails(upload, approve):
+    approve(upload(NOVEMBER))
+    run = upload(ALTERED, lambda a: a["po_number"].update(value="PO-9999", printed_text="PO-9999"))
+    assert run["results"]["match"]["status"] == "not_run" and codes(run) == ["duplicate", "po"]
+
+
+def test_near_matches_are_checked_again_at_approval(upload, approve, reviewer):
+    altered = upload(ALTERED)  # uploaded first, so nothing looks wrong yet
+    november = upload(NOVEMBER)
+    assert altered["state"] == "ready" and codes(november) == ["duplicate"]
+    _, november = resolve(reviewer, november, "duplicate", reason="This is the real one")
+    approve(november)
+    refused = reviewer.post(f"/runs/{altered['id']}/decision", data={"decision": "approved", "name": "Sam", "number_confirmed": "yes"})
+    assert refused.status_code == 409 and "very similar invoice has since been approved" in refused.text
+    assert left_on("PO-1005") == 8
+
+
+CALL = {"spoke_to": "Dana at Cedarline", "called_at": "2026-12-27T10:30"}
+
+
+def test_a_different_account_is_held_and_never_updates_the_file(upload, approve, reviewer):
+    run = upload("cedarline-CC-0885.pdf")
+    v = run["problems"][0]["visual"]
+    assert v["phone"] == "(555) 555-0135" and v["invoice_phone"] == "(555) 555-0199"
+    page = reviewer.get(f"/runs/{run['id']}/decision").text
+    assert "use (555) 555-0199, which is printed on the invoice" in page and "Approve invoice" not in page
+    for incomplete in ({}, {"outcome": "confirmed"}, {"outcome": "confirmed", "spoke_to": "Dana"}, {**CALL, "outcome": "maybe"}):
+        assert resolve(reviewer, run, "bank", **incomplete)[0].status_code == 409
+    _, run = resolve(reviewer, run, "bank", **CALL, outcome="confirmed")
+    assert run["state"] == "ready"
+    run = approve(run)
+    assert any("called (555) 555-0135 on 2026-12-27 at 10:30 and spoke to Dana at Cedarline" in e["text"] for e in run["events"])
+    assert next(v for v in database.vendors() if v["vendor_id"] == "V-003")["bank_account_number"] == "1185530947"
+
+
+def test_an_unconfirmed_call_is_recorded_but_does_not_unlock(upload, reviewer):
+    run = upload("cedarline-CC-0885.pdf")
+    _, run = resolve(reviewer, run, "bank", called_at=CALL["called_at"], outcome="no_answer")
+    assert run["state"] == "needs_review" and len(run["calls"]) == 1
+    _, run = resolve(reviewer, run, "bank", **CALL, outcome="denied")
+    assert run["state"] == "needs_review"
+    response, run = resolve(reviewer, run, "bank", **CALL, outcome="confirmed")  # a "no" can't be overridden by trying again
+    assert response.status_code == 409 and run["state"] == "needs_review"
+
+
+def test_one_or_two_digits_out_on_a_scan_may_be_a_misreading_but_is_still_held(upload, reviewer):
+    run = upload(NOVEMBER, put("bank_account_number", "4400962311"))
+    assert codes(run) == ["bank"] and "misread" in run["problems"][0]["title"] and run["problems"][0]["visual"]["close_ups"] == ["bank_account_number"]
+    assert reviewer.get(f"/runs/{run['id']}/close-up/bank_account_number.jpg").content[:2] == b"\xff\xd8"
+    far = upload(NOVEMBER, lambda a: (put("bank_account_number", "4411162311")(a), put("invoice_number", "IF-1")(a)))
+    assert "misread" not in far["problems"][0]["title"]
+
+
+def test_a_waiting_copy_is_mentioned_beside_the_approved_original(upload, approve):
+    approve(upload(NOVEMBER))
+    upload(ALTERED)
+    run = upload(COPY)
+    assert codes(run) == ["duplicate"] and "IF-3370, still waiting, looks like the same bill too" in run["problems"][0]["detail"]
+
+
+def test_missing_bank_details_pass_with_a_note(upload):
+    run = upload("harbor-paper-HP-20418.pdf", lambda a: [a[k].update(value=None, printed_text=None) for k in ("bank_name", "bank_routing_number", "bank_account_number")])
+    assert run["state"] == "ready" and "account in our vendor file" in " ".join(run["results"]["bank"]["explained"])
+
+
+# --- Every sample, in many orders
+
+HAPPY = ["harbor-paper-HP-20418.pdf", "brightdesk-BD-2291.pdf", "cedarline-CC-0871.pdf", "ironbridge-IF-3307.pdf", "kestrel-KT-118264.pdf"]
+
+
+def play(order, dice, monkeypatch, readings, pages):
+    """Process everything in this order, as a reviewer who deals with each invoice in a random but sensible way."""
+    database.reset()
+    monkeypatch.setattr(pdf, "open_invoice", lambda data: pages[data])
+    monkeypatch.setattr(reading, "read", lambda data, images, scan: readings[data])
+    wrong = []
+    for name in order:
+        monkeypatch.setattr(checks.check_match, "__defaults__", (lambda a, b, n=name: wording_for(n),))
+        run = finish(runs.create(name, name.encode()))
+        want = CASES.get(name, {"state": "ready", "problems": []})
+        if (run["state"], codes(run)) != (want["state"], want["problems"]):
+            wrong.append((name, run["state"], codes(run)))
+            continue
+        problem = run["problems"][0] if run["problems"] else None
+        if problem and problem["code"] in ("po", "charge", "bank") and dice.random() < 0.7:
+            details = {"po": {"po": dice.choice(CASES[name].get("choices", ["-"]))}, "bank": {**CALL, "outcome": "confirmed"}}.get(problem["code"], {})
+            decisions.resolve(run["id"], problem["key"], problem["action"], "Sam", "Agreed", details)
+            run = runs.get(run["id"])
+        if run["state"] == "ready":
+            decisions.decide(run["id"], "approved", "Sam", "", True)
+        elif dice.random() < 0.5:
+            decisions.decide(run["id"], "rejected", "Sam", "Sent back", False)
+    return wrong
+
+
+def random_order(dice):
+    """Any order that respects the stated requirements: an invoice that needs another approved first comes after it."""
+    order = [*CASES, *HAPPY]
+    dice.shuffle(order)
+    for name, case in CASES.items():
+        need = case["needs_approved"]
+        if need and order.index(need) > order.index(name):
+            order.remove(name)
+            order.insert(dice.randint(order.index(need) + 1, len(order)), name)
+    return order
+
+
+def everything_loaded():
+    pages, readings = {}, {}
+    monkey = pytest.MonkeyPatch()
+    for name in [*CASES, *HAPPY]:
+        data = path_of(name).read_bytes()
+        opened, is_scan = pdf.open_invoice(data)
+        monkey.setattr(gemini, "read_invoice", lambda images, n=name: saved(n))
+        readings[name.encode()] = reading.read(data, [p["image"] for p in opened], is_scan)
+        pages[name.encode()] = ([{"width": 1, "height": 1, "image": b"x"}], is_scan)
+    monkey.undo()
+    return pages, readings
+
+
+@pytest.mark.parametrize("seed", range(12))
+def test_order_does_not_change_any_result(db, monkeypatch, seed):
+    database.prepare()
+    dice = random.Random(seed)
+    pages, readings = LOADED or LOADED.extend(everything_loaded()) or LOADED
+    order = random_order(dice)
+    assert play(order, dice, monkeypatch, readings, pages) == [], order
+
+
+LOADED = []

@@ -310,6 +310,14 @@ def number_close_up(run_id: int):
     return file_response(pdf.close_up(runs.pdf_file(run_id), number["page"], number["box"]), "image/jpeg")
 
 
+@app.get("/runs/{run_id}/close-up/{field}.jpg")
+def close_up(run_id: int, field: str):
+    value = get_run(run_id)["fields"].get(field) if field in ("bank_routing_number", "bank_account_number") else None
+    if not value or not value["box"]:
+        raise HTTPException(404)
+    return file_response(pdf.close_up(runs.pdf_file(run_id), value["page"], value["box"]), "image/jpeg")
+
+
 @app.get("/history")
 def history(request: Request, status: str = ""):
     ensure_ready()

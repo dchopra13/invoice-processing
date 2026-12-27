@@ -16,6 +16,7 @@ STEPS = [
     ("read", "Read the invoice"),
     ("company", "Check who it's billed to"),
     ("vendor", "Check the vendor"),
+    ("bank", "Check the bank details"),
     ("totals", "Check totals and tax"),
     ("po", "Find the purchase order"),
     ("match", "Match against what's left"),
@@ -426,27 +427,175 @@ def check_totals(inv):
     return Result(PASSED, "The amounts add up", how, explained=explained, **common), net
 
 
-REPEAT_RULE = "A vendor can use an invoice number only once. Rejected invoices don't count."
+def digits(text):
+    return re.sub(r"\D", "", text or "")
 
 
-def check_repeat(inv, vendor, earlier):
-    """earlier is the first other invoice with the same vendor and number, or None."""
+def digits_apart(a, b):
+    """How many single-digit changes turn one number into the other (added, dropped or replaced)."""
+    row_ = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        row_, last = [i], row_
+        for j, y in enumerate(b, 1):
+            row_.append(min(last[j] + 1, row_[-1] + 1, last[j - 1] + (x != y)))
+    return row_[-1]
+
+
+def check_bank(inv, vendor, is_scan):
+    """Compare routing and account digits with our record. Never changes the record."""
+    common = dict(rule="The routing and account numbers must match our vendor file. Spaces and dashes don't matter. We never update the vendor file from an invoice.",
+                  marks=inv.marks("bank_name", "bank_routing_number", "bank_account_number"))
+    if not vendor:
+        return Result(NOT_RUN, "Bank details not checked", "We can't confirm who the vendor is, so there's no record to compare with.")
+    parts = [("bank_routing_number", "Routing number", vendor["bank_routing_number"]), ("bank_account_number", "Account number", vendor["bank_account_number"])]
+    shown = {k: digits(inv.get(k)) for k, _, _ in parts}
+    if not any(shown.values()) and not any(inv.fields[k]["note"] for k in shown):
+        return Result(PASSED, "No bank details to check", "The invoice doesn't show bank details, so payment should use the account we already hold.",
+                      rows=[row("Bank details", "Not shown", f"Account ending {vendor['bank_account_number'][-4:]}", True, good="Use ours")],
+                      explained=["No bank details are printed. Payment should use the account in our vendor file."], **common)
+    rows, table, different, apart = [], [["Bank", inv.get("bank_name") or "Not shown", vendor["bank_name"], words(inv.get("bank_name")) == words(vendor["bank_name"])]], [], 0
+    for key, label, ours in parts:
+        printed = inv.get(key)
+        same = shown[key] == digits(ours)
+        rows.append(row(label, f"Ending {shown[key][-4:]}" if printed else "Unclear" if inv.fields[key]["note"] else "Not shown", f"Ending {ours[-4:]}", same, bad="Different" if printed else "Unclear"))
+        table.append([label, printed or ("Unclear" if inv.fields[key]["note"] else "Not shown"), ours, same])
+        if not same:
+            different.append(key)
+            apart += digits_apart(shown[key], digits(ours))
+    if not different:
+        return Result(PASSED, "The bank details match", "The routing and account numbers match our vendor file.", rows=rows, **common)
+    misread = is_scan and apart <= 2
+    title = "The bank details may have been misread" if misread else "The bank details aren't the ones we hold"
+    detail = (f"Only {apart} digit{'s differ' if apart > 1 else ' differs'} from our record, and this is a scan, so it may be a misreading. Compare the close-up with our record. We still hold it, because a changed account is a common fraud."
+              if misread else f"This invoice asks for payment to a different account from the one in our file for {vendor['name']}. This is a common sign of fraud.")
+    step = f"Call {vendor['name']} on {vendor['phone']}, the number in our vendor file. Don't use a number or email from the invoice."
+    phone = inv.get("vendor_phone")
+    visual = {"type": "bank", "rows": table, "phone": vendor["phone"], "invoice_phone": phone if phone and digits(phone) != digits(vendor["phone"]) else None,
+              "close_ups": [k for k in different if inv.fields[k]["box"]] if is_scan else []}
+    return held([Problem("bank", title, detail, f"Did {vendor['name']} really change its bank details?", AP, step, f"bank:{shown['bank_routing_number']}:{shown['bank_account_number']}", action="call", visual=visual)],
+                rows=rows, **common)
+
+
+LOOKALIKES = str.maketrans("OQILSBZG", "00115826")
+REPEAT_RULE = ("A vendor can use an invoice number only once. We also look for the same thing billed under another number: the same PO item for overlapping dates, or, "
+               "without service dates, the same items and total with the same date or a nearly identical number. Rejected invoices don't count.")
+
+
+def number_key(text):
+    """An invoice number without punctuation, treating characters that are easily confused as the same."""
+    return code(text).translate(LOOKALIKES)
+
+
+def items_of(inv, order, bill):
+    """What an invoice bills, for comparing with others: by PO item where known, and always by wording."""
+    by_words = {}
+    for i in range(len(inv.lines)):
+        name = words(inv.line(i, "description"))
+        by_words[name] = str(Decimal(by_words.get(name, "0")) + (inv.line(i, "quantity") or 0))
+    by_po = {f"{order['po_number']}#{line['line_number']}": str(Decimal(line["quantity"])) for line in bill["lines"]} if order and bill else {}
+    return {"po": by_po, "words": by_words}
+
+
+def _same_items(a, b):
+    kind = "po" if a["po"] and b["po"] else "words"
+    number = lambda items: {k: Decimal(v) for k, v in items[kind].items()}
+    return bool(a[kind]) and number(a) == number(b)
+
+
+def _share_an_item(a, b):
+    return bool(a["po"].keys() & b["po"].keys()) if a["po"] and b["po"] else bool(a["words"].keys() & b["words"].keys())
+
+
+def compare_invoices(inv, items, other_inv, other_items):
+    """Returns "exact", "number", "near", "similar" or None. Looks at what the invoices say, never at the files."""
+    mine, theirs = number_key(inv.get("invoice_number")), number_key(other_inv.get("invoice_number"))
+    period, other_period = inv.period(), other_inv.period()
+    same_date = inv.get("invoice_date") is not None and inv.get("invoice_date") == other_inv.get("invoice_date")
+    same_bill = _same_items(items, other_items) and inv.get("total") is not None and inv.get("total") == other_inv.get("total")
+    if mine and mine == theirs:
+        return "exact" if same_bill and (period == other_period if period and other_period else same_date) else "number"
+    if period and other_period:
+        overlap = period[0] <= other_period[1] and other_period[0] <= period[1]
+        return "near" if overlap and _share_an_item(items, other_items) else None
+    if same_bill:
+        short, long = sorted((mine, theirs), key=len)
+        suffix = bool(short) and long.startswith(short) and len(long) - len(short) <= 2
+        return "near" if same_date or suffix else "similar"
+    return None
+
+
+def _changed(a, b):
+    """Split a into [text, changed] pieces, comparing it with b position by position."""
+    pieces = []
+    for i, ch in enumerate(a):
+        changed = i >= len(b) or b[i] != ch
+        if pieces and pieces[-1][1] == changed:
+            pieces[-1][0] += ch
+        else:
+            pieces.append([ch, changed])
+    return pieces
+
+
+def _side_by_side(inv, other):
+    span = lambda i: "Not shown" if not i.period() else day(i.period()[0]) if i.period()[0] == i.period()[1] else f"{day(i.period()[0])} to {day(i.period()[1])}"
+    listed = lambda i: "; ".join(f"{qty(i.line(n, 'quantity') or 0)} × {i.line(n, 'description')}" for n in range(len(i.lines))) or "No items"
+    date_ = lambda i: day(i.get("invoice_date")) if i.get("invoice_date") else "Not shown"
+    total = lambda i: money(i.get("total")) if i.get("total") is not None else "Not shown"
+    theirs = other["inv"]
+    number, other_number = inv.get("invoice_number") or "Not shown", theirs.get("invoice_number") or "Not shown"
+    rows = [["Invoice number", _changed(number, other_number), _changed(other_number, number), number == other_number]]
+    for label, read in (("Invoice date", date_), ("Service dates", span), ("Items", listed), ("Total", total), ("PO number", lambda i: i.get("po_number") or "Not shown")):
+        rows.append([label, [[read(inv), False]], [[read(theirs), False]], read(inv) == read(theirs)])
+    return {"type": "side_by_side", "other": other["id"], "other_state": other["state"], "other_date": day(other["created_at"]), "rows": rows, "same": sum(x[3] for x in rows), "changed": [x[0] for x in rows if not x[3]]}
+
+
+def check_repeat(inv, vendor, others, items):
+    """others are this vendor's other invoices, as {id, state, created_at, inv, items}: approved ones, and earlier ones still waiting."""
     number = inv.get("invoice_number")
-    if not number or not vendor:
-        what = "the invoice number" if not number else "who the vendor is"
-        return Result(NOT_RUN, "Repeats not checked", f"We don't know {what}, so this check didn't run.")
-    common = dict(rule=REPEAT_RULE, marks=inv.marks("invoice_number"), columns=("On the invoice", "Earlier invoices"))
-    if not earlier:
-        return Result(PASSED, "It hasn't been billed before", f"No earlier {vendor['name']} invoice uses {number}.",
-                      rows=[row("Invoice number", number, "None with this number", True, "New")], **common)
-    states = {"approved": "was approved", "running": "is being checked", "ready": "is waiting for a decision", "needs_review": "is waiting for review"}
-    found = f"{day(earlier['created_at'])}, {earlier['file_name']}"
-    ask = ("Is this a second copy? If so, reject it." if earlier["state"] == "approved" else
-           "Is this a second copy? If so, reject it. If it replaces the earlier one, reject the earlier one, then check this again.")
-    return held([Problem("duplicate", "This invoice number was already used", f"{number} from {vendor['name']} was uploaded before and {states[earlier['state']]}.",
-                         ask, AP, "Compare the two, then reject the extra copy.", f"duplicate:{earlier['id']}",
-                         link={"run": earlier["id"], "text": "Open the earlier invoice"})],
-                rows=[row("Invoice number", number, found, False, bad="Already used")], **common)
+    if not vendor:
+        return Result(NOT_RUN, "Repeats not checked", "We don't know who the vendor is, so this check didn't run.")
+    common = dict(rule=REPEAT_RULE, marks=inv.marks("invoice_number", "invoice_date", "service_start", "service_end", "total"), columns=("On the invoice", "Earlier invoices"))
+    states = {"approved": "was approved", "ready": "is waiting for a decision", "needs_review": "is waiting for review"}
+    problems, rows, explained = [], [], []
+    for other in others:
+        kind = compare_invoices(inv, items, other["inv"], other["items"])
+        theirs = other["inv"].get("invoice_number") or "an invoice with no number"
+        if kind == "similar":
+            explained.append(f"It bills the same items and total as {theirs}, but the number and date are both different, so we treat it as a separate invoice.")
+        if kind in (None, "similar"):
+            continue
+        approved, what = other["state"] == "approved", states[other["state"]]
+        link, visual = {"run": other["id"], "text": "Open the earlier invoice"}, _side_by_side(inv, other)
+        key = f"duplicate:{other['id']}:{number}:{inv.get('total')}"
+        if kind in ("exact", "number"):
+            detail = f"{theirs} from {vendor['name']} was uploaded before and {what}."
+            detail += " The items, dates and total are the same too, so this is a copy." if kind == "exact" else f" But the {_listed([x.lower() for x in visual['changed']] or ['wording'])} {'is' if len(visual['changed']) < 2 else 'are'} different."
+            if kind == "exact":
+                ask = "Is there any reason this isn't just a second copy?" if approved else "Which of the two copies should we keep?"
+                step = "Reject it. A copy of an approved invoice can't be approved." if approved else "Reject the extra copy. If this one should replace the earlier one, reject the earlier one, then check this again."
+            else:
+                ask, step = f"Did {vendor['name']} use the same number twice by mistake?", "Compare the two. If this is a separate bill, mark it as genuine with a reason. If not, reject it."
+            problems.append(Problem("duplicate", "This invoice number was already used", detail, ask, AP, step, key, action="genuine" if kind == "number" else "", visual=visual, link=link))
+            rows.append(row("Invoice number", number, f"{day(other['created_at'])}, {what}", False, bad="Already used"))
+        else:
+            overlap = inv.period() and other["inv"].period()
+            detail = f"It has a different number from {theirs}, which {what}, but " + ("bills the same item for overlapping dates." if overlap else "bills the same items for the same total.")
+            problems.append(Problem("duplicate", f"This looks like {theirs} again", detail, f"Is this a separate bill, or {theirs} sent again with a different number?", AP,
+                                    f"Compare the two and ask {vendor['name']}, using the contact details in our vendor file. If it's a separate bill, mark it as genuine with a reason. If not, reject it.", key, action="genuine", visual=visual, link=link))
+            rows.append(row("Same thing billed", f"{number or 'No number'}", f"{theirs}, {what}", False, bad="Near match"))
+    if number and not any(x["label"] == "Invoice number" for x in rows):
+        rows.insert(0, row("Invoice number", number, "None with this number", True, "New"))
+    if problems:
+        # A match with an approved invoice is the real problem. Copies still waiting are only mentioned: each is compared again before its own approval.
+        paid = [p for p in problems if p.visual["other_state"] == "approved"]
+        if paid and len(paid) < len(problems):
+            waiting = [next(o["inv"].get("invoice_number") or "one with no number" for o in others if o["id"] == p.visual["other"]) for p in problems if p not in paid]
+            paid[0].detail += f" {_listed(waiting)}, still waiting, look{'s' if len(waiting) == 1 else ''} like the same bill too."
+        problems = sorted(paid or problems, key=lambda p: p.action != "")
+        return held(problems, rows=rows, **common)
+    rows.append(row("Items, dates and total", "", "No close match", True, "New"))
+    finding = f"No earlier {vendor['name']} invoice uses {number}." if number else f"No earlier {vendor['name']} invoice bills the same thing. There's no invoice number to compare."
+    return Result(PASSED, "It hasn't been billed before", finding, rows=rows, explained=explained, **common)
 
 
 class Wording:
