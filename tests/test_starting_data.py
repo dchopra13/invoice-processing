@@ -18,15 +18,16 @@ def value(po):
 
 
 def test_agreed_vendors_and_po_values():
-    assert len(DATA["vendors"]) == 5
+    assert len(DATA["vendors"]) == 6
     assert {po: value(po) for po in ORDERS} == {
-        "PO-1001": 1080, "PO-1002": 1800, "PO-1003": 1160, "PO-1004": 1000, "PO-1005": 2040, "PO-1006": 10895,
-        "PO-1007": 3500, "PO-1008": 870, "PO-1009": 1200, "PO-1010": 2700, "PO-1011": 1350}
+        "PO-1001": 1080, "PO-1002": 2700, "PO-1003": 1160, "PO-1004": 1000, "PO-1005": 2040, "PO-1006": 10895,
+        "PO-1007": 3500, "PO-1008": 870, "PO-1009": 1200, "PO-1010": 2700, "PO-1011": 1350,
+        "PO-1012": 900, "PO-1013": Decimal("194.55"), "PO-1014": 950, "PO-1015": 420}
 
 
 def test_po_1007_is_the_agreed_happy_path_order():
     assert [(l["quantity_ordered"], l["unit_price"], l["quantity_received"], l["quantity_billed"]) for l in LINES["PO-1007"]] == [
-        (10, 150, 6, 0), (5, 400, 5, 0)]
+        (10, 150, 10, 0), (5, 400, 5, 0)]
 
 
 def test_po_1006_has_twelve_lines():
@@ -37,7 +38,7 @@ def test_harbor_has_two_open_orders_an_invoice_could_fit():
     a, b = LINES["PO-1002"], LINES["PO-1011"]
     assert len(a) == len(b) == 1
     assert a[0]["description"] == b[0]["description"] and a[0]["unit_price"] == b[0]["unit_price"] == 45
-    assert (a[0]["quantity_ordered"], b[0]["quantity_ordered"]) == (40, 30)
+    assert (a[0]["quantity_ordered"], b[0]["quantity_ordered"]) == (60, 30)
     for po in ("PO-1002", "PO-1011"):
         assert ORDERS[po]["status"] == "open" and ORDERS[po]["vendor_id"] == "V-001"
 
@@ -71,11 +72,11 @@ def test_identities_cannot_belong_to_real_companies():
     ("purchase_orders.csv", "PO-1007,V-002", "PO-1007,V-999", "purchase_orders.csv row 8: vendor V-999 is not in vendors.csv"),
     ("purchase_orders.csv", "2026-10-12", "12/10/26", "purchase_orders.csv row 2: order_date must be a date"),
     ("purchase_orders.csv", "PO-1001,V-001,open,2026-10-12,USD,0.08", "PO-1001,V-001,open,2026-10-12,USD,8", "tax_rate must be a fraction"),
-    ("po_lines.csv", "each,10,6,0,150.00", "each,ten,6,0,150.00", "po_lines.csv row 21: quantity_ordered must be a number"),
-    ("po_lines.csv", "each,10,6,0,150.00", "each,NaN,6,0,150.00", "quantity_ordered must be a number"),
-    ("po_lines.csv", "each,10,6,0,150.00", "each,10,6,11,150.00", "quantity_billed is more than quantity_ordered"),
+    ("po_lines.csv", "each,10,10,0,150.00", "each,ten,10,0,150.00", "po_lines.csv row 21: quantity_ordered must be a number"),
+    ("po_lines.csv", "each,10,10,0,150.00", "each,NaN,10,0,150.00", "quantity_ordered must be a number"),
+    ("po_lines.csv", "each,10,10,0,150.00", "each,10,10,11,150.00", "quantity_billed is more than quantity_ordered"),
     ("po_lines.csv", "PO-1009,", "PO-1999,", "PO PO-1009 has no lines"),
-    ("po_lines.csv", "each,10,6,0,150.00,", "each,10,6,0", "has the wrong number of values"),
+    ("po_lines.csv", "each,10,10,0,150.00,", "each,10,10,0", "has the wrong number of values"),
     ("po_lines.csv", "unit_price", "price", "columns must be exactly"),
 ])
 def test_a_bad_row_rejects_everything_and_is_named(tmp_path, file, old, new, expected):

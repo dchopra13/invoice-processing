@@ -7,19 +7,41 @@ from decimal import ROUND_HALF_UP, Decimal
 from . import gemini
 from .reading import LABELS, NUMBERS, REQUIRED, REQUIRED_ON_LINES
 
-PASSED, REVIEW, NOT_RUN = "passed", "review", "not_run"
+PASSED, REVIEW, NOT_RUN, ACCEPTED = "passed", "review", "not_run", "accepted"
 AP, RECORDS, PURCHASING = "AP team", "Vendor records team", "Purchasing team"
 CENT = Decimal("0.01")
 
 STEPS = [
     ("read", "Read the invoice"),
+    ("company", "Check who it's billed to"),
     ("vendor", "Check the vendor"),
     ("totals", "Check totals and tax"),
-    ("repeat", "Check for a repeated invoice"),
     ("po", "Find the purchase order"),
     ("match", "Match against what's left"),
+    ("repeat", "Check for a repeated invoice"),
     ("recommend", "Recommend"),
 ]
+
+
+# Most serious first. Decides which problem leads when an invoice has several.
+SERIOUSNESS = ["not_invoice", "bank", "duplicate", "company", "vendor", "totals", "lump_sum", "missing", "quantity", "charge",
+               "price", "match", "po"]
+
+
+@dataclass
+class Problem:
+    """One reason an invoice is held. Each is shown, and resolved, on its own."""
+    code: str                       # one of SERIOUSNESS
+    title: str
+    detail: str
+    question: str
+    owner: str
+    next_step: str
+    key: str                        # identifies this exact problem, amounts included
+    action: str = ""                # how a reviewer may resolve it: accept, genuine, call, choose_po, or nothing
+    visual: dict | None = None      # {type, ...}: how to picture the problem
+    link: dict | None = None        # {run, text}: a related invoice
+    resolution: dict | None = None  # {name, reason, details, at} once a reviewer has dealt with it
 
 
 @dataclass
@@ -35,9 +57,42 @@ class Result:
     explained: list = field(default_factory=list)  # differences that are fine, and why
     marks: list = field(default_factory=list)      # places to highlight: {page, box, label}
     link: dict | None = None                       # {run, text}: a related invoice
+    problems: list = field(default_factory=list)
+    visual: dict | None = None
+    note: str = ""                                 # a small extra fact, such as which model read the invoice
 
     def as_dict(self):
         return asdict(self)
+
+
+def held(problems, finding="", **common):
+    """A Result for a check that found problems. The most serious one speaks for the check."""
+    problems = by_seriousness(problems)
+    first = problems[0]
+    more = f" {len(problems) - 1} more problem{'s' if len(problems) > 2 else ''} below." if len(problems) > 1 else ""
+    return Result(REVIEW, first.title, (finding or first.detail) + more, question=first.question, owner=first.owner,
+                  link=first.link, problems=problems, **common)
+
+
+def by_seriousness(problems):
+    code_of = lambda p: p["code"] if isinstance(p, dict) else p.code
+    return sorted(problems, key=lambda p: SERIOUSNESS.index(code_of(p)))
+
+
+def settle(result, resolutions):
+    """Apply what reviewers have already resolved. A check is accepted only when every one of its problems is."""
+    for problem in result.problems:
+        found = resolutions.get(problem.key)
+        if found and problem.action and found["action"] == problem.action:
+            problem.resolution = found
+    if result.status == REVIEW and result.problems and all(p.resolution for p in result.problems):
+        result.status = ACCEPTED
+    return result
+
+
+def all_problems(results):
+    """Every problem from every check, most serious first."""
+    return by_seriousness([p for r in results.values() for p in (r or {}).get("problems", [])])
 
 
 def money(value):
@@ -81,7 +136,16 @@ class Invoice:
     """Easy access to the reading. Numbers become Decimal, dates become date."""
 
     def __init__(self, reading):
-        self.fields, self.lines = reading["fields"], reading["lines"]
+        self.fields, self.lines = reading["fields"], [dict(line) for line in reading["lines"]]
+        self.document_type = reading.get("document_type")
+        only_total = [i for i, line in enumerate(self.lines) if line["line_total"]["value"] is not None and
+                      all(line[k]["value"] is None and not line[k]["note"] for k in ("quantity", "unit_price"))]
+        # No line has a quantity and price: a lump sum. If only some lack them, those are single charges, such as a fee.
+        self.lump_sum = (not self.lines or len(only_total) == len(self.lines)) and self.fields["total"]["value"] is not None
+        if not self.lump_sum:
+            for i in only_total:
+                total = self.lines[i]["line_total"]
+                self.lines[i].update(quantity={**total, "value": "1"}, unit_price=total)
 
     def get(self, key):
         value = self.fields[key]["value"]
@@ -101,6 +165,14 @@ class Invoice:
     def lines_complete(self):
         return bool(self.lines) and all(line[k]["value"] is not None for line in self.lines for k in REQUIRED_ON_LINES)
 
+    def lines_total(self):
+        return sum((self.line(i, "line_total") or 0 for i in range(len(self.lines))), Decimal(0))
+
+    def period(self):
+        """(first day, last day) of the service, or None."""
+        start, end = self.get("service_start"), self.get("service_end")
+        return (start or end, end or start) if start or end else None
+
     def includes_tax(self):
         return self.get("prices_include_tax") == "yes"
 
@@ -111,11 +183,33 @@ class Invoice:
         return marks(*((k, line[k]) for line in self.lines for k in keys))
 
 
+# Words in a document's own title that show it isn't an invoice
+OTHER_DOCUMENTS = {"quotation": r"\bquot(e|ation)\b|\bestimate\b", "statement": r"\bstatement\b", "receipt": r"\breceipt\b", "credit note": r"\bcredit (note|memo)\b",
+                   "pro forma invoice": r"\bpro[ -]?forma\b", "purchase order": r"\bpurchase order\b", "delivery note": r"\b(delivery note|packing (slip|list))\b"}
+
+
+def other_document(inv):
+    """What this is if it isn't an invoice, or None. Needs both the AI's opinion and the printed title, so one mistake can't block a good invoice."""
+    title = (inv.get("document_title") or "").lower()
+    if inv.document_type in (None, "invoice"):
+        return None
+    found = next((name for name, words_ in OTHER_DOCUMENTS.items() if re.search(words_, title)), None)
+    return None if "invoice" in title and found not in ("pro forma invoice", "credit note") else found
+
+
 def check_reading(inv, page_count, is_scan):
+    other = other_document(inv)
+    if other:
+        a = "an" if other[0] in "aeiou" else "a"
+        return held([Problem("not_invoice", f"This is {a} {other}, not an invoice", f"Its title is \"{inv.get('document_title')}\". We stopped here, because {a} {other} isn't a request for payment.",
+                             "Has the vendor sent an invoice for this?", AP, "Reject it and ask the vendor for an invoice, if one is due.", f"not_invoice:{other}",
+                             visual={"type": "compare", "left": ["The document's title", inv.get("document_title")], "right": ["What we need", "Invoice"]})],
+                    rule="Only an invoice asks for payment. We hold a document if both its title and the AI's reading say it's something else.",
+                    marks=inv.marks("document_title"))
     missing = [k for k in REQUIRED if inv.get(k) is None]
     rows = []
     for key, item in inv.fields.items():
-        if item["value"] is None and not item["note"] and key not in REQUIRED + ["po_number", "vendor_tax_id"]:
+        if key == "document_title" or item["value"] is None and not item["note"] and key not in REQUIRED + ["po_number", "vendor_tax_id"]:
             continue  # optional and simply not printed
         shown = _shown(key, inv, item)
         if item["value"] is None:
@@ -124,23 +218,37 @@ def check_reading(inv, page_count, is_scan):
             result, tone = ("Read from scan", "ok") if is_scan else (("Found in PDF", "ok") if item.get("confirmed") else ("Read by AI", "ok"))
         where = f"Page {item['page']}" if item["page"] and item["value"] else ""
         rows.append({"label": LABELS[key], "invoice": shown, "record": ". ".join(x for x in (where, item["note"]) if x), "result": result, "tone": tone})
-    bad_lines = [i + 1 for i, line in enumerate(inv.lines) if any(line[k]["value"] is None for k in REQUIRED_ON_LINES)]
+    bad_lines = [] if inv.lump_sum else [i + 1 for i, line in enumerate(inv.lines) if any(line[k]["value"] is None for k in REQUIRED_ON_LINES)]
     for i, line in enumerate(inv.lines):
         ok = i + 1 not in bad_lines
         parts = [line[k]["value"] or "?" for k in ("quantity", "unit_price", "line_total")]
-        text = f"{line['description']['value'] or '?'}: {parts[0]} at ${parts[1]}, ${parts[2]}"
+        text = f"{line['description']['value'] or '?'}: " + (f"${parts[2]}" if inv.lump_sum else f"{parts[0]} at ${parts[1]}, ${parts[2]}")
         rows.append({"label": f"Line {i + 1}", "invoice": text, "record": f"Page {line['description']['page'] or '?'}",
                      "result": "Read" if ok else "Unclear", "tone": "ok" if ok else "warn"})
-    problems = [LABELS[k].lower() for k in missing]
-    problems += ["billed items"] if not inv.lines else [f"line {n}" for n in bad_lines]
+    absent = [LABELS[k].lower() for k in missing if not inv.fields[k]["note"]]
+    unclear = [LABELS[k].lower() for k in missing if inv.fields[k]["note"]] + [f"line {n}" for n in bad_lines]
+    if not inv.lines and not inv.lump_sum:
+        absent.append("billed items")
     pages = f"{page_count} page{'s' if page_count > 1 else ''}"
     common = dict(columns=("Read as", "Where"), rows=rows,
                   rule="Values must be printed clearly on the invoice. Missing or unclear values stay blank.",
                   marks=inv.marks("vendor_name", "vendor_tax_id", "invoice_number", "invoice_date", "po_number", "subtotal", "tax_amount", "total"))
+    problems = []
+    if absent:
+        problems.append(Problem("missing", f"Missing: {_listed(absent)}", f"Not shown on the invoice: {_listed(absent)}. We left {'them' if len(absent) > 1 else 'it'} blank.",
+                                f"Can the vendor confirm the {_listed(absent)}?", AP, "Reject it and ask the vendor for exactly what's missing.", f"missing:{_listed(absent)}",
+                                visual={"type": "missing", "items": [x.capitalize() for x in absent]}))
+    if unclear:
+        problems.append(Problem("missing", f"Unclear: {_listed(unclear)}", f"Printed, but not clear enough to use: {_listed(unclear)}. We left {'them' if len(unclear) > 1 else 'it'} blank.",
+                                f"Is there a clearer copy that shows the {_listed(unclear)}?", AP, "Upload a clearer copy, or reject it and ask the vendor for one.", f"unclear:{_listed(unclear)}",
+                                visual={"type": "missing", "items": [x.capitalize() for x in unclear]}))
+    if inv.lump_sum:
+        amount = inv.get("subtotal") or inv.lines_total() or inv.get("total")
+        problems.append(Problem("lump_sum", "One lump sum, with no items", f"The invoice charges {money(amount)} without quantities or prices, so we can't check what it's for.",
+                                "What items, quantities and prices make up this amount?", AP, "Reject it and ask the vendor for a breakdown.", f"lump_sum:{amount}",
+                                visual={"type": "lump", "amount": str(amount), "text": inv.line(0, "description") if inv.lines else ""}))
     if problems:
-        listed = _listed(problems)
-        return Result(REVIEW, f"Missing or unclear: {listed}", f"Missing or unclear, so left blank: {listed}.",
-                      question=f"Can the vendor confirm these details or send a clearer copy: {listed}?", owner=AP, **common)
+        return held(problems, **common)
     count = len(inv.lines)
     return Result(PASSED, "The invoice is complete", f"Found the details we need and {count} billed line{'s' if count > 1 else ''} on "
                   f"{pages}{', from a scan' if is_scan else ''}.", **common)
@@ -164,30 +272,88 @@ def _listed(items):
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
+COMPANY_TYPES = {"incorporated": "inc", "inc": "inc", "llc": "llc", "limited": "ltd", "ltd": "ltd", "corporation": "corp", "corp": "corp",
+                 "company": "co", "co": "co", "plc": "plc", "lp": "lp", "llp": "llp"}
+
+
+def same_company(printed, ours):
+    """Compare company names only. Returns "same", "no_type" (such as a missing Inc.) or "different".
+
+    Capitals, punctuation, & or and, and long or short company types don't matter. Anything set apart by a comma, line or dash,
+    such as a department or address, is ignored. Any other extra word is a different company.
+    """
+    def parts(text):
+        text = re.sub(r"\bL\.?\s?L\.?\s?C\b\.?", "LLC", text.replace("&", " and "), flags=re.I)
+        pieces = [re.findall(r"[a-z0-9]+", piece.lower()) for piece in re.split(r"[,;:|()\n]|\s[-–—]\s", text)]
+        return [[COMPANY_TYPES.get(w, w) for w in piece] for piece in pieces if piece]
+
+    types = set(COMPANY_TYPES.values())
+    own = [w for piece in parts(ours) for w in piece]
+    core, own_type = [w for w in own if w not in types], next((w for w in own if w in types), None)
+    pieces = parts(printed)
+    for i, piece in enumerate(pieces):
+        while piece and piece[0] in ("for", "to", "attn", "bill", "billed"):
+            piece = piece[1:]
+        if piece[:len(core)] != core:
+            continue
+        rest = piece[len(core):] or (pieces[i + 1][:1] if i + 1 < len(pieces) and pieces[i + 1][0] in types else [])
+        if not rest:
+            return "no_type" if own_type else "same"
+        return "same" if rest == [own_type] else "different"
+    return "different"
+
+
+def check_company(inv, company):
+    ours, printed = company["name"], inv.get("billed_to")
+    common = dict(rule="The invoice must be billed to our company. Capitals, punctuation, \"&\" or \"and\", and \"Inc.\" or \"Incorporated\" don't matter. Any other difference does.",
+                  marks=inv.marks("billed_to"))
+    if not printed:
+        return held([Problem("company", "It doesn't say who it's billed to", "We couldn't find a customer name on the invoice.", f"Was this meant for {ours}?", AP,
+                             "Reject it and ask for an invoice in our name.", "company:none", visual={"type": "compare", "left": ["Billed to", "Not shown"], "right": ["Our company", ours]})],
+                    rows=[row("Billed to", "Not shown", ours, False, bad="Missing")], **common)
+    verdict = same_company(printed, ours)
+    if verdict == "different":
+        return held([Problem("company", "It's billed to a different company", f"The invoice is for {printed.rstrip('.')}, and we are {ours.rstrip('.')}.", f"Should {printed} receive this, or did the vendor use the wrong name?", AP,
+                             f"Reject it and ask for an invoice billed to {ours}, if it's ours.", f"company:{words(printed)}",
+                             visual={"type": "compare", "left": ["Billed to", printed], "right": ["Our company", ours]})],
+                    rows=[row("Billed to", printed, ours, False)], **common)
+    same_letters = words(printed.replace("&", " and ")) == words(ours.replace("&", " and "))
+    explained = [] if same_letters else [f"The invoice says \"{printed}\". That is {ours}, " + ("without the company type." if verdict == "no_type" else "written differently.")]
+    line = row("Billed to", printed, ours, True)
+    if explained:
+        line.update(result="Explained", tone="note")
+    return Result(PASSED, "It's billed to us", f"The invoice is billed to {ours}.", rows=[line], explained=explained, **common)
+
+
 def check_vendor(inv, vendors):
     """Returns (Result, vendor or None)."""
     name, tax_id = inv.get("vendor_name"), inv.get("vendor_tax_id")
     rule = "The vendor must be approved. If the name is worded differently, the tax ID must match our record."
-    common = dict(rule=rule, marks=inv.marks("vendor_name", "vendor_tax_id"), owner=RECORDS)
+    common = dict(rule=rule, marks=inv.marks("vendor_name", "vendor_tax_id"))
+    hold = lambda title, detail, question, left, right: Problem(
+        "vendor", title, detail, question, RECORDS, "Ask the vendor records team, then check this invoice again.", f"vendor:{name}:{tax_id}",
+        visual={"type": "compare", "left": left, "right": right})
     if not name:
         return Result(NOT_RUN, "Vendor not checked", "We couldn't read the vendor's name, so this check didn't run."), None
     by_name = next((v for v in vendors if words(v["name"]) == words(name)), None)
     by_tax = next((v for v in vendors if tax_id and code(v["tax_id"]) == code(tax_id)), None)
     vendor = by_name or by_tax
     if not vendor:
-        return Result(REVIEW, "The vendor isn't in our records", f"No vendor matches the name {name} or its tax ID.",
-                      rows=[row("Name", name, "No match", False), row("Tax ID", tax_id or "Not shown", "No match", False)],
-                      question=f"Is {name} a vendor we should be paying? If so, please add them to the vendor records.", **common), None
+        return held([hold("The vendor isn't in our records", f"No vendor matches the name {name} or its tax ID.",
+                          f"Is {name} a vendor we should be paying? If so, please add them to the vendor records.",
+                          ["On the invoice", name], ["Our vendor records", "No match"])],
+                    rows=[row("Name", name, "No match", False), row("Tax ID", tax_id or "Not shown", "No match", False)], **common), None
     rows = [row("Name", name, vendor["name"], bool(by_name), bad="Worded differently"),
             row("Tax ID", tax_id or "Not shown", vendor["tax_id"], by_tax is vendor, bad="Different" if tax_id else "Not shown"),
             row("Approved vendor", "", vendor["approval_status"].replace("_", " ").capitalize(), vendor["approval_status"] == "approved", "Yes", "No")]
     if tax_id and by_tax is not vendor:
-        return Result(REVIEW, "The vendor's tax ID doesn't match", f"The name is {vendor['name']}, but the tax ID on the invoice isn't the one we hold.",
-                      rows=rows, question=f"Is {tax_id} a genuine tax ID for {vendor['name']}? Our record says {vendor['tax_id']}.", **common), None
+        return held([hold("The vendor's tax ID doesn't match", f"The name is {vendor['name']}, but the tax ID on the invoice isn't the one we hold.",
+                          f"Is {tax_id} a genuine tax ID for {vendor['name']}? Our record says {vendor['tax_id']}.",
+                          ["Tax ID on the invoice", tax_id], ["Tax ID we hold", vendor["tax_id"]])], rows=rows, **common), None
     if vendor["approval_status"] != "approved":
-        return Result(REVIEW, "The vendor isn't approved", f"{vendor['name']} is in our records but isn't approved.",
-                      rows=rows, question=f"Should {vendor['name']} be approved before we process this invoice?", **common), vendor
-    common.pop("owner")
+        return held([hold("The vendor isn't approved yet", f"{vendor['name']} is in our records, but its status is {vendor['approval_status'].replace('_', ' ')}.",
+                          f"Should {vendor['name']} be approved before we process this invoice?",
+                          ["Vendor status", vendor["approval_status"].replace("_", " ").capitalize()], ["Needed", "Approved"])], rows=rows, **common), vendor
     if by_name:
         ending = "Name and tax ID match our records." if tax_id else "The name matches our records. No tax ID is shown."
         return Result(PASSED, "The vendor is approved", f"{vendor['name']} is approved. {ending}", rows=rows, **common), vendor
@@ -196,39 +362,65 @@ def check_vendor(inv, vendors):
                   explained=[f"The invoice says \"{name}\" and we have \"{vendor['name']}\". The tax ID, {vendor['tax_id']}, is the same."], **common), vendor
 
 
+def tax_check(inv, net, rate):
+    """Returns (expected tax, whether the printed tax is acceptable). One cent out is rounding, as is tax worked out line by line."""
+    tax, expected = inv.get("tax_amount"), cents(net * rate)
+    line_by_line = None if inv.includes_tax() else sum((cents((inv.line(i, "line_total") or 0) * rate) for i in range(len(inv.lines))), Decimal(0))
+    return expected, abs(tax - expected) <= CENT or tax == line_by_line
+
+
 def check_totals(inv):
-    """Returns (Result, net amount before tax or None)."""
+    """Returns (Result, amount before tax or None). If the amounts disagree, the PO match uses what the lines add up to."""
     tax, total, subtotal, rate = inv.get("tax_amount"), inv.get("total"), inv.get("subtotal"), inv.rate()
-    if not inv.lines_complete() or tax is None or total is None:
-        return Result(NOT_RUN, "Totals not checked", "Some amounts couldn't be read, so this check didn't run."), None
-    products = [(inv.line(i, "quantity") * inv.line(i, "unit_price"), inv.line(i, "line_total")) for i in range(len(inv.lines))]
+    if not (inv.lines_complete() or inv.lump_sum) or tax is None or total is None:
+        net = inv.lines_total() if inv.lines_complete() and not inv.includes_tax() else None
+        return Result(NOT_RUN, "Totals not checked", "Some amounts couldn't be read, so this check didn't run."), net
+    products = [] if inv.lump_sum else [(inv.line(i, "quantity") * inv.line(i, "unit_price"), inv.line(i, "line_total")) for i in range(len(inv.lines))]
     wrong = [i for i, (worked_out, shown) in enumerate(products) if cents(worked_out) != shown]
-    lines_total = sum(shown for _, shown in products)
+    lines_total = inv.lines_total() if inv.lines else subtotal if subtotal is not None else total - tax
     rows = [row(f"Line {i + 1}: quantity × price", money(products[i][1]), money(products[i][0]), False) for i in wrong]
-    if not wrong:
+    if products and not wrong:
         rows.append(row("Quantity × price, every line", f"{len(products)} line{'s' if len(products) > 1 else ''}", "All agree", True))
     explained = []
+
+    def tax_row(label, expected, ok):
+        line = row(label, money(tax), money(expected), ok)
+        if ok and tax != expected:
+            gap = abs(tax - expected)
+            line.update(result="Rounding", tone="note")
+            explained.append(f"The tax is {'one cent' if gap == CENT else money(gap)} different from {percent(rate)} of the total before tax. That's normal rounding, not an error.")
+        return line
+
     if inv.includes_tax():
-        net = total - tax
+        net, added = total - tax, lines_total
         rows.append(row("Lines added up, tax included", money(total), money(lines_total), lines_total == total))
         if subtotal is not None:
             rows.append(row("Total less tax", money(subtotal), money(net), subtotal == net))
         if rate is not None:
             within = cents(total - total / (1 + rate))
-            rows.append(row(f"Tax inside the total, at {percent(rate)}", money(tax), money(within), within == tax))
+            rows.append(tax_row(f"Tax inside the total, at {percent(rate)}", within, abs(within - tax) <= CENT))
         explained.append(f"The prices include tax. Taking off {money(tax)} tax leaves {money(net)}, which we compare with the PO.")
     else:
         net = subtotal if subtotal is not None else lines_total
+        added = lines_total + tax
         if subtotal is not None:
             rows.append(row("Lines added up", money(subtotal), money(lines_total), lines_total == subtotal))
         if rate is not None:
-            rows.append(row(f"Tax at {percent(rate)}", money(tax), money(cents(net * rate)), cents(net * rate) == tax))
+            rows.append(tax_row(f"Tax at {percent(rate)}", *tax_check(inv, net, rate)))
         rows.append(row("Total due", money(total), money(net + tax), net + tax == total))
     common = dict(columns=("On the invoice", "Worked out"), rows=rows, marks=inv.marks("subtotal", "tax_amount", "total"),
-                  rule="Lines, tax and total must agree to the cent, using the invoice's own tax rate. We compare that rate with our PO once we've found it.")
+                  rule="Lines, tax and total must agree, using the invoice's own tax rate. Tax may be a cent out from rounding. Subtotal plus tax must equal the total exactly. We compare the rate with our PO once we've found it.")
     if total <= 0 or any(r["tone"] == "warn" for r in rows):
-        return Result(REVIEW, "The amounts don't add up", "At least one amount on the invoice doesn't agree with our calculation.",
-                      question="Can the vendor explain the difference or send a corrected invoice?", owner=AP, **common), None
+        gap = total - added
+        if gap and not wrong:
+            title = f"The printed total is {money(abs(gap))} too {'high' if gap > 0 else 'low'} for its own lines"
+            detail = f"The lines and tax add up to {money(added)}, but the printed total is {money(total)}. We don't choose between them."
+        else:
+            title, detail = "The amounts don't add up", "At least one amount on the invoice doesn't agree with our calculation. We don't choose between them."
+        steps = [[inv.line(i, "description"), str(products[i][0] if products else inv.line(i, "line_total")), i in wrong] for i in range(len(inv.lines))]
+        visual = {"type": "breakdown", "lines": steps, "lines_total": str(lines_total), "tax": None if inv.includes_tax() else str(tax), "added": str(added), "printed": str(total), "gap": str(gap)}
+        return held([Problem("totals", title, detail, "Which amount is right, and can the vendor send a corrected invoice?", AP, "Reject it and ask for a corrected invoice.",
+                             f"totals:{subtotal}:{tax}:{total}", visual=visual)], **common), None if inv.includes_tax() else lines_total
     how = f"{money(total)} includes {money(tax)} tax, leaving {money(net)}." if inv.includes_tax() else f"{money(net)} plus {money(tax)} tax is {money(total)}."
     return Result(PASSED, "The amounts add up", how, explained=explained, **common), net
 
@@ -250,38 +442,44 @@ def check_repeat(inv, vendor, earlier):
     found = f"{day(earlier['created_at'])}, {earlier['file_name']}"
     ask = ("Is this a second copy? If so, reject it." if earlier["state"] == "approved" else
            "Is this a second copy? If so, reject it. If it replaces the earlier one, reject the earlier one, then check this again.")
-    return Result(REVIEW, "This invoice number was already used", f"{number} from {vendor['name']} was uploaded before and {states[earlier['state']]}.",
-                  rows=[row("Invoice number", number, found, False, bad="Already used")], question=ask, owner=AP,
-                  link={"run": earlier["id"], "text": "Open the earlier invoice"}, **common)
+    return held([Problem("duplicate", "This invoice number was already used", f"{number} from {vendor['name']} was uploaded before and {states[earlier['state']]}.",
+                         ask, AP, "Compare the two, then reject the extra copy.", f"duplicate:{earlier['id']}",
+                         link={"run": earlier["id"], "text": "Open the earlier invoice"})],
+                rows=[row("Invoice number", number, found, False, bad="Already used")], **common)
 
 
 def check_po(inv, vendor, order):
     """order is the PO with the number on the invoice, or None."""
     number = inv.get("po_number")
     common = dict(rule="The PO must exist, be open and belong to this vendor.", marks=inv.marks("po_number"))
+    hold = lambda title, detail, question, owner: Problem("po", title, detail, question, owner, "Ask which order is right, then reject this or ask for a corrected invoice.", f"po:{number}:{title}")
     if not number:
-        return Result(REVIEW, "The invoice doesn't show a PO number", "There's no clear PO number on the invoice.",
-                      rows=[row("PO number", "Blank", "", False, bad="Missing")], question="Which purchase order is this invoice for?", owner=PURCHASING, **common)
+        return held([hold("The invoice doesn't show a PO number", "There's no clear PO number on the invoice.", "Which purchase order is this invoice for?", PURCHASING)],
+                    rows=[row("PO number", "Blank", "", False, bad="Missing")], **common)
     if not order:
-        return Result(REVIEW, f"{number} isn't in our records", f"We have no purchase order numbered {number}.",
-                      rows=[row("PO number", number, "No match", False)], question=f"What is the right PO number for this invoice? It shows {number}.", owner=PURCHASING, **common)
+        return held([hold(f"{number} isn't in our records", f"We have no purchase order numbered {number}.", f"What is the right PO number for this invoice? It shows {number}.", PURCHASING)],
+                    rows=[row("PO number", number, "No match", False)], **common)
     if not vendor:
         return Result(NOT_RUN, "PO not checked", f"{order['po_number']} exists, but we can't confirm it belongs to this vendor until the vendor is confirmed.")
     same_vendor, is_open = order["vendor_id"] == vendor["vendor_id"], order["status"] == "open"
     rows = [row("PO number", number, order["po_number"], True), row("Vendor", vendor["name"], order["vendor_name"], same_vendor),
             row("PO status", "", order["status"].capitalize(), is_open, "Open", "Not open")]
     if not same_vendor:
-        return Result(REVIEW, f"{order['po_number']} belongs to another vendor", f"{order['po_number']} was raised for {order['vendor_name']}, not {vendor['name']}.",
-                      rows=rows, question=f"Which purchase order should {vendor['name']} be billing?", owner=order["owner_name"], **common)
+        return held([hold(f"{order['po_number']} belongs to another vendor", f"{order['po_number']} was raised for {order['vendor_name']}, not {vendor['name']}.",
+                          f"Which purchase order should {vendor['name']} be billing?", order["owner_name"])], rows=rows, **common)
     if not is_open:
-        return Result(REVIEW, f"{order['po_number']} is closed", f"{order['po_number']} is closed, so it can't take another invoice.",
-                      rows=rows, question=f"Should this invoice go against a different PO, or should {order['po_number']} be reopened?", owner=order["owner_name"], **common)
+        return held([hold(f"{order['po_number']} is closed", f"{order['po_number']} is closed, so it can't take another invoice.",
+                          f"Should this invoice go against a different PO, or should {order['po_number']} be reopened?", order["owner_name"])], rows=rows, **common)
     return Result(PASSED, f"{order['po_number']} is open", f"{order['po_number']} is open and was raised for {vendor['name']}.", rows=rows, **common)
 
 
 def check_match(inv, order, net, suggest=gemini.match_wording):
     """Returns (Result, [{line_number, quantity}] or None). suggest asks AI about wording only."""
-    if not order or net is None:
+    if order and inv.lump_sum and net is not None:
+        left = sum((l["quantity_ordered"] - l["quantity_billed"]) * l["unit_price"] for l in order["lines"])
+        compare = "equals everything" if net == left else f"is {money(abs(net - left))} {'more' if net > left else 'less'} than what's"
+        return Result(NOT_RUN, "Items not matched", f"There are no items to match. The amount before tax, {money(net)}, {compare} left on {order['po_number']}."), None
+    if not order or net is None or not inv.lines_complete():
         what = "the purchase order" if not order else "the invoice amounts"
         return Result(NOT_RUN, "Items not matched", f"We couldn't confirm {what}, so this check didn't run."), None
     po_lines = {line["line_number"]: line for line in order["lines"]}
@@ -323,9 +521,10 @@ def check_match(inv, order, net, suggest=gemini.match_wording):
 
     expected_net = sum((inv.line(i, "quantity") * po_lines[n]["unit_price"] for i, n in pairs.items()), Decimal(0))
     rows.append(row("Amount before tax", money(net), money(expected_net), net == expected_net))
-    expected_tax = cents(net * rate)
-    rows.append(row("Tax, at the PO's rate", money(inv.get("tax_amount")), f"{money(expected_tax)} at {percent(rate)}", expected_tax == inv.get("tax_amount")))
-    if expected_tax != inv.get("tax_amount"):
+    expected_tax, tax_ok = tax_check(inv, net, rate) if inv.get("tax_amount") is not None else (cents(net * rate), True)
+    if inv.get("tax_amount") is not None:
+        rows.append(row("Tax, at the PO's rate", money(inv.get("tax_amount")), f"{money(expected_tax)} at {percent(rate)}", tax_ok, good="Match" if expected_tax == inv.get("tax_amount") else "Rounding"))
+    if not tax_ok:
         problems.append(f"the tax is {money(inv.get('tax_amount'))}, and the PO's {percent(rate)} rate gives {money(expected_tax)}")
     if net != expected_net and not problems:
         problems.append(f"the amount before tax is {money(net)}, and the PO prices give {money(expected_net)}")
@@ -344,7 +543,8 @@ def check_match(inv, order, net, suggest=gemini.match_wording):
     if problems:
         text = problems[0][0].upper() + problems[0][1:]
         more = f" There {'is' if len(problems) == 2 else 'are'} {len(problems) - 1} more difference{'s' if len(problems) > 2 else ''} below." if len(problems) > 1 else ""
-        return Result(REVIEW, f"It doesn't match {order['po_number']}", f"{text}.{more}", question=f"{text}. Did you agree to this?", owner=order["owner_name"], **common), None
+        return held([Problem("match", f"It doesn't match {order['po_number']}", f"{text}.{more}", f"{text}. Did you agree to this?", order["owner_name"],
+                             "Ask the PO owner.", f"match:{';'.join(problems)}")], **common), None
 
     billed = {n: inv.line(i, "quantity") for i, n in pairs.items()}
     left_after = {n: l["quantity_ordered"] - l["quantity_billed"] - billed.get(n, 0) for n, l in po_lines.items()}
@@ -359,12 +559,15 @@ def check_match(inv, order, net, suggest=gemini.match_wording):
 
 
 def recommend(results):
-    """results is {step key: Result as dict}. Approval needs every check to have passed; anything else needs review."""
+    """results is {step key: Result as dict}. Approval needs every check to pass, or a reviewer to resolve every problem."""
     checks = [results.get(key) for key, _ in STEPS if key != "recommend"]
-    passed = [c for c in checks if c and c["status"] == PASSED]
     rule = "We recommend approval only when every check passes. A person always makes the final decision."
-    if len(passed) == len(checks):
-        return Result(PASSED, "Ready to approve", f"All {len(checks)} checks passed.", rule=rule)
-    first = next(c for c in checks if c and c["status"] == REVIEW)
-    questions = sum(1 for c in checks if c and c["question"])
-    return Result(REVIEW, first["reason"], f"{questions} question{'s need' if questions != 1 else ' needs'} an answer before this can be approved.", rule=rule)
+    problems = all_problems(results)
+    unresolved = [p for p in problems if not p["resolution"]]
+    if all(c and c["status"] in (PASSED, ACCEPTED) for c in checks) and not unresolved:
+        if not problems:
+            return Result(PASSED, "Ready to approve", f"All {len(checks)} checks passed.", rule=rule)
+        count = f"{len(problems)} exception{'s' if len(problems) > 1 else ''}"
+        return Result(ACCEPTED, "Ready to approve, with exceptions", f"Ready to approve, with {count} accepted by a reviewer.", rule=rule)
+    left = len(unresolved)
+    return Result(REVIEW, unresolved[0]["title"], f"{left} problem{'s need' if left != 1 else ' needs'} resolving before this can be approved.", rule=rule)

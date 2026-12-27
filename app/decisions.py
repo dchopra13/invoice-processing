@@ -1,6 +1,8 @@
 """A person's decision, and the PO balance update that follows an approval."""
 from decimal import Decimal
 
+from psycopg.types.json import Jsonb
+
 from . import database, runs
 
 
@@ -55,6 +57,39 @@ def decide(run_id, decision, name, reason, number_confirmed):
         conn.execute("INSERT INTO decisions (run_id, decision, name, reason, number_confirmed) VALUES (%s, %s, %s, %s, %s)",
                      [run_id, decision, name, reason, bool(run["is_scan"] and number_confirmed)])
         conn.execute("UPDATE runs SET state = %s, updated_at = now() WHERE id = %s", [decision, run_id])
+
+
+def resolve(run_id, key, action, name, reason, details=None):
+    """Record how a reviewer dealt with one problem, then run the checks again.
+
+    Only the action agreed for that kind of problem is accepted, and only for the exact problem shown.
+    """
+    name, reason, details = " ".join(name.split())[:80], reason.strip()[:500], details or {}
+    if not name:
+        raise Refused("Please enter your name.")
+    with database.connect() as conn:
+        conn.execute("SELECT pg_advisory_xact_lock(%s)", [database.LOCK])
+        run = conn.execute("SELECT state FROM runs WHERE id = %s FOR UPDATE", [run_id]).fetchone()
+        if not run:
+            raise Refused("This invoice no longer exists. The demo may have been reset.")
+        if run["state"] != "needs_review":
+            raise Refused("This invoice isn't waiting for review any more.")
+        found = [p for r in conn.execute("SELECT result FROM run_steps WHERE run_id = %s AND result IS NOT NULL", [run_id]).fetchall()
+                 for p in r["result"].get("problems", []) if p["key"] == key and not p["resolution"]]
+        if not found:
+            raise Refused("That problem has changed or was already dealt with. Please look at it again.")
+        problem = found[0]
+        if not problem["action"] or action != problem["action"]:
+            raise Refused("This problem can't be accepted. Reject the invoice, or ask for a corrected one.")
+        resolves, event = RESOLVERS[action](problem, name, reason, details)
+        conn.execute("INSERT INTO resolutions (run_id, problem_key, action, resolves, name, reason, details) VALUES (%s, %s, %s, %s, %s, %s, %s)",
+                     [run_id, key, action, resolves, name, reason, Jsonb(details)])
+        runs._event(conn, run_id, event)
+    runs.recheck(run_id)
+
+
+# How each action is checked. Each returns (whether it resolves the problem, the timeline entry).
+RESOLVERS = {}
 
 
 def _update_balance(conn, run):

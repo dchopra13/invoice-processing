@@ -1,0 +1,829 @@
+{
+ "document_type": "invoice",
+ "vendor_name": {
+  "value": "Kestrel IT Supplies",
+  "printed_text": "Kestrel IT Supplies",
+  "page": 1,
+  "box": [
+   50,
+   76,
+   71,
+   334
+  ]
+ },
+ "vendor_tax_id": {
+  "value": "00-8247160",
+  "printed_text": "00-8247160",
+  "page": 2,
+  "box": [
+   527,
+   133,
+   536,
+   221
+  ]
+ },
+ "vendor_phone": {
+  "value": "555-555-0153",
+  "printed_text": "(555) 555-0153",
+  "page": 2,
+  "box": [
+   543,
+   159,
+   556,
+   261
+  ]
+ },
+ "document_title": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "billed_to": {
+  "value": "Alder & Vale Inc.",
+  "printed_text": "Alder & Vale Inc.",
+  "page": 1,
+  "box": [
+   133,
+   586,
+   147,
+   717
+  ]
+ },
+ "invoice_number": {
+  "value": "KT-118264",
+  "printed_text": "KT-118264",
+  "page": 1,
+  "box": [
+   113,
+   245,
+   126,
+   328
+  ]
+ },
+ "invoice_date": {
+  "value": "2026-12-09",
+  "printed_text": "2026-12-09",
+  "page": 1,
+  "box": [
+   134,
+   244,
+   145,
+   332
+  ]
+ },
+ "due_date": {
+  "value": "2027-01-08",
+  "printed_text": "2027-01-08",
+  "page": 1,
+  "box": [
+   152,
+   243,
+   163,
+   331
+  ]
+ },
+ "po_number": {
+  "value": "PO-1006",
+  "printed_text": "PO-1006",
+  "page": 1,
+  "box": [
+   171,
+   244,
+   183,
+   311
+  ]
+ },
+ "currency": {
+  "value": "USD",
+  "printed_text": "USD",
+  "page": 1,
+  "box": [
+   190,
+   245,
+   202,
+   280
+  ]
+ },
+ "service_start": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "service_end": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "subtotal": {
+  "value": "10,895.00",
+  "printed_text": "10,895.00",
+  "page": 2,
+  "box": [
+   336,
+   838,
+   348,
+   923
+  ]
+ },
+ "tax_rate": {
+  "value": "8.00",
+  "printed_text": "8.00",
+  "page": 2,
+  "box": [
+   360,
+   609,
+   373,
+   649
+  ]
+ },
+ "tax_amount": {
+  "value": "871.60",
+  "printed_text": "871.60",
+  "page": 2,
+  "box": [
+   360,
+   864,
+   373,
+   922
+  ]
+ },
+ "total": {
+  "value": "11,766.60",
+  "printed_text": "11,766.60",
+  "page": 2,
+  "box": [
+   383,
+   838,
+   396,
+   924
+  ]
+ },
+ "prices_include_tax": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "bank_name": {
+  "value": "Oakmarsh Bank",
+  "printed_text": "Oakmarsh Bank",
+  "page": 2,
+  "box": [
+   472,
+   133,
+   484,
+   287
+  ]
+ },
+ "bank_routing_number": {
+  "value": "990000446",
+  "printed_text": "990000446",
+  "page": 2,
+  "box": [
+   490,
+   133,
+   501,
+   222
+  ]
+ },
+ "bank_account_number": {
+  "value": "6027714830",
+  "printed_text": "6027714830",
+  "page": 2,
+  "box": [
+   509,
+   133,
+   519,
+   237
+  ]
+ },
+ "lines": [
+  {
+   "description": {
+    "value": "Laptop, 14 inch, 16 GB",
+    "printed_text": "Laptop, 14 inch, 16 GB",
+    "page": 1,
+    "box": [
+     292,
+     119,
+     305,
+     301
+    ]
+   },
+   "quantity": {
+    "value": "5",
+    "printed_text": "5",
+    "page": 1,
+    "box": [
+     292,
+     578,
+     302,
+     587
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "900.00",
+    "printed_text": "900.00",
+    "page": 1,
+    "box": [
+     291,
+     682,
+     304,
+     739
+    ]
+   },
+   "line_total": {
+    "value": "4,500.00",
+    "printed_text": "4,500.00",
+    "page": 1,
+    "box": [
+     292,
+     851,
+     302,
+     923
+    ]
+   }
+  },
+  {
+   "description": {
+    "value": "USB-C docking station",
+    "printed_text": "USB-C docking station",
+    "page": 1,
+    "box": [
+     332,
+     120,
+     345,
+     297
+    ]
+   },
+   "quantity": {
+    "value": "5",
+    "printed_text": "5",
+    "page": 1,
+    "box": [
+     333,
+     577,
+     343,
+     587
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "160.00",
+    "printed_text": "160.00",
+    "page": 1,
+    "box": [
+     332,
+     683,
+     343,
+     739
+    ]
+   },
+   "line_total": {
+    "value": "800.00",
+    "printed_text": "800.00",
+    "page": 1,
+    "box": [
+     333,
+     865,
+     343,
+     923
+    ]
+   }
+  },
+  {
+   "description": {
+    "value": "Monitor, 27 inch",
+    "printed_text": "Monitor, 27 inch",
+    "page": 1,
+    "box": [
+     372,
+     119,
+     383,
+     245
+    ]
+   },
+   "quantity": {
+    "value": "10",
+    "printed_text": "10",
+    "page": 1,
+    "box": [
+     373,
+     568,
+     383,
+     587
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "220.00",
+    "printed_text": "220.00",
+    "page": 1,
+    "box": [
+     372,
+     682,
+     383,
+     738
+    ]
+   },
+   "line_total": {
+    "value": "2,200.00",
+    "printed_text": "2,200.00",
+    "page": 1,
+    "box": [
+     373,
+     851,
+     383,
+     923
+    ]
+   }
+  },
+  {
+   "description": {
+    "value": "Monitor arm, single",
+    "printed_text": "Monitor arm, single",
+    "page": 1,
+    "box": [
+     413,
+     119,
+     427,
+     270
+    ]
+   },
+   "quantity": {
+    "value": "10",
+    "printed_text": "10",
+    "page": 1,
+    "box": [
+     414,
+     568,
+     424,
+     588
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "65.00",
+    "printed_text": "65.00",
+    "page": 1,
+    "box": [
+     413,
+     691,
+     424,
+     739
+    ]
+   },
+   "line_total": {
+    "value": "650.00",
+    "printed_text": "650.00",
+    "page": 1,
+    "box": [
+     413,
+     865,
+     424,
+     923
+    ]
+   }
+  },
+  {
+   "description": {
+    "value": "Wireless keyboard",
+    "printed_text": "Wireless keyboard",
+    "page": 1,
+    "box": [
+     453,
+     119,
+     466,
+     265
+    ]
+   },
+   "quantity": {
+    "value": "10",
+    "printed_text": "10",
+    "page": 1,
+    "box": [
+     453,
+     568,
+     464,
+     587
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "40.00",
+    "printed_text": "40.00",
+    "page": 1,
+    "box": [
+     454,
+     691,
+     464,
+     738
+    ]
+   },
+   "line_total": {
+    "value": "400.00",
+    "printed_text": "400.00",
+    "page": 1,
+    "box": [
+     453,
+     865,
+     464,
+     923
+    ]
+   }
+  },
+  {
+   "description": {
+    "value": "Wireless mouse",
+    "printed_text": "Wireless mouse",
+    "page": 1,
+    "box": [
+     493,
+     119,
+     504,
+     245
+    ]
+   },
+   "quantity": {
+    "value": "10",
+    "printed_text": "10",
+    "page": 1,
+    "box": [
+     494,
+     569,
+     504,
+     587
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "25.00",
+    "printed_text": "25.00",
+    "page": 1,
+    "box": [
+     494,
+     691,
+     504,
+     739
+    ]
+   },
+   "line_total": {
+    "value": "250.00",
+    "printed_text": "250.00",
+    "page": 1,
+    "box": [
+     494,
+     865,
+     504,
+     923
+    ]
+   }
+  },
+  {
+   "description": {
+    "value": "USB headset with microphone",
+    "printed_text": "USB headset with microphone",
+    "page": 1,
+    "box": [
+     533,
+     120,
+     547,
+     358
+    ]
+   },
+   "quantity": {
+    "value": "10",
+    "printed_text": "10",
+    "page": 1,
+    "box": [
+     533,
+     568,
+     544,
+     587
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "70.00",
+    "printed_text": "70.00",
+    "page": 1,
+    "box": [
+     534,
+     691,
+     544,
+     739
+    ]
+   },
+   "line_total": {
+    "value": "700.00",
+    "printed_text": "700.00",
+    "page": 1,
+    "box": [
+     533,
+     865,
+     544,
+     923
+    ]
+   }
+  },
+  {
+   "description": {
+    "value": "Webcam, 1080p",
+    "printed_text": "Webcam, 1080p",
+    "page": 1,
+    "box": [
+     574,
+     120,
+     587,
+     248
+    ]
+   },
+   "quantity": {
+    "value": "10",
+    "printed_text": "10",
+    "page": 1,
+    "box": [
+     575,
+     568,
+     585,
+     587
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "55.00",
+    "printed_text": "55.00",
+    "page": 1,
+    "box": [
+     574,
+     691,
+     585,
+     739
+    ]
+   },
+   "line_total": {
+    "value": "550.00",
+    "printed_text": "550.00",
+    "page": 1,
+    "box": [
+     574,
+     865,
+     585,
+     923
+    ]
+   }
+  },
+  {
+   "description": {
+    "value": "USB-C cable, 2 m",
+    "printed_text": "USB-C cable, 2 m",
+    "page": 2,
+    "box": [
+     161,
+     120,
+     175,
+     269
+    ]
+   },
+   "quantity": {
+    "value": "20",
+    "printed_text": "20",
+    "page": 2,
+    "box": [
+     162,
+     567,
+     172,
+     588
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "12.00",
+    "printed_text": "12.00",
+    "page": 2,
+    "box": [
+     161,
+     691,
+     172,
+     739
+    ]
+   },
+   "line_total": {
+    "value": "240.00",
+    "printed_text": "240.00",
+    "page": 2,
+    "box": [
+     162,
+     865,
+     172,
+     923
+    ]
+   }
+  },
+  {
+   "description": {
+    "value": "Laptop bag, 14 inch",
+    "printed_text": "Laptop bag, 14 inch",
+    "page": 2,
+    "box": [
+     202,
+     119,
+     216,
+     276
+    ]
+   },
+   "quantity": {
+    "value": "5",
+    "printed_text": "5",
+    "page": 2,
+    "box": [
+     202,
+     577,
+     213,
+     588
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "45.00",
+    "printed_text": "45.00",
+    "page": 2,
+    "box": [
+     202,
+     691,
+     213,
+     739
+    ]
+   },
+   "line_total": {
+    "value": "225.00",
+    "printed_text": "225.00",
+    "page": 2,
+    "box": [
+     203,
+     864,
+     213,
+     923
+    ]
+   }
+  },
+  {
+   "description": {
+    "value": "Surge protector, 6 outlet",
+    "printed_text": "Surge protector, 6 outlet",
+    "page": 2,
+    "box": [
+     243,
+     120,
+     256,
+     311
+    ]
+   },
+   "quantity": {
+    "value": "10",
+    "printed_text": "10",
+    "page": 2,
+    "box": [
+     243,
+     568,
+     253,
+     588
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "22.00",
+    "printed_text": "22.00",
+    "page": 2,
+    "box": [
+     243,
+     691,
+     253,
+     739
+    ]
+   },
+   "line_total": {
+    "value": "220.00",
+    "printed_text": "220.00",
+    "page": 2,
+    "box": [
+     243,
+     865,
+     253,
+     923
+    ]
+   }
+  },
+  {
+   "description": {
+    "value": "Ethernet cable, 5 m",
+    "printed_text": "Ethernet cable, 5 m",
+    "page": 2,
+    "box": [
+     283,
+     120,
+     296,
+     274
+    ]
+   },
+   "quantity": {
+    "value": "20",
+    "printed_text": "20",
+    "page": 2,
+    "box": [
+     283,
+     568,
+     294,
+     588
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "8.00",
+    "printed_text": "8.00",
+    "page": 2,
+    "box": [
+     283,
+     698,
+     293,
+     739
+    ]
+   },
+   "line_total": {
+    "value": "160.00",
+    "printed_text": "160.00",
+    "page": 2,
+    "box": [
+     283,
+     865,
+     294,
+     923
+    ]
+   }
+  }
+ ]
+}

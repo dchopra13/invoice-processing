@@ -4,6 +4,7 @@ import json
 import logging
 import threading
 from contextlib import asynccontextmanager
+from decimal import Decimal
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
@@ -16,13 +17,14 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as AnyHTTPError
 
-from . import access, checks, database, decisions, pdf, runs
-from .starting_data import StartingDataError
+from . import access, checks, database, decisions, messages, pdf, runs
+from .starting_data import StartingDataError, our_company
 
 log = logging.getLogger("uvicorn.error")
 HERE = Path(__file__).parent
 templates = Jinja2Templates(directory=HERE / "templates")
 templates.env.filters.update(money=checks.money, qty=checks.qty, percent=checks.percent, day=checks.day)
+templates.env.filters["amount"] = lambda v, sign=False: ("+" if sign and float(v) > 0 else "−" if float(v) < 0 else "") + checks.money(abs(Decimal(v)))
 templates.env.globals["STATES"] = runs.STATES
 # Changes whenever the script or styles change, so browsers never keep an old copy after an update
 templates.env.globals["ASSETS"] = hashlib.sha256(b"".join((HERE / "static" / f).read_bytes() for f in ("app.js", "style.css"))).hexdigest()[:10]
@@ -226,7 +228,12 @@ def retry(run_id: int):
 
 def decision_page(request, run, status=200, problem="", form=None):
     changes = run["changes"] or decisions.preview(run)
-    return page(request, "decision.html", status, nav="history", run=run, changes=changes, problem=problem, form=form or {})
+    vendor, order = database.vendor(run["vendor_id"]), database.purchase_order(run["po_number"])
+    company = our_company()
+    for item in run["problems"]:
+        item["message"] = messages.draft(item, run, vendor, order, company)
+    return page(request, "decision.html", status, nav="history", run=run, changes=changes, problem=problem, form=form or {},
+                vendor=vendor, order=order)
 
 
 @app.get("/runs/{run_id}/decision")
@@ -253,6 +260,29 @@ def decide(request: Request, run_id: int, decision: str = Form(""), name: str = 
         except psycopg.Error as e:  # the approval is saved; the page will say the balance isn't confirmed
             log.error("Balance not confirmed: %s", type(e).__name__)
     return RedirectResponse(f"/runs/{run_id}/decision", status_code=303)
+
+
+@app.get("/runs/{run_id}/resolve")
+def resolve_opened_as_page(run_id: int):
+    return RedirectResponse(f"/runs/{run_id}/decision", status_code=303)
+
+
+@app.post("/runs/{run_id}/resolve")
+async def resolve(request: Request, run_id: int):
+    form = {k: v for k, v in (await request.form()).items() if isinstance(v, str)}
+    details = {k: v.strip()[:200] for k, v in form.items() if k not in ("key", "action", "name", "reason")}
+
+    def work():
+        ensure_ready()
+        try:
+            decisions.resolve(run_id, form.get("key", ""), form.get("action", ""), form.get("name", ""), form.get("reason", ""), details)
+        except decisions.Refused as e:
+            run = get_run(run_id)
+            if run["state"] in ("running", "error"):
+                return error_page(request, "That wasn't recorded", [str(e)], 409)
+            return decision_page(request, run, 409, str(e), form)
+        return RedirectResponse(f"/runs/{run_id}/decision", status_code=303)
+    return await run_in_threadpool(work)
 
 
 def file_response(content, media_type, headers=None):

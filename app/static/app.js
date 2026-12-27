@@ -15,9 +15,18 @@ document.addEventListener("click", e => {
   const viewer = $(".viewer");
   if (e.target.closest("[data-open-viewer]")) viewer.showModal();
   if (e.target.closest("[data-close]") || e.target === viewer) viewer.close();
+  const copy = e.target.closest("[data-copy]");
+  if (copy) copyMessage(copy);
   const row = e.target.closest("tr[data-href]");
   if (row && !e.target.closest("a")) location.href = row.dataset.href;
 });
+
+async function copyMessage(button) {
+  const text = $("textarea", button.parentElement);
+  try { await navigator.clipboard.writeText(text.value); } catch { text.select(); document.execCommand("copy"); }
+  button.textContent = "Copied";
+  setTimeout(() => { button.textContent = "Copy message"; }, 2000);
+}
 
 // The free server sleeps after 15 idle minutes, and a sleeping server can lose a button press or an upload.
 // So after a quiet spell, wake it first and send only once it answers.

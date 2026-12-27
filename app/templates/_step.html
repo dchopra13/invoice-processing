@@ -3,7 +3,7 @@
   <details{% if not r %} class="flat"{% endif %}><summary{% if not r %} tabindex="-1"{% endif %}>
     <i class="dot" aria-hidden="true"></i>
     <span class="body"><span class="line"><b>{{ step.title }}</b>
-      {% if step.duration_ms is not none and step.status in ("passed","review") %}<span class="soft sm">{% if step.duration_ms >= 100 %}{{ "%.1f"|format(step.duration_ms / 1000) }} s{% else %}{% if step.duration_ms < 1 %}under 1{% else %}{{ "%.0f"|format(step.duration_ms) }}{% endif %} ms{% endif %}</span>{% endif %}{{ ui.tag(step.status, 'Running' if step.status == 'running') }}</span>
+      {% if step.duration_ms is not none and step.status in ("passed","review","accepted") %}<span class="soft sm">{% if step.duration_ms >= 100 %}{{ "%.1f"|format(step.duration_ms / 1000) }} s{% else %}{% if step.duration_ms < 1 %}under 1{% else %}{{ "%.0f"|format(step.duration_ms) }}{% endif %} ms{% endif %}</span>{% endif %}{{ ui.tag(step.status, 'Running' if step.status == 'running') }}</span>
       <span class="finding">{% if r %}{{ r.finding }}{% elif step.status == "running" and step.key == "read" %}Gemini is reading the page. This usually takes about 5 seconds.{% endif %}</span></span>
   </summary>
   {% if r %}<div class="evidence">
@@ -11,6 +11,7 @@
       <tbody>{% for row in r.rows %}<tr><td>{{ row.label }}</td><td>{{ row.invoice }}</td><td>{{ row.record }}</td><td class="r-{{ row.tone }}">{{ row.result }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
     {% for text in r.explained %}<p><b>Explained:</b> {{ text }}</p>{% endfor %}
     {% if r.question %}<p class="ask"><b>Question for {{ r.owner }}:</b> {{ r.question }}{% if r.link %} <a href="/runs/{{ r.link.run }}">{{ r.link.text }}</a>{% endif %}</p>{% endif %}
+    {% if r.note %}<p class="soft">{{ r.note }}.</p>{% endif %}
     {% if r.rule %}<p class="soft"><b>Rule:</b> {{ r.rule }}</p>{% endif %}
   </div>{% endif %}
   </details>

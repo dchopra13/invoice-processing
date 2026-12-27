@@ -104,3 +104,25 @@ CREATE TABLE IF NOT EXISTS balance_changes (
     left_after  numeric(12,2) NOT NULL,
     PRIMARY KEY (run_id, line_number)
 );
+
+-- Added with the edge cases. Each line is safe to run again on a database that already has it.
+ALTER TABLE data_loads ADD COLUMN IF NOT EXISTS version text;
+ALTER TABLE runs ADD COLUMN IF NOT EXISTS model text;
+ALTER TABLE runs ADD COLUMN IF NOT EXISTS net numeric(14,2);           -- amount before tax, once the totals agree
+ALTER TABLE runs ADD COLUMN IF NOT EXISTS items jsonb;                 -- what is billed, as PO lines where known
+ALTER TABLE runs ADD COLUMN IF NOT EXISTS wording jsonb;               -- AI's wording matches, kept for re-checks
+ALTER TABLE runs ADD COLUMN IF NOT EXISTS charges jsonb;               -- accepted charges that are not on the PO
+ALTER TABLE runs ADD COLUMN IF NOT EXISTS problems text[] NOT NULL DEFAULT '{}';
+ALTER TABLE runs ADD COLUMN IF NOT EXISTS exceptions integer NOT NULL DEFAULT 0;
+ALTER TABLE balance_changes ADD COLUMN IF NOT EXISTS price_increase numeric(12,2) NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS resolutions (
+    id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    run_id      bigint NOT NULL REFERENCES runs,
+    problem_key text NOT NULL,       -- includes the amounts, so it stops applying if the problem changes
+    action      text NOT NULL,
+    resolves    boolean NOT NULL,    -- false for a call that didn't confirm the bank details
+    name        text NOT NULL,
+    reason      text NOT NULL,
+    details     jsonb NOT NULL DEFAULT '{}',
+    at          timestamptz NOT NULL DEFAULT now()
+);

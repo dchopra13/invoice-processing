@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% import "_parts.html" as ui with context %}
+{% extends "base.html" %}{% import "_parts.html" as ui with context %}{% import "_visuals.html" as pics %}
 {% block title %}Decision | Invoice desk{% endblock %}
 {% block main %}
 {% set r = run.results %}{% set decided = run.state in ("approved", "rejected") %}
@@ -9,17 +9,28 @@
   {% if run.state == "ready" %}{{ run.summary }}{% elif run.state == "needs_review" %}{{ r.recommend.finding }}{% else %}{{ ui.when(run.decided_at) }}{% endif %}</p></div>
   {% if run.total is not none %}<strong class="amt">{{ run.total|money }}{% set tax = run.fields.tax_amount.value if run.fields else none %}{% if tax %}<span>including ${{ tax }} tax</span>{% endif %}</strong>{% endif %}</section>
 
+{% set open_problems = run.problems|rejectattr("resolution")|list %}{% set settled = run.problems|selectattr("resolution")|list %}
+{% if open_problems %}<section class="problems" aria-label="Problems found">
+{% for p in open_problems %}
+<article class="card problem{% if loop.first %} main{% endif %}">
+  <header><span class="rank">{{ "Main problem" if loop.first else "Also found" }}</span><h2>{{ p.title }}</h2><p>{{ p.detail }}</p></header>
+  <div class="problem-body"><div>{{ pics.visual(p, run, vendor) }}</div>
+  <div class="next"><p><b>Question for {{ p.owner }}</b>{{ p.question }}{% if p.link %} <a href="/runs/{{ p.link.run }}">{{ p.link.text }}</a>{% endif %}</p>
+    <p><b>Next step</b>{{ p.next_step }}</p>
+    {% if p.message %}<details class="message-draft"><summary>Message to copy</summary><div><p class="sm">{% if p.message.to %}To: {{ p.message.to }}<br>{% endif %}Subject: {{ p.message.subject }}</p>
+      <textarea readonly rows="9" aria-label="Message text">{{ p.message.body }}</textarea><button class="btn line small" type="button" data-copy>Copy message</button> <span class="soft sm">We never send it for you.</span></div></details>{% endif %}
+  </div></div>
+</article>{% endfor %}</section>{% endif %}
 <div class="two">
 <div>
   <section class="card pad reasons"><button class="thumb" data-open-viewer aria-label="Open the invoice at full size"><img src="/runs/{{ run.id }}/pages/1.jpg" alt=""><span>Open full size</span></button>
-    <div><h2>Why</h2><ul class="why-list">{% for key in ["read", "vendor", "totals", "repeat", "po", "match"] if r[key] and (key != "read" or r[key].status != "passed") and (key != "po" or r[key].status != "passed") %}
+    <div><h2>{{ "Why" if run.state != "needs_review" else "What we checked" }}</h2><ul class="why-list">{% for key in ["read", "company", "vendor", "bank", "totals", "po", "match", "repeat"] if r[key] and (key not in ("read", "company", "po") or r[key].status != "passed") and r[key].status != "review" and r[key].reason != "Not checked" %}
       <li class="{{ r[key].status }}"><b>{{ r[key].reason }}</b><span>{{ r[key].finding }}</span></li>{% endfor %}</ul>
       <a class="link" href="/runs/{{ run.id }}">See every check and its evidence</a></div></section>
   {% set explained = r.values()|map(attribute="explained")|sum(start=[]) %}
   {% if explained %}<section class="card pad"><h2>Differences we can explain</h2><ul class="plain">{% for text in explained %}<li>{{ text }}</li>{% endfor %}</ul></section>{% endif %}
-  {% if not decided %}<section class="card pad"><h2>Questions to answer</h2>
-    {% for step in run.steps if step.result and step.result.question %}<div class="question"><p>{{ step.result.question }}{% if step.result.link %} <a href="/runs/{{ step.result.link.run }}">{{ step.result.link.text }}</a>{% endif %}</p><span class="soft sm">For {{ step.result.owner }}</span></div>
-    {% else %}<p>None. Nothing on this invoice needs clarifying.</p>{% endfor %}</section>{% endif %}
+  {% if settled %}<section class="card pad"><h2>Exceptions accepted</h2>{% for p in settled %}<div class="question"><p><b>{{ p.title }}</b></p><p>{{ p.resolution.reason }}</p><span class="soft sm">{{ p.resolution.name }}</span></div>{% endfor %}</section>{% endif %}
+  {% if not decided and not open_problems %}<section class="card pad"><h2>Questions to answer</h2><p>None. {{ "Every exception has been accepted." if settled else "Nothing on this invoice needs clarifying." }}</p></section>{% endif %}
 </div>
 <div>
   {% if decided %}
@@ -37,8 +48,8 @@
       <label>Your name<input name="name" maxlength="80" autocomplete="name" required value="{{ form.name or '' }}"></label>
       <label>Reason <span class="soft">{{ "(needed if you reject)" if run.state == "ready" else "" }}</span><textarea name="reason" rows="2" maxlength="500">{{ form.reason or '' }}</textarea></label>
       <div class="buttons">{% if run.state == "ready" %}<button class="btn" name="decision" value="approved">Approve invoice</button>{% endif %}
-        <button class="btn line" name="decision" value="rejected">Reject invoice</button></div>
-      <p class="soft sm">{% if run.state == "ready" %}Approving updates {{ run.po_number }}. It doesn't pay the vendor.{% else %}It can't be approved until the questions are answered and every check passes.{% endif %}</p>
+        <button class="btn line" name="decision" value="rejected">{{ "Reject and send back" if open_problems and open_problems[0].code in ("not_invoice","company","totals","lump_sum","missing") else "Reject invoice" }}</button></div>
+      <p class="soft sm">{% if run.state == "ready" %}Approving updates {{ run.po_number }}. It doesn't pay the vendor.{% else %}It can't be approved until every problem above is resolved.{% endif %}</p>
     </form>
     {% if run.state == "needs_review" %}<form method="post" action="/runs/{{ run.id }}/retry" class="again"><button class="link">Check this invoice again</button></form>{% endif %}
   </section>{% endif %}

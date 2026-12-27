@@ -1,0 +1,262 @@
+{
+ "document_type": "invoice",
+ "vendor_name": {
+  "value": "BrightDesk Office Supplies LLC",
+  "printed_text": "BrightDesk Office Supplies LLC",
+  "page": 1,
+  "box": [
+   45,
+   80,
+   70,
+   613
+  ]
+ },
+ "vendor_tax_id": {
+  "value": "00-7319054",
+  "printed_text": "00-7319054",
+  "page": 1,
+  "box": [
+   922,
+   338,
+   933,
+   409
+  ]
+ },
+ "vendor_phone": {
+  "value": "(555) 555-0127",
+  "printed_text": "(555) 555-0127",
+  "page": 1,
+  "box": [
+   922,
+   435,
+   933,
+   527
+  ]
+ },
+ "document_title": {
+  "value": "Invoice",
+  "printed_text": "Invoice",
+  "page": 1,
+  "box": [
+   77,
+   849,
+   92,
+   919
+  ]
+ },
+ "billed_to": {
+  "value": "Alder & Vale Inc.",
+  "printed_text": "Alder & Vale Inc.",
+  "page": 1,
+  "box": [
+   241,
+   80,
+   254,
+   226
+  ]
+ },
+ "invoice_number": {
+  "value": "BD-2326",
+  "printed_text": "BD-2326",
+  "page": 1,
+  "box": [
+   179,
+   80,
+   191,
+   154
+  ]
+ },
+ "invoice_date": {
+  "value": "2026-12-22",
+  "printed_text": "22 December 2026",
+  "page": 1,
+  "box": [
+   179,
+   293,
+   191,
+   455
+  ]
+ },
+ "due_date": {
+  "value": "2027-01-21",
+  "printed_text": "21 January 2027",
+  "page": 1,
+  "box": [
+   179,
+   506,
+   191,
+   650
+  ]
+ },
+ "po_number": {
+  "value": "PO-1007",
+  "printed_text": "PO-1007",
+  "page": 1,
+  "box": [
+   179,
+   720,
+   191,
+   794
+  ]
+ },
+ "currency": {
+  "value": "$",
+  "printed_text": "$",
+  "page": 1,
+  "box": [
+   367,
+   520,
+   379,
+   530
+  ]
+ },
+ "service_start": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "service_end": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "subtotal": {
+  "value": "600.00",
+  "printed_text": "600.00",
+  "page": 1,
+  "box": [
+   431,
+   853,
+   443,
+   902
+  ]
+ },
+ "tax_rate": {
+  "value": "8",
+  "printed_text": "8",
+  "page": 1,
+  "box": [
+   456,
+   653,
+   467,
+   671
+  ]
+ },
+ "tax_amount": {
+  "value": "48.00",
+  "printed_text": "48.00",
+  "page": 1,
+  "box": [
+   456,
+   853,
+   467,
+   902
+  ]
+ },
+ "total": {
+  "value": "648.00",
+  "printed_text": "648.00",
+  "page": 1,
+  "box": [
+   484,
+   840,
+   496,
+   902
+  ]
+ },
+ "prices_include_tax": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "bank_name": {
+  "value": "Pinemere Bank",
+  "printed_text": "Pinemere Bank",
+  "page": 1,
+  "box": [
+   783,
+   202,
+   795,
+   320
+  ]
+ },
+ "bank_routing_number": {
+  "value": "990000228",
+  "printed_text": "990000228",
+  "page": 1,
+  "box": [
+   801,
+   138,
+   812,
+   227
+  ]
+ },
+ "bank_account_number": {
+  "value": "7302946618",
+  "printed_text": "7302946618",
+  "page": 1,
+  "box": [
+   801,
+   324,
+   812,
+   418
+  ]
+ },
+ "lines": [
+  {
+   "description": {
+    "value": "Office chair, black",
+    "printed_text": "Office chair, black",
+    "page": 1,
+    "box": [
+     367,
+     97,
+     379,
+     243
+    ]
+   },
+   "quantity": {
+    "value": "4",
+    "printed_text": "4",
+    "page": 1,
+    "box": [
+     367,
+     702,
+     379,
+     712
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "150.00",
+    "printed_text": "150.00",
+    "page": 1,
+    "box": [
+     367,
+     530,
+     379,
+     587
+    ]
+   },
+   "line_total": {
+    "value": "600.00",
+    "printed_text": "600.00",
+    "page": 1,
+    "box": [
+     367,
+     853,
+     379,
+     902
+    ]
+   }
+  }
+ ]
+}

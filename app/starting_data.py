@@ -1,5 +1,6 @@
 """Reads the starting vendors and POs from CSV. Any problem rejects the whole load, naming the file and row."""
 import csv
+import hashlib
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -12,6 +13,18 @@ PO_COLUMNS = ["po_number", "vendor_id", "status", "order_date", "currency", "tax
               "owner_email", "service_start", "service_end"]
 LINE_COLUMNS = ["po_number", "line_number", "description", "unit", "quantity_ordered", "quantity_received",
                 "quantity_billed", "unit_price", "quantity_per_month"]
+
+
+def our_company():
+    """Who invoices should be billed to."""
+    with (DATA_DIR / "company.csv").open(encoding="utf-8-sig", newline="") as f:
+        return next(csv.DictReader(f))
+
+
+def data_version():
+    """Changes whenever a starting data file changes."""
+    names = ("vendors.csv", "purchase_orders.csv", "po_lines.csv")
+    return hashlib.sha256(b"".join((DATA_DIR / name).read_bytes() for name in names)).hexdigest()[:16]
 
 
 class StartingDataError(Exception):
@@ -93,7 +106,7 @@ def read_starting_data(folder=DATA_DIR):
     lines = _Reader(folder, "po_lines.csv", LINE_COLUMNS, {"quantity_per_month"}, problems)
 
     for n, row in vendors.rows:
-        vendors.one_of(n, row, "approval_status", ["approved", "not_approved"])
+        vendors.one_of(n, row, "approval_status", ["approved", "pending_approval", "not_approved"])
         # Several alternative names can be listed, separated by |
         row["alternative_names"] = [x.strip() for x in row["alternative_names"].split("|") if x.strip()]
     vendors.unique("vendor_id")

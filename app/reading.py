@@ -6,7 +6,8 @@ from decimal import Decimal
 from . import gemini, pdf
 
 LABELS = {
-    "vendor_name": "Vendor name", "vendor_tax_id": "Vendor tax ID", "invoice_number": "Invoice number",
+    "vendor_name": "Vendor name", "vendor_tax_id": "Vendor tax ID", "vendor_phone": "Vendor phone",
+    "document_title": "Document title", "billed_to": "Billed to", "invoice_number": "Invoice number",
     "invoice_date": "Invoice date", "due_date": "Due date", "po_number": "PO number", "currency": "Currency",
     "service_start": "Service period starts", "service_end": "Service period ends", "subtotal": "Subtotal",
     "tax_rate": "Tax rate", "tax_amount": "Tax", "total": "Total due", "prices_include_tax": "Prices include tax",
@@ -38,7 +39,8 @@ def read(pdf_bytes, page_images, is_scan):
         for key in CONFIRM:
             if fields[key]["value"] is not None and not fields[key].get("confirmed"):
                 _blank(fields[key], "The AI's reading isn't in the PDF's own text")
-    return {"fields": fields, "lines": lines}
+    kind = answer.get("document_type")
+    return {"fields": fields, "lines": lines, "document_type": kind if kind in gemini.DOCUMENT_TYPES else None}
 
 
 def _blank(item, note):

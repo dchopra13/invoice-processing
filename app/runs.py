@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from psycopg.types.json import Jsonb
 
 from . import checks, database, gemini, pdf, reading
+from .starting_data import our_company
 
 log = logging.getLogger("uvicorn.error")
 workers = ThreadPoolExecutor(max_workers=3, thread_name_prefix="run")
@@ -74,7 +75,7 @@ def retry(run_id):
         if not run:
             return False
         read = conn.execute("SELECT status FROM run_steps WHERE run_id = %s AND key = 'read'", [run_id]).fetchone()
-        keep = "read" if read["status"] == checks.PASSED else ""
+        keep = "read" if read["status"] in (checks.PASSED, checks.ACCEPTED) else ""
         if not keep:
             conn.execute("""UPDATE runs SET reading = NULL, vendor_id = NULL, vendor_name = NULL, invoice_number = NULL,
                             number_key = NULL, total = NULL, po_number = NULL WHERE id = %s""", [run_id])
@@ -82,6 +83,17 @@ def retry(run_id):
         _event(conn, run_id, "Checked again" + (", keeping the earlier reading" if keep else ""))
     workers.submit(_process, run_id, run["attempt"])
     return True
+
+
+def recheck(run_id):
+    """Run the checks again straight away after a reviewer resolves something. The reading is always kept."""
+    with database.connect() as conn:
+        run = conn.execute("""UPDATE runs SET state = 'running', attempt = attempt + 1, summary = '', matches = NULL, updated_at = now()
+                              WHERE id = %s AND state IN ('needs_review', 'ready') RETURNING attempt""", [run_id]).fetchone()
+        if not run:
+            return
+        conn.execute("UPDATE run_steps SET status = 'waiting', result = NULL, duration_ms = NULL WHERE run_id = %s AND key <> 'read'", [run_id])
+    _process(run_id, run["attempt"])
 
 
 def close_stuck():
@@ -125,7 +137,7 @@ def _fail(run_id, attempt, message):
 
 class _Worker:
     def __init__(self, conn, run_id, attempt):
-        self.conn, self.run_id, self.attempt, self.results = conn, run_id, attempt, {}
+        self.conn, self.run_id, self.attempt, self.results, self.resolutions = conn, run_id, attempt, {}, {}
 
     def save(self, **values):
         """Update the run, but only while this attempt is still the current one."""
@@ -142,6 +154,7 @@ class _Worker:
         _announce(self.run_id, key)
         started = time.perf_counter()
         result, extra = check()
+        result = checks.settle(result, self.resolutions)
         took = (time.perf_counter() - started) * 1000
         self.save(summary="")
         self.results[key] = result.as_dict()
@@ -155,25 +168,44 @@ class _Worker:
         run = conn.execute("SELECT * FROM runs WHERE id = %s", [run_id]).fetchone()
         if not run:
             raise Stopped
+        for found in conn.execute("SELECT * FROM resolutions WHERE run_id = %s AND resolves ORDER BY id", [run_id]).fetchall():
+            self.resolutions[found["problem_key"]] = {k: found[k] for k in ("action", "name", "reason", "details")} | {"at": found["at"].isoformat()}
         if run["reading"]:
             inv = checks.Invoice(run["reading"])
             self.results["read"] = conn.execute("SELECT result FROM run_steps WHERE run_id = %s AND key = 'read'", [run_id]).fetchone()["result"]
         else:
             inv = self.step("read", lambda: self.read(run))
 
+        if checks.other_document(inv):
+            self.stop_here(inv)
+            return
+        self.step("company", lambda: (checks.check_company(inv, our_company()), None))
         vendor = self.step("vendor", lambda: checks.check_vendor(inv, conn.execute("SELECT * FROM vendors").fetchall()))
         self.save(vendor_id=vendor and vendor["vendor_id"], vendor_name=vendor["name"] if vendor else inv.get("vendor_name"))
         net = self.step("totals", lambda: checks.check_totals(inv))
-        self.step("repeat", lambda: (checks.check_repeat(inv, vendor, find_repeat(conn, run_id, vendor, inv.get("invoice_number"))), None))
         order = self.step("po", lambda: self.find_po(inv, vendor))
         self.save(po_number=order and order["po_number"])
         matches = self.step("match", lambda: checks.check_match(inv, order, net))
-        self.step("recommend", lambda: (checks.recommend(self.results), None))
+        self.step("repeat", lambda: (checks.check_repeat(inv, vendor, find_repeat(conn, run_id, vendor, inv.get("invoice_number"))), None))
+        self.finish(matches, net)
 
+    def stop_here(self, inv):
+        """Not an invoice, so nothing else is worth checking."""
+        for key, _ in checks.STEPS:
+            if key not in ("read", "recommend"):
+                self.step(key, lambda: (checks.Result(checks.NOT_RUN, "Not checked", "Not checked, because this isn't an invoice."), None))
+        self.finish(None, None)
+
+    def finish(self, matches, net):
+        """Recommend, then save the outcome. Only a run with nothing left to resolve can become ready."""
+        conn, run_id = self.conn, self.run_id
+        self.step("recommend", lambda: (checks.recommend(self.results), None))
         verdict = self.results["recommend"]
-        ready = verdict["status"] == checks.PASSED and matches is not None
-        _event(conn, run_id, "Recommended for approval" if ready else f"Needs review. {verdict['reason']}")
-        self.save(matches=Jsonb(matches) if ready else None, summary=verdict["finding"] if ready else verdict["reason"], state="ready" if ready else "needs_review")
+        ready = verdict["status"] in (checks.PASSED, checks.ACCEPTED) and matches is not None
+        problems = checks.all_problems(self.results)
+        _event(conn, run_id, "Recommended for approval" if ready and not problems else verdict["finding"] if ready else f"Needs review. {verdict['reason']}")
+        self.save(matches=Jsonb(matches) if ready else None, summary=verdict["finding"] if ready else verdict["reason"], state="ready" if ready else "needs_review",
+                  net=net, problems=[p["code"] for p in problems], exceptions=len(problems) if ready else 0)
 
     def read(self, run):
         images = [p["image"] for p in self.conn.execute("SELECT image FROM run_pages WHERE run_id = %s ORDER BY page", [self.run_id]).fetchall()]
@@ -181,9 +213,11 @@ class _Worker:
         inv = checks.Invoice(found)
         number = inv.get("invoice_number")
         self.save(reading=Jsonb(found), vendor_name=inv.get("vendor_name"), invoice_number=number,
-                  number_key=checks.code(number) if number else None, total=inv.get("total"))
-        _event(self.conn, self.run_id, "Read by Gemini")
-        return checks.check_reading(inv, len(images), run["is_scan"]), inv
+                  number_key=checks.code(number) if number else None, total=inv.get("total"), model=gemini.model_used())
+        _event(self.conn, self.run_id, f"Read by {gemini.model_used()}")
+        result = checks.check_reading(inv, len(images), run["is_scan"])
+        result.note = f"Read by {gemini.model_used()}"
+        return result, inv
 
     def find_po(self, inv, vendor):
         wanted = checks.code(inv.get("po_number"))
@@ -251,6 +285,7 @@ def get(run_id):
     for step in run["steps"]:
         step["title"] = titles[step["key"]]
     run["results"] = {s["key"]: s["result"] for s in run["steps"] if s["result"]}
+    run["problems"] = checks.all_problems(run["results"])
     run["outcome"] = _outcome(run)
     run["fields"] = run["reading"]["fields"] if run["reading"] else {}
     return run

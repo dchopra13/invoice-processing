@@ -1,0 +1,267 @@
+{
+ "document_type": "invoice",
+ "vendor_name": {
+  "value": "IRONBRIDGE FACILITIES",
+  "printed_text": "IRONBRIDGE FACILITIES",
+  "page": 1,
+  "box": [
+   80,
+   110,
+   103,
+   507
+  ]
+ },
+ "vendor_tax_id": {
+  "value": "00-5903417",
+  "printed_text": "00-5903417",
+  "page": 1,
+  "box": [
+   112,
+   498,
+   125,
+   587
+  ]
+ },
+ "vendor_phone": {
+  "value": "(555) 555-0148",
+  "printed_text": "(555) 555-0148",
+  "page": 1,
+  "box": [
+   112,
+   110,
+   125,
+   222
+  ]
+ },
+ "document_title": {
+  "value": "SERVICE INVOICE",
+  "printed_text": "SERVICE INVOICE",
+  "page": 1,
+  "box": [
+   170,
+   88,
+   186,
+   302
+  ]
+ },
+ "billed_to": {
+  "value": "Alder & Vale Inc.",
+  "printed_text": "Alder & Vale Inc.",
+  "page": 1,
+  "box": [
+   329,
+   261,
+   342,
+   385
+  ]
+ },
+ "invoice_number": {
+  "value": "IF-3316",
+  "printed_text": "IF-3316",
+  "page": 1,
+  "box": [
+   209,
+   261,
+   222,
+   315
+  ]
+ },
+ "invoice_date": {
+  "value": "2026-12-07",
+  "printed_text": "December 7, 2026",
+  "page": 1,
+  "box": [
+   233,
+   261,
+   246,
+   409
+  ]
+ },
+ "due_date": {
+  "value": "2027-01-06",
+  "printed_text": "January 6, 2027",
+  "page": 1,
+  "box": [
+   257,
+   261,
+   270,
+   389
+  ]
+ },
+ "po_number": {
+  "value": "PO-1005",
+  "printed_text": "PO-1005",
+  "page": 1,
+  "box": [
+   281,
+   261,
+   294,
+   325
+  ]
+ },
+ "currency": {
+  "value": "$",
+  "printed_text": "$",
+  "page": 1,
+  "box": [
+   413,
+   685,
+   426,
+   694
+  ]
+ },
+ "service_start": {
+  "value": "2026-12-05",
+  "printed_text": "December 5, 2026",
+  "page": 1,
+  "box": [
+   305,
+   261,
+   318,
+   409
+  ]
+ },
+ "service_end": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "subtotal": {
+  "value": "303.00",
+  "printed_text": "303.00",
+  "page": 1,
+  "box": [
+   463,
+   853,
+   476,
+   901
+  ]
+ },
+ "tax_rate": {
+  "value": "8",
+  "printed_text": "8",
+  "page": 1,
+  "box": [
+   488,
+   697,
+   501,
+   706
+  ]
+ },
+ "tax_amount": {
+  "value": "24.24",
+  "printed_text": "24.24",
+  "page": 1,
+  "box": [
+   488,
+   862,
+   501,
+   901
+  ]
+ },
+ "total": {
+  "value": "327.24",
+  "printed_text": "327.24",
+  "page": 1,
+  "box": [
+   513,
+   853,
+   526,
+   901
+  ]
+ },
+ "prices_include_tax": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "bank_name": {
+  "value": "Larkhaven Bank",
+  "printed_text": "Larkhaven Bank",
+  "page": 1,
+  "box": [
+   758,
+   147,
+   771,
+   269
+  ]
+ },
+ "bank_routing_number": {
+  "value": "990000114",
+  "printed_text": "990000114",
+  "page": 1,
+  "box": [
+   777,
+   225,
+   790,
+   315
+  ]
+ },
+ "bank_account_number": {
+  "value": "4400962371",
+  "printed_text": "4400962371",
+  "page": 1,
+  "box": [
+   797,
+   228,
+   810,
+   326
+  ]
+ },
+ "lines": [
+  {
+   "description": {
+    "value": "Carpet deep clean",
+    "printed_text": "Carpet deep clean",
+    "page": 1,
+    "box": [
+     413,
+     98,
+     426,
+     244
+    ]
+   },
+   "quantity": {
+    "value": "1",
+    "printed_text": "1",
+    "page": 1,
+    "box": [
+     413,
+     595,
+     426,
+     604
+    ]
+   },
+   "unit": {
+    "value": null,
+    "printed_text": null,
+    "page": null,
+    "box": null
+   },
+   "unit_price": {
+    "value": "303.00",
+    "printed_text": "303.00",
+    "page": 1,
+    "box": [
+     413,
+     694,
+     426,
+     742
+    ]
+   },
+   "line_total": {
+    "value": "303.00",
+    "printed_text": "303.00",
+    "page": 1,
+    "box": [
+     413,
+     853,
+     426,
+     901
+    ]
+   }
+  }
+ ]
+}

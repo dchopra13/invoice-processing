@@ -1,0 +1,19 @@
+{# How each kind of problem is pictured. v is the problem's visual. #}
+{% macro visual(p, run, vendor) %}{% set v = p.visual %}{% if v %}
+{% if v.type == "breakdown" %}
+<table class="sums"><tbody>
+  {% for text, amount, wrong in v.lines %}<tr{% if wrong %} class="off"{% endif %}><td>{{ text }}</td><td class="num">{{ amount|amount }}</td></tr>{% endfor %}
+  {% if v.tax is not none %}<tr><td>Tax</td><td class="num">{{ v.tax|amount }}</td></tr>{% endif %}
+  <tr class="sum"><td>The lines{{ " and tax" if v.tax is not none }} add up to</td><td class="num">{{ v.added|amount }}</td></tr>
+  <tr class="stop"><td>The invoice says</td><td class="num">{{ v.printed|amount }}</td></tr>
+  {% if v.gap|float %}<tr class="gap"><td>Gap</td><td class="num">{{ v.gap|amount(sign=True) }}</td></tr>{% endif %}
+</tbody></table>
+{% elif v.type == "compare" %}
+<div class="versus"><div class="off"><span>{{ v.left[0] }}</span><b>{{ v.left[1] }}</b></div><i aria-hidden="true">≠</i><div><span>{{ v.right[0] }}</span><b>{{ v.right[1] }}</b></div></div>
+{% elif v.type == "missing" %}
+<ul class="blanks">{% for item in v["items"] %}<li><span>{{ item }}</span><i>Blank</i></li>{% endfor %}</ul>
+{% elif v.type == "lump" %}
+<table class="sums"><tbody><tr class="stop"><td>{{ v.text or "One amount" }}</td><td class="num">{{ v.amount|amount }}</td></tr>
+  <tr class="gap"><td>Quantities and prices</td><td class="num">None shown</td></tr></tbody></table>
+{% if run.results.match and run.results.match.finding %}<p class="sm">{{ run.results.match.finding }}</p>{% endif %}
+{% endif %}{% endif %}{% endmacro %}

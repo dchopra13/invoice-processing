@@ -1,0 +1,5153 @@
+[
+ {
+  "harbor-paper-HP-20418.pdf": {
+   "state": "ready",
+   "summary": "All 6 checks passed.",
+   "po": "PO-1001",
+   "matches": [
+    {
+     "quantity": "20",
+     "line_number": 1
+    },
+    {
+     "quantity": "10",
+     "line_number": 2
+    }
+   ],
+   "fields": {
+    "total": "1166.40",
+    "currency": "USD",
+    "due_date": "2026-12-31",
+    "subtotal": "1080.00",
+    "tax_rate": "8",
+    "bank_name": "Larkhaven Bank",
+    "po_number": "PO-1001",
+    "tax_amount": "86.40",
+    "service_end": null,
+    "vendor_name": "Harbor Paper Co",
+    "invoice_date": "2026-12-01",
+    "service_start": null,
+    "vendor_tax_id": "00-4182736",
+    "invoice_number": "HP-20418",
+    "prices_include_tax": null,
+    "bank_account_number": "4400718205",
+    "bank_routing_number": "990000114"
+   },
+   "lines": [
+    {
+     "unit": "case",
+     "quantity": "20",
+     "line_total": "900.00",
+     "unit_price": "45.00",
+     "description": "Copy paper, letter size, 20 lb"
+    },
+    {
+     "unit": "box",
+     "quantity": "10",
+     "line_total": "180.00",
+     "unit_price": "18.00",
+     "description": "Envelopes, #10 white, box of 500"
+    }
+   ],
+   "steps": {
+    "read": {
+     "status": "passed",
+     "finding": "Found the details we need and 2 billed lines on 1 page.",
+     "rows": [
+      [
+       "Vendor name",
+       "Harbor Paper Co",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Vendor tax ID",
+       "00-4182736",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice number",
+       "HP-20418",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice date",
+       "1 Dec 2026",
+       "Page 1. Read as month/day/year",
+       "Found in PDF"
+      ],
+      [
+       "Due date",
+       "31 Dec 2026",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "PO number",
+       "PO-1001",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Currency",
+       "USD",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Subtotal",
+       "$1,080.00",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Tax rate",
+       "8%",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Tax",
+       "$86.40",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Total due",
+       "$1,166.40",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank",
+       "Larkhaven Bank",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank routing number",
+       "990000114",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank account",
+       "Ending 8205",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Line 1",
+       "Copy paper, letter size, 20 lb: 20 at $45.00, $900.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 2",
+       "Envelopes, #10 white, box of 500: 10 at $18.00, $180.00",
+       "Page 1",
+       "Read"
+      ]
+     ]
+    },
+    "vendor": {
+     "status": "passed",
+     "finding": "Harbor Paper Co is approved. Name and tax ID match our records.",
+     "rows": [
+      [
+       "Name",
+       "Harbor Paper Co",
+       "Harbor Paper Co",
+       "Match"
+      ],
+      [
+       "Tax ID",
+       "00-4182736",
+       "00-4182736",
+       "Match"
+      ],
+      [
+       "Approved vendor",
+       "",
+       "Approved",
+       "Yes"
+      ]
+     ]
+    },
+    "totals": {
+     "status": "passed",
+     "finding": "$1,080.00 plus $86.40 tax is $1,166.40.",
+     "rows": [
+      [
+       "Quantity \u00d7 price, every line",
+       "2 lines",
+       "All agree",
+       "Match"
+      ],
+      [
+       "Lines added up",
+       "$1,080.00",
+       "$1,080.00",
+       "Match"
+      ],
+      [
+       "Tax at 8%",
+       "$86.40",
+       "$86.40",
+       "Match"
+      ],
+      [
+       "Total due",
+       "$1,166.40",
+       "$1,166.40",
+       "Match"
+      ]
+     ]
+    },
+    "repeat": {
+     "status": "passed",
+     "finding": "No earlier Harbor Paper Co invoice uses HP-20418.",
+     "rows": [
+      [
+       "Invoice number",
+       "HP-20418",
+       "None with this number",
+       "New"
+      ]
+     ]
+    },
+    "po": {
+     "status": "passed",
+     "finding": "PO-1001 is open and was raised for Harbor Paper Co.",
+     "rows": [
+      [
+       "PO number",
+       "PO-1001",
+       "PO-1001",
+       "Match"
+      ],
+      [
+       "Vendor",
+       "Harbor Paper Co",
+       "Harbor Paper Co",
+       "Match"
+      ],
+      [
+       "PO status",
+       "",
+       "Open",
+       "Open"
+      ]
+     ]
+    },
+    "match": {
+     "status": "passed",
+     "finding": "Both items are on PO-1001, at the agreed prices and within what's left.",
+     "rows": [
+      [
+       "Line 1",
+       "Copy paper, letter size, 20 lb: 20 at $45.00",
+       "Copy paper, letter size, 20 lb: 20 left at $45.00",
+       "Match"
+      ],
+      [
+       "Line 2",
+       "Envelopes, #10 white, box of 500: 10 at $18.00",
+       "Envelopes, #10 white, box of 500: 10 left at $18.00",
+       "Match"
+      ],
+      [
+       "Amount before tax",
+       "$1,080.00",
+       "$1,080.00",
+       "Match"
+      ],
+      [
+       "Tax, at the PO's rate",
+       "$86.40",
+       "$86.40 at 8%",
+       "Match"
+      ]
+     ]
+    },
+    "recommend": {
+     "status": "passed",
+     "finding": "All 6 checks passed.",
+     "rows": []
+    }
+   },
+   "explained": [],
+   "confirmed": true,
+   "balance": [
+    [
+     "Copy paper, letter size, 20 lb",
+     "20.00",
+     "0.00"
+    ],
+    [
+     "Envelopes, #10 white, box of 500",
+     "10.00",
+     "0.00"
+    ]
+   ]
+  },
+  "brightdesk-BD-2291.pdf": {
+   "state": "ready",
+   "summary": "All 6 checks passed.",
+   "po": "PO-1007",
+   "matches": [
+    {
+     "quantity": "6",
+     "line_number": 1
+    },
+    {
+     "quantity": "5",
+     "line_number": 2
+    }
+   ],
+   "fields": {
+    "total": "3132.00",
+    "currency": "USD",
+    "due_date": "2027-01-13",
+    "subtotal": "2900.00",
+    "tax_rate": "8",
+    "bank_name": "Pinemere Bank",
+    "po_number": "PO-1007",
+    "tax_amount": "232.00",
+    "service_end": null,
+    "vendor_name": "BrightDesk Office Supplies LLC",
+    "invoice_date": "2026-12-14",
+    "service_start": null,
+    "vendor_tax_id": "00-7319054",
+    "invoice_number": "BD-2291",
+    "prices_include_tax": null,
+    "bank_account_number": "7302946618",
+    "bank_routing_number": "990000228"
+   },
+   "lines": [
+    {
+     "unit": null,
+     "quantity": "6",
+     "line_total": "900.00",
+     "unit_price": "150.00",
+     "description": "Ergonomic task chair (black)"
+    },
+    {
+     "unit": null,
+     "quantity": "5",
+     "line_total": "2000.00",
+     "unit_price": "400.00",
+     "description": "Workstation desk, 1400 mm"
+    }
+   ],
+   "steps": {
+    "read": {
+     "status": "passed",
+     "finding": "Found the details we need and 2 billed lines on 1 page.",
+     "rows": [
+      [
+       "Vendor name",
+       "BrightDesk Office Supplies LLC",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Vendor tax ID",
+       "00-7319054",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice number",
+       "BD-2291",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice date",
+       "14 Dec 2026",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Due date",
+       "13 Jan 2027",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "PO number",
+       "PO-1007",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Currency",
+       "USD",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Subtotal",
+       "$2,900.00",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Tax rate",
+       "8%",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Tax",
+       "$232.00",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Total due",
+       "$3,132.00",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank",
+       "Pinemere Bank",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank routing number",
+       "990000228",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank account",
+       "Ending 6618",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Line 1",
+       "Ergonomic task chair (black): 6 at $150.00, $900.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 2",
+       "Workstation desk, 1400 mm: 5 at $400.00, $2000.00",
+       "Page 1",
+       "Read"
+      ]
+     ]
+    },
+    "vendor": {
+     "status": "passed",
+     "finding": "The name is worded differently, but the tax ID proves this is BrightDesk Supplies.",
+     "rows": [
+      [
+       "Name",
+       "BrightDesk Office Supplies LLC",
+       "BrightDesk Supplies",
+       "Explained"
+      ],
+      [
+       "Tax ID",
+       "00-7319054",
+       "00-7319054",
+       "Match"
+      ],
+      [
+       "Approved vendor",
+       "",
+       "Approved",
+       "Yes"
+      ]
+     ]
+    },
+    "totals": {
+     "status": "passed",
+     "finding": "$2,900.00 plus $232.00 tax is $3,132.00.",
+     "rows": [
+      [
+       "Quantity \u00d7 price, every line",
+       "2 lines",
+       "All agree",
+       "Match"
+      ],
+      [
+       "Lines added up",
+       "$2,900.00",
+       "$2,900.00",
+       "Match"
+      ],
+      [
+       "Tax at 8%",
+       "$232.00",
+       "$232.00",
+       "Match"
+      ],
+      [
+       "Total due",
+       "$3,132.00",
+       "$3,132.00",
+       "Match"
+      ]
+     ]
+    },
+    "repeat": {
+     "status": "passed",
+     "finding": "No earlier BrightDesk Supplies invoice uses BD-2291.",
+     "rows": [
+      [
+       "Invoice number",
+       "BD-2291",
+       "None with this number",
+       "New"
+      ]
+     ]
+    },
+    "po": {
+     "status": "passed",
+     "finding": "PO-1007 is open and was raised for BrightDesk Supplies.",
+     "rows": [
+      [
+       "PO number",
+       "PO-1007",
+       "PO-1007",
+       "Match"
+      ],
+      [
+       "Vendor",
+       "BrightDesk Supplies",
+       "BrightDesk Supplies",
+       "Match"
+      ],
+      [
+       "PO status",
+       "",
+       "Open",
+       "Open"
+      ]
+     ]
+    },
+    "match": {
+     "status": "passed",
+     "finding": "Both items are on PO-1007, at the agreed prices and within what's left.",
+     "rows": [
+      [
+       "Line 1",
+       "Ergonomic task chair (black): 6 at $150.00",
+       "Office chair, black: 10 left at $150.00",
+       "Explained"
+      ],
+      [
+       "Line 2",
+       "Workstation desk, 1400 mm: 5 at $400.00",
+       "Office desk, 140 cm: 5 left at $400.00",
+       "Explained"
+      ],
+      [
+       "Amount before tax",
+       "$2,900.00",
+       "$2,900.00",
+       "Match"
+      ],
+      [
+       "Tax, at the PO's rate",
+       "$232.00",
+       "$232.00 at 8%",
+       "Match"
+      ]
+     ]
+    },
+    "recommend": {
+     "status": "passed",
+     "finding": "All 6 checks passed.",
+     "rows": []
+    }
+   },
+   "explained": [
+    "The invoice says \"BrightDesk Office Supplies LLC\" and we have \"BrightDesk Supplies\"",
+    "\"Ergonomic task chair (black)\" is our \"Office chair, black\"",
+    "\"Workstation desk, 1400 mm\" is our \"Office desk, 140 cm\"",
+    "This bills part of PO-1007"
+   ],
+   "confirmed": true,
+   "balance": [
+    [
+     "Office chair, black",
+     "10.00",
+     "4.00"
+    ],
+    [
+     "Office desk, 140 cm",
+     "5.00",
+     "0.00"
+    ]
+   ]
+  },
+  "cedarline-CC-0871.pdf": {
+   "state": "ready",
+   "summary": "All 6 checks passed.",
+   "po": "PO-1004",
+   "matches": [
+    {
+     "quantity": "4",
+     "line_number": 1
+    }
+   ],
+   "fields": {
+    "total": "1080.00",
+    "currency": "USD",
+    "due_date": "2027-01-02",
+    "subtotal": null,
+    "tax_rate": "8",
+    "bank_name": "Quillstone Bank",
+    "po_number": "PO-1004",
+    "tax_amount": "80.00",
+    "service_end": null,
+    "vendor_name": "Cedarline Catering",
+    "invoice_date": "2026-12-03",
+    "service_start": null,
+    "vendor_tax_id": "00-2650891",
+    "invoice_number": "CC-0871",
+    "prices_include_tax": "yes",
+    "bank_account_number": "1185530947",
+    "bank_routing_number": "990000331"
+   },
+   "lines": [
+    {
+     "unit": null,
+     "quantity": "4",
+     "line_total": "1080.00",
+     "unit_price": "270.00",
+     "description": "Team lunch, serves 25"
+    }
+   ],
+   "steps": {
+    "read": {
+     "status": "passed",
+     "finding": "Found the details we need and 1 billed line on 1 page.",
+     "rows": [
+      [
+       "Vendor name",
+       "Cedarline Catering",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Vendor tax ID",
+       "00-2650891",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice number",
+       "CC-0871",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice date",
+       "3 Dec 2026",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Due date",
+       "2 Jan 2027",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "PO number",
+       "PO-1004",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Currency",
+       "USD",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Tax rate",
+       "8%",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Tax",
+       "$80.00",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Total due",
+       "$1,080.00",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Prices include tax",
+       "Yes",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank",
+       "Quillstone Bank",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank routing number",
+       "990000331",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank account",
+       "Ending 0947",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Line 1",
+       "Team lunch, serves 25: 4 at $270.00, $1080.00",
+       "Page 1",
+       "Read"
+      ]
+     ]
+    },
+    "vendor": {
+     "status": "passed",
+     "finding": "Cedarline Catering is approved. Name and tax ID match our records.",
+     "rows": [
+      [
+       "Name",
+       "Cedarline Catering",
+       "Cedarline Catering",
+       "Match"
+      ],
+      [
+       "Tax ID",
+       "00-2650891",
+       "00-2650891",
+       "Match"
+      ],
+      [
+       "Approved vendor",
+       "",
+       "Approved",
+       "Yes"
+      ]
+     ]
+    },
+    "totals": {
+     "status": "passed",
+     "finding": "$1,080.00 includes $80.00 tax, leaving $1,000.00.",
+     "rows": [
+      [
+       "Quantity \u00d7 price, every line",
+       "1 line",
+       "All agree",
+       "Match"
+      ],
+      [
+       "Lines added up, tax included",
+       "$1,080.00",
+       "$1,080.00",
+       "Match"
+      ],
+      [
+       "Tax inside the total, at 8%",
+       "$80.00",
+       "$80.00",
+       "Match"
+      ]
+     ]
+    },
+    "repeat": {
+     "status": "passed",
+     "finding": "No earlier Cedarline Catering invoice uses CC-0871.",
+     "rows": [
+      [
+       "Invoice number",
+       "CC-0871",
+       "None with this number",
+       "New"
+      ]
+     ]
+    },
+    "po": {
+     "status": "passed",
+     "finding": "PO-1004 is open and was raised for Cedarline Catering.",
+     "rows": [
+      [
+       "PO number",
+       "PO-1004",
+       "PO-1004",
+       "Match"
+      ],
+      [
+       "Vendor",
+       "Cedarline Catering",
+       "Cedarline Catering",
+       "Match"
+      ],
+      [
+       "PO status",
+       "",
+       "Open",
+       "Open"
+      ]
+     ]
+    },
+    "match": {
+     "status": "passed",
+     "finding": "The item is on PO-1004, at the agreed price and within what's left.",
+     "rows": [
+      [
+       "Line 1",
+       "Team lunch, serves 25: 4 at $270.00",
+       "Team lunch, serves 25: 4 left at $250.00 ($270.00 with tax)",
+       "Match"
+      ],
+      [
+       "Amount before tax",
+       "$1,000.00",
+       "$1,000.00",
+       "Match"
+      ],
+      [
+       "Tax, at the PO's rate",
+       "$80.00",
+       "$80.00 at 8%",
+       "Match"
+      ]
+     ]
+    },
+    "recommend": {
+     "status": "passed",
+     "finding": "All 6 checks passed.",
+     "rows": []
+    }
+   },
+   "explained": [
+    "The prices include tax"
+   ],
+   "confirmed": true,
+   "balance": [
+    [
+     "Team lunch, serves 25",
+     "4.00",
+     "0.00"
+    ]
+   ]
+  },
+  "ironbridge-IF-3307.pdf": {
+   "state": "ready",
+   "summary": "All 6 checks passed.",
+   "po": "PO-1005",
+   "matches": [
+    {
+     "quantity": "4",
+     "line_number": 1
+    }
+   ],
+   "fields": {
+    "total": "518.40",
+    "currency": "USD",
+    "due_date": "2026-12-30",
+    "subtotal": "480.00",
+    "tax_rate": "8",
+    "bank_name": "Larkhaven Bank",
+    "po_number": "PO-1005",
+    "tax_amount": "38.40",
+    "service_end": "2026-11-30",
+    "vendor_name": "IRONBRIDGE FACILITIES",
+    "invoice_date": "2026-11-30",
+    "service_start": "2026-11-01",
+    "vendor_tax_id": "00-5903417",
+    "invoice_number": "IF-3307",
+    "prices_include_tax": null,
+    "bank_account_number": "4400962371",
+    "bank_routing_number": "990000114"
+   },
+   "lines": [
+    {
+     "unit": null,
+     "quantity": "4",
+     "line_total": "480.00",
+     "unit_price": "120.00",
+     "description": "Office cleaning visit"
+    }
+   ],
+   "steps": {
+    "read": {
+     "status": "passed",
+     "finding": "Found the details we need and 1 billed line on 1 page, from a scan.",
+     "rows": [
+      [
+       "Vendor name",
+       "IRONBRIDGE FACILITIES",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Vendor tax ID",
+       "00-5903417",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Invoice number",
+       "IF-3307",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Invoice date",
+       "30 Nov 2026",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Due date",
+       "30 Dec 2026",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "PO number",
+       "PO-1005",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Currency",
+       "USD",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Service period starts",
+       "1 Nov 2026",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Service period ends",
+       "30 Nov 2026",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Subtotal",
+       "$480.00",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Tax rate",
+       "8%",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Tax",
+       "$38.40",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Total due",
+       "$518.40",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Bank",
+       "Larkhaven Bank",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Bank routing number",
+       "990000114",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Bank account",
+       "Ending 2371",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Line 1",
+       "Office cleaning visit: 4 at $120.00, $480.00",
+       "Page 1",
+       "Read"
+      ]
+     ]
+    },
+    "vendor": {
+     "status": "passed",
+     "finding": "Ironbridge Facilities is approved. Name and tax ID match our records.",
+     "rows": [
+      [
+       "Name",
+       "IRONBRIDGE FACILITIES",
+       "Ironbridge Facilities",
+       "Match"
+      ],
+      [
+       "Tax ID",
+       "00-5903417",
+       "00-5903417",
+       "Match"
+      ],
+      [
+       "Approved vendor",
+       "",
+       "Approved",
+       "Yes"
+      ]
+     ]
+    },
+    "totals": {
+     "status": "passed",
+     "finding": "$480.00 plus $38.40 tax is $518.40.",
+     "rows": [
+      [
+       "Quantity \u00d7 price, every line",
+       "1 line",
+       "All agree",
+       "Match"
+      ],
+      [
+       "Lines added up",
+       "$480.00",
+       "$480.00",
+       "Match"
+      ],
+      [
+       "Tax at 8%",
+       "$38.40",
+       "$38.40",
+       "Match"
+      ],
+      [
+       "Total due",
+       "$518.40",
+       "$518.40",
+       "Match"
+      ]
+     ]
+    },
+    "repeat": {
+     "status": "passed",
+     "finding": "No earlier Ironbridge Facilities invoice uses IF-3307.",
+     "rows": [
+      [
+       "Invoice number",
+       "IF-3307",
+       "None with this number",
+       "New"
+      ]
+     ]
+    },
+    "po": {
+     "status": "passed",
+     "finding": "PO-1005 is open and was raised for Ironbridge Facilities.",
+     "rows": [
+      [
+       "PO number",
+       "PO-1005",
+       "PO-1005",
+       "Match"
+      ],
+      [
+       "Vendor",
+       "Ironbridge Facilities",
+       "Ironbridge Facilities",
+       "Match"
+      ],
+      [
+       "PO status",
+       "",
+       "Open",
+       "Open"
+      ]
+     ]
+    },
+    "match": {
+     "status": "passed",
+     "finding": "The item is on PO-1005, at the agreed price and within what's left.",
+     "rows": [
+      [
+       "Line 1",
+       "Office cleaning visit: 4 at $120.00",
+       "Office cleaning visit: 12 left at $120.00",
+       "Match"
+      ],
+      [
+       "Amount before tax",
+       "$480.00",
+       "$480.00",
+       "Match"
+      ],
+      [
+       "Tax, at the PO's rate",
+       "$38.40",
+       "$38.40 at 8%",
+       "Match"
+      ],
+      [
+       "Service period",
+       "1 Nov 2026 to 30 Nov 2026",
+       "1 Nov 2026 to 31 Jan 2027",
+       "Inside"
+      ]
+     ]
+    },
+    "recommend": {
+     "status": "passed",
+     "finding": "All 6 checks passed.",
+     "rows": []
+    }
+   },
+   "explained": [
+    "This bills part of PO-1005"
+   ],
+   "confirmed": true,
+   "balance": [
+    [
+     "Office cleaning visit",
+     "12.00",
+     "8.00"
+    ],
+    [
+     "Carpet deep clean",
+     "2.00",
+     "2.00"
+    ]
+   ]
+  },
+  "kestrel-KT-118264.pdf": {
+   "state": "ready",
+   "summary": "All 6 checks passed.",
+   "po": "PO-1006",
+   "matches": [
+    {
+     "quantity": "5",
+     "line_number": 1
+    },
+    {
+     "quantity": "5",
+     "line_number": 2
+    },
+    {
+     "quantity": "10",
+     "line_number": 3
+    },
+    {
+     "quantity": "10",
+     "line_number": 4
+    },
+    {
+     "quantity": "10",
+     "line_number": 5
+    },
+    {
+     "quantity": "10",
+     "line_number": 6
+    },
+    {
+     "quantity": "10",
+     "line_number": 7
+    },
+    {
+     "quantity": "10",
+     "line_number": 8
+    },
+    {
+     "quantity": "20",
+     "line_number": 9
+    },
+    {
+     "quantity": "5",
+     "line_number": 10
+    },
+    {
+     "quantity": "10",
+     "line_number": 11
+    },
+    {
+     "quantity": "20",
+     "line_number": 12
+    }
+   ],
+   "fields": {
+    "total": "11766.60",
+    "currency": "USD",
+    "due_date": "2027-01-08",
+    "subtotal": "10895.00",
+    "tax_rate": "8.00",
+    "bank_name": "Oakmarsh Bank",
+    "po_number": "PO-1006",
+    "tax_amount": "871.60",
+    "service_end": null,
+    "vendor_name": "Kestrel IT Supplies",
+    "invoice_date": "2026-12-09",
+    "service_start": null,
+    "vendor_tax_id": "00-8247160",
+    "invoice_number": "KT-118264",
+    "prices_include_tax": null,
+    "bank_account_number": "6027714830",
+    "bank_routing_number": "990000446"
+   },
+   "lines": [
+    {
+     "unit": null,
+     "quantity": "5",
+     "line_total": "4500.00",
+     "unit_price": "900.00",
+     "description": "Laptop, 14 inch, 16 GB"
+    },
+    {
+     "unit": null,
+     "quantity": "5",
+     "line_total": "800.00",
+     "unit_price": "160.00",
+     "description": "USB-C docking station"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "2200.00",
+     "unit_price": "220.00",
+     "description": "Monitor, 27 inch"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "650.00",
+     "unit_price": "65.00",
+     "description": "Monitor arm, single"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "400.00",
+     "unit_price": "40.00",
+     "description": "Wireless keyboard"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "250.00",
+     "unit_price": "25.00",
+     "description": "Wireless mouse"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "700.00",
+     "unit_price": "70.00",
+     "description": "USB headset with microphone"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "550.00",
+     "unit_price": "55.00",
+     "description": "Webcam, 1080p"
+    },
+    {
+     "unit": null,
+     "quantity": "20",
+     "line_total": "240.00",
+     "unit_price": "12.00",
+     "description": "USB-C cable, 2 m"
+    },
+    {
+     "unit": null,
+     "quantity": "5",
+     "line_total": "225.00",
+     "unit_price": "45.00",
+     "description": "Laptop bag, 14 inch"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "220.00",
+     "unit_price": "22.00",
+     "description": "Surge protector, 6 outlet"
+    },
+    {
+     "unit": null,
+     "quantity": "20",
+     "line_total": "160.00",
+     "unit_price": "8.00",
+     "description": "Ethernet cable, 5 m"
+    }
+   ],
+   "steps": {
+    "read": {
+     "status": "passed",
+     "finding": "Found the details we need and 12 billed lines on 2 pages.",
+     "rows": [
+      [
+       "Vendor name",
+       "Kestrel IT Supplies",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Vendor tax ID",
+       "00-8247160",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Invoice number",
+       "KT-118264",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice date",
+       "9 Dec 2026",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Due date",
+       "8 Jan 2027",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "PO number",
+       "PO-1006",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Currency",
+       "USD",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Subtotal",
+       "$10,895.00",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Tax rate",
+       "8%",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Tax",
+       "$871.60",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Total due",
+       "$11,766.60",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Bank",
+       "Oakmarsh Bank",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Bank routing number",
+       "990000446",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Bank account",
+       "Ending 4830",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Line 1",
+       "Laptop, 14 inch, 16 GB: 5 at $900.00, $4500.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 2",
+       "USB-C docking station: 5 at $160.00, $800.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 3",
+       "Monitor, 27 inch: 10 at $220.00, $2200.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 4",
+       "Monitor arm, single: 10 at $65.00, $650.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 5",
+       "Wireless keyboard: 10 at $40.00, $400.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 6",
+       "Wireless mouse: 10 at $25.00, $250.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 7",
+       "USB headset with microphone: 10 at $70.00, $700.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 8",
+       "Webcam, 1080p: 10 at $55.00, $550.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 9",
+       "USB-C cable, 2 m: 20 at $12.00, $240.00",
+       "Page 2",
+       "Read"
+      ],
+      [
+       "Line 10",
+       "Laptop bag, 14 inch: 5 at $45.00, $225.00",
+       "Page 2",
+       "Read"
+      ],
+      [
+       "Line 11",
+       "Surge protector, 6 outlet: 10 at $22.00, $220.00",
+       "Page 2",
+       "Read"
+      ],
+      [
+       "Line 12",
+       "Ethernet cable, 5 m: 20 at $8.00, $160.00",
+       "Page 2",
+       "Read"
+      ]
+     ]
+    },
+    "vendor": {
+     "status": "passed",
+     "finding": "Kestrel IT Supplies is approved. Name and tax ID match our records.",
+     "rows": [
+      [
+       "Name",
+       "Kestrel IT Supplies",
+       "Kestrel IT Supplies",
+       "Match"
+      ],
+      [
+       "Tax ID",
+       "00-8247160",
+       "00-8247160",
+       "Match"
+      ],
+      [
+       "Approved vendor",
+       "",
+       "Approved",
+       "Yes"
+      ]
+     ]
+    },
+    "totals": {
+     "status": "passed",
+     "finding": "$10,895.00 plus $871.60 tax is $11,766.60.",
+     "rows": [
+      [
+       "Quantity \u00d7 price, every line",
+       "12 lines",
+       "All agree",
+       "Match"
+      ],
+      [
+       "Lines added up",
+       "$10,895.00",
+       "$10,895.00",
+       "Match"
+      ],
+      [
+       "Tax at 8%",
+       "$871.60",
+       "$871.60",
+       "Match"
+      ],
+      [
+       "Total due",
+       "$11,766.60",
+       "$11,766.60",
+       "Match"
+      ]
+     ]
+    },
+    "repeat": {
+     "status": "passed",
+     "finding": "No earlier Kestrel IT Supplies invoice uses KT-118264.",
+     "rows": [
+      [
+       "Invoice number",
+       "KT-118264",
+       "None with this number",
+       "New"
+      ]
+     ]
+    },
+    "po": {
+     "status": "passed",
+     "finding": "PO-1006 is open and was raised for Kestrel IT Supplies.",
+     "rows": [
+      [
+       "PO number",
+       "PO-1006",
+       "PO-1006",
+       "Match"
+      ],
+      [
+       "Vendor",
+       "Kestrel IT Supplies",
+       "Kestrel IT Supplies",
+       "Match"
+      ],
+      [
+       "PO status",
+       "",
+       "Open",
+       "Open"
+      ]
+     ]
+    },
+    "match": {
+     "status": "passed",
+     "finding": "All 12 items are on PO-1006, at the agreed prices and within what's left.",
+     "rows": [
+      [
+       "Line 1",
+       "Laptop, 14 inch, 16 GB: 5 at $900.00",
+       "Laptop, 14 inch, 16 GB: 5 left at $900.00",
+       "Match"
+      ],
+      [
+       "Line 2",
+       "USB-C docking station: 5 at $160.00",
+       "USB-C docking station: 5 left at $160.00",
+       "Match"
+      ],
+      [
+       "Line 3",
+       "Monitor, 27 inch: 10 at $220.00",
+       "Monitor, 27 inch: 10 left at $220.00",
+       "Match"
+      ],
+      [
+       "Line 4",
+       "Monitor arm, single: 10 at $65.00",
+       "Monitor arm, single: 10 left at $65.00",
+       "Match"
+      ],
+      [
+       "Line 5",
+       "Wireless keyboard: 10 at $40.00",
+       "Wireless keyboard: 10 left at $40.00",
+       "Match"
+      ],
+      [
+       "Line 6",
+       "Wireless mouse: 10 at $25.00",
+       "Wireless mouse: 10 left at $25.00",
+       "Match"
+      ],
+      [
+       "Line 7",
+       "USB headset with microphone: 10 at $70.00",
+       "USB headset with microphone: 10 left at $70.00",
+       "Match"
+      ],
+      [
+       "Line 8",
+       "Webcam, 1080p: 10 at $55.00",
+       "Webcam, 1080p: 10 left at $55.00",
+       "Match"
+      ],
+      [
+       "Line 9",
+       "USB-C cable, 2 m: 20 at $12.00",
+       "USB-C cable, 2 m: 20 left at $12.00",
+       "Match"
+      ],
+      [
+       "Line 10",
+       "Laptop bag, 14 inch: 5 at $45.00",
+       "Laptop bag, 14 inch: 5 left at $45.00",
+       "Match"
+      ],
+      [
+       "Line 11",
+       "Surge protector, 6 outlet: 10 at $22.00",
+       "Surge protector, 6 outlet: 10 left at $22.00",
+       "Match"
+      ],
+      [
+       "Line 12",
+       "Ethernet cable, 5 m: 20 at $8.00",
+       "Ethernet cable, 5 m: 20 left at $8.00",
+       "Match"
+      ],
+      [
+       "Amount before tax",
+       "$10,895.00",
+       "$10,895.00",
+       "Match"
+      ],
+      [
+       "Tax, at the PO's rate",
+       "$871.60",
+       "$871.60 at 8%",
+       "Match"
+      ]
+     ]
+    },
+    "recommend": {
+     "status": "passed",
+     "finding": "All 6 checks passed.",
+     "rows": []
+    }
+   },
+   "explained": [],
+   "confirmed": true,
+   "balance": [
+    [
+     "Laptop, 14 inch, 16 GB",
+     "5.00",
+     "0.00"
+    ],
+    [
+     "USB-C docking station",
+     "5.00",
+     "0.00"
+    ],
+    [
+     "Monitor, 27 inch",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "Monitor arm, single",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "Wireless keyboard",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "Wireless mouse",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "USB headset with microphone",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "Webcam, 1080p",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "USB-C cable, 2 m",
+     "20.00",
+     "0.00"
+    ],
+    [
+     "Laptop bag, 14 inch",
+     "5.00",
+     "0.00"
+    ],
+    [
+     "Surge protector, 6 outlet",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "Ethernet cable, 5 m",
+     "20.00",
+     "0.00"
+    ]
+   ]
+  }
+ },
+ {
+  "harbor-paper-HP-20418.pdf": {
+   "state": "ready",
+   "summary": "All 6 checks passed.",
+   "po": "PO-1001",
+   "matches": [
+    {
+     "quantity": "20",
+     "line_number": 1
+    },
+    {
+     "quantity": "10",
+     "line_number": 2
+    }
+   ],
+   "fields": {
+    "total": "1166.40",
+    "currency": "USD",
+    "due_date": "2026-12-31",
+    "subtotal": "1080.00",
+    "tax_rate": "8",
+    "bank_name": "Larkhaven Bank",
+    "po_number": "PO-1001",
+    "tax_amount": "86.40",
+    "service_end": null,
+    "vendor_name": "Harbor Paper Co",
+    "invoice_date": "2026-12-01",
+    "service_start": null,
+    "vendor_tax_id": "00-4182736",
+    "invoice_number": "HP-20418",
+    "prices_include_tax": null,
+    "bank_account_number": "4400718205",
+    "bank_routing_number": "990000114"
+   },
+   "lines": [
+    {
+     "unit": "case",
+     "quantity": "20",
+     "line_total": "900.00",
+     "unit_price": "45.00",
+     "description": "Copy paper, letter size, 20 lb"
+    },
+    {
+     "unit": "box",
+     "quantity": "10",
+     "line_total": "180.00",
+     "unit_price": "18.00",
+     "description": "Envelopes, #10 white, box of 500"
+    }
+   ],
+   "steps": {
+    "read": {
+     "status": "passed",
+     "finding": "Found the details we need and 2 billed lines on 1 page.",
+     "rows": [
+      [
+       "Vendor name",
+       "Harbor Paper Co",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Vendor tax ID",
+       "00-4182736",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice number",
+       "HP-20418",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice date",
+       "1 Dec 2026",
+       "Page 1. Read as month/day/year",
+       "Found in PDF"
+      ],
+      [
+       "Due date",
+       "31 Dec 2026",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "PO number",
+       "PO-1001",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Currency",
+       "USD",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Subtotal",
+       "$1,080.00",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Tax rate",
+       "8%",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Tax",
+       "$86.40",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Total due",
+       "$1,166.40",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank",
+       "Larkhaven Bank",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank routing number",
+       "990000114",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank account",
+       "Ending 8205",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Line 1",
+       "Copy paper, letter size, 20 lb: 20 at $45.00, $900.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 2",
+       "Envelopes, #10 white, box of 500: 10 at $18.00, $180.00",
+       "Page 1",
+       "Read"
+      ]
+     ]
+    },
+    "vendor": {
+     "status": "passed",
+     "finding": "Harbor Paper Co is approved. Name and tax ID match our records.",
+     "rows": [
+      [
+       "Name",
+       "Harbor Paper Co",
+       "Harbor Paper Co",
+       "Match"
+      ],
+      [
+       "Tax ID",
+       "00-4182736",
+       "00-4182736",
+       "Match"
+      ],
+      [
+       "Approved vendor",
+       "",
+       "Approved",
+       "Yes"
+      ]
+     ]
+    },
+    "totals": {
+     "status": "passed",
+     "finding": "$1,080.00 plus $86.40 tax is $1,166.40.",
+     "rows": [
+      [
+       "Quantity \u00d7 price, every line",
+       "2 lines",
+       "All agree",
+       "Match"
+      ],
+      [
+       "Lines added up",
+       "$1,080.00",
+       "$1,080.00",
+       "Match"
+      ],
+      [
+       "Tax at 8%",
+       "$86.40",
+       "$86.40",
+       "Match"
+      ],
+      [
+       "Total due",
+       "$1,166.40",
+       "$1,166.40",
+       "Match"
+      ]
+     ]
+    },
+    "repeat": {
+     "status": "passed",
+     "finding": "No earlier Harbor Paper Co invoice uses HP-20418.",
+     "rows": [
+      [
+       "Invoice number",
+       "HP-20418",
+       "None with this number",
+       "New"
+      ]
+     ]
+    },
+    "po": {
+     "status": "passed",
+     "finding": "PO-1001 is open and was raised for Harbor Paper Co.",
+     "rows": [
+      [
+       "PO number",
+       "PO-1001",
+       "PO-1001",
+       "Match"
+      ],
+      [
+       "Vendor",
+       "Harbor Paper Co",
+       "Harbor Paper Co",
+       "Match"
+      ],
+      [
+       "PO status",
+       "",
+       "Open",
+       "Open"
+      ]
+     ]
+    },
+    "match": {
+     "status": "passed",
+     "finding": "Both items are on PO-1001, at the agreed prices and within what's left.",
+     "rows": [
+      [
+       "Line 1",
+       "Copy paper, letter size, 20 lb: 20 at $45.00",
+       "Copy paper, letter size, 20 lb: 20 left at $45.00",
+       "Match"
+      ],
+      [
+       "Line 2",
+       "Envelopes, #10 white, box of 500: 10 at $18.00",
+       "Envelopes, #10 white, box of 500: 10 left at $18.00",
+       "Match"
+      ],
+      [
+       "Amount before tax",
+       "$1,080.00",
+       "$1,080.00",
+       "Match"
+      ],
+      [
+       "Tax, at the PO's rate",
+       "$86.40",
+       "$86.40 at 8%",
+       "Match"
+      ]
+     ]
+    },
+    "recommend": {
+     "status": "passed",
+     "finding": "All 6 checks passed.",
+     "rows": []
+    }
+   },
+   "explained": [],
+   "confirmed": true,
+   "balance": [
+    [
+     "Copy paper, letter size, 20 lb",
+     "20.00",
+     "0.00"
+    ],
+    [
+     "Envelopes, #10 white, box of 500",
+     "10.00",
+     "0.00"
+    ]
+   ]
+  },
+  "brightdesk-BD-2291.pdf": {
+   "state": "ready",
+   "summary": "All 6 checks passed.",
+   "po": "PO-1007",
+   "matches": [
+    {
+     "quantity": "6",
+     "line_number": 1
+    },
+    {
+     "quantity": "5",
+     "line_number": 2
+    }
+   ],
+   "fields": {
+    "total": "3132.00",
+    "currency": "USD",
+    "due_date": "2027-01-13",
+    "subtotal": "2900.00",
+    "tax_rate": "8",
+    "bank_name": "Pinemere Bank",
+    "po_number": "PO-1007",
+    "tax_amount": "232.00",
+    "service_end": null,
+    "vendor_name": "BrightDesk Office Supplies LLC",
+    "invoice_date": "2026-12-14",
+    "service_start": null,
+    "vendor_tax_id": "00-7319054",
+    "invoice_number": "BD-2291",
+    "prices_include_tax": null,
+    "bank_account_number": "7302946618",
+    "bank_routing_number": "990000228"
+   },
+   "lines": [
+    {
+     "unit": null,
+     "quantity": "6",
+     "line_total": "900.00",
+     "unit_price": "150.00",
+     "description": "Ergonomic task chair (black)"
+    },
+    {
+     "unit": null,
+     "quantity": "5",
+     "line_total": "2000.00",
+     "unit_price": "400.00",
+     "description": "Workstation desk, 1400 mm"
+    }
+   ],
+   "steps": {
+    "read": {
+     "status": "passed",
+     "finding": "Found the details we need and 2 billed lines on 1 page.",
+     "rows": [
+      [
+       "Vendor name",
+       "BrightDesk Office Supplies LLC",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Vendor tax ID",
+       "00-7319054",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice number",
+       "BD-2291",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice date",
+       "14 Dec 2026",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Due date",
+       "13 Jan 2027",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "PO number",
+       "PO-1007",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Currency",
+       "USD",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Subtotal",
+       "$2,900.00",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Tax rate",
+       "8%",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Tax",
+       "$232.00",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Total due",
+       "$3,132.00",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank",
+       "Pinemere Bank",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank routing number",
+       "990000228",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank account",
+       "Ending 6618",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Line 1",
+       "Ergonomic task chair (black): 6 at $150.00, $900.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 2",
+       "Workstation desk, 1400 mm: 5 at $400.00, $2000.00",
+       "Page 1",
+       "Read"
+      ]
+     ]
+    },
+    "vendor": {
+     "status": "passed",
+     "finding": "The name is worded differently, but the tax ID proves this is BrightDesk Supplies.",
+     "rows": [
+      [
+       "Name",
+       "BrightDesk Office Supplies LLC",
+       "BrightDesk Supplies",
+       "Explained"
+      ],
+      [
+       "Tax ID",
+       "00-7319054",
+       "00-7319054",
+       "Match"
+      ],
+      [
+       "Approved vendor",
+       "",
+       "Approved",
+       "Yes"
+      ]
+     ]
+    },
+    "totals": {
+     "status": "passed",
+     "finding": "$2,900.00 plus $232.00 tax is $3,132.00.",
+     "rows": [
+      [
+       "Quantity \u00d7 price, every line",
+       "2 lines",
+       "All agree",
+       "Match"
+      ],
+      [
+       "Lines added up",
+       "$2,900.00",
+       "$2,900.00",
+       "Match"
+      ],
+      [
+       "Tax at 8%",
+       "$232.00",
+       "$232.00",
+       "Match"
+      ],
+      [
+       "Total due",
+       "$3,132.00",
+       "$3,132.00",
+       "Match"
+      ]
+     ]
+    },
+    "repeat": {
+     "status": "passed",
+     "finding": "No earlier BrightDesk Supplies invoice uses BD-2291.",
+     "rows": [
+      [
+       "Invoice number",
+       "BD-2291",
+       "None with this number",
+       "New"
+      ]
+     ]
+    },
+    "po": {
+     "status": "passed",
+     "finding": "PO-1007 is open and was raised for BrightDesk Supplies.",
+     "rows": [
+      [
+       "PO number",
+       "PO-1007",
+       "PO-1007",
+       "Match"
+      ],
+      [
+       "Vendor",
+       "BrightDesk Supplies",
+       "BrightDesk Supplies",
+       "Match"
+      ],
+      [
+       "PO status",
+       "",
+       "Open",
+       "Open"
+      ]
+     ]
+    },
+    "match": {
+     "status": "passed",
+     "finding": "Both items are on PO-1007, at the agreed prices and within what's left.",
+     "rows": [
+      [
+       "Line 1",
+       "Ergonomic task chair (black): 6 at $150.00",
+       "Office chair, black: 10 left at $150.00",
+       "Explained"
+      ],
+      [
+       "Line 2",
+       "Workstation desk, 1400 mm: 5 at $400.00",
+       "Office desk, 140 cm: 5 left at $400.00",
+       "Explained"
+      ],
+      [
+       "Amount before tax",
+       "$2,900.00",
+       "$2,900.00",
+       "Match"
+      ],
+      [
+       "Tax, at the PO's rate",
+       "$232.00",
+       "$232.00 at 8%",
+       "Match"
+      ]
+     ]
+    },
+    "recommend": {
+     "status": "passed",
+     "finding": "All 6 checks passed.",
+     "rows": []
+    }
+   },
+   "explained": [
+    "The invoice says \"BrightDesk Office Supplies LLC\" and we have \"BrightDesk Supplies\"",
+    "\"Ergonomic task chair (black)\" is our \"Office chair, black\"",
+    "\"Workstation desk, 1400 mm\" is our \"Office desk, 140 cm\"",
+    "This bills part of PO-1007"
+   ],
+   "confirmed": true,
+   "balance": [
+    [
+     "Office chair, black",
+     "10.00",
+     "4.00"
+    ],
+    [
+     "Office desk, 140 cm",
+     "5.00",
+     "0.00"
+    ]
+   ]
+  },
+  "cedarline-CC-0871.pdf": {
+   "state": "ready",
+   "summary": "All 6 checks passed.",
+   "po": "PO-1004",
+   "matches": [
+    {
+     "quantity": "4",
+     "line_number": 1
+    }
+   ],
+   "fields": {
+    "total": "1080.00",
+    "currency": "USD",
+    "due_date": "2027-01-02",
+    "subtotal": null,
+    "tax_rate": "8",
+    "bank_name": "Quillstone Bank",
+    "po_number": "PO-1004",
+    "tax_amount": "80.00",
+    "service_end": null,
+    "vendor_name": "Cedarline Catering",
+    "invoice_date": "2026-12-03",
+    "service_start": null,
+    "vendor_tax_id": "00-2650891",
+    "invoice_number": "CC-0871",
+    "prices_include_tax": "yes",
+    "bank_account_number": "1185530947",
+    "bank_routing_number": "990000331"
+   },
+   "lines": [
+    {
+     "unit": null,
+     "quantity": "4",
+     "line_total": "1080.00",
+     "unit_price": "270.00",
+     "description": "Team lunch, serves 25"
+    }
+   ],
+   "steps": {
+    "read": {
+     "status": "passed",
+     "finding": "Found the details we need and 1 billed line on 1 page.",
+     "rows": [
+      [
+       "Vendor name",
+       "Cedarline Catering",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Vendor tax ID",
+       "00-2650891",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice number",
+       "CC-0871",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice date",
+       "3 Dec 2026",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Due date",
+       "2 Jan 2027",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "PO number",
+       "PO-1004",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Currency",
+       "USD",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Tax rate",
+       "8%",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Tax",
+       "$80.00",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Total due",
+       "$1,080.00",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Prices include tax",
+       "Yes",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank",
+       "Quillstone Bank",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank routing number",
+       "990000331",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank account",
+       "Ending 0947",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Line 1",
+       "Team lunch, serves 25: 4 at $270.00, $1080.00",
+       "Page 1",
+       "Read"
+      ]
+     ]
+    },
+    "vendor": {
+     "status": "passed",
+     "finding": "Cedarline Catering is approved. Name and tax ID match our records.",
+     "rows": [
+      [
+       "Name",
+       "Cedarline Catering",
+       "Cedarline Catering",
+       "Match"
+      ],
+      [
+       "Tax ID",
+       "00-2650891",
+       "00-2650891",
+       "Match"
+      ],
+      [
+       "Approved vendor",
+       "",
+       "Approved",
+       "Yes"
+      ]
+     ]
+    },
+    "totals": {
+     "status": "passed",
+     "finding": "$1,080.00 includes $80.00 tax, leaving $1,000.00.",
+     "rows": [
+      [
+       "Quantity \u00d7 price, every line",
+       "1 line",
+       "All agree",
+       "Match"
+      ],
+      [
+       "Lines added up, tax included",
+       "$1,080.00",
+       "$1,080.00",
+       "Match"
+      ],
+      [
+       "Tax inside the total, at 8%",
+       "$80.00",
+       "$80.00",
+       "Match"
+      ]
+     ]
+    },
+    "repeat": {
+     "status": "passed",
+     "finding": "No earlier Cedarline Catering invoice uses CC-0871.",
+     "rows": [
+      [
+       "Invoice number",
+       "CC-0871",
+       "None with this number",
+       "New"
+      ]
+     ]
+    },
+    "po": {
+     "status": "passed",
+     "finding": "PO-1004 is open and was raised for Cedarline Catering.",
+     "rows": [
+      [
+       "PO number",
+       "PO-1004",
+       "PO-1004",
+       "Match"
+      ],
+      [
+       "Vendor",
+       "Cedarline Catering",
+       "Cedarline Catering",
+       "Match"
+      ],
+      [
+       "PO status",
+       "",
+       "Open",
+       "Open"
+      ]
+     ]
+    },
+    "match": {
+     "status": "passed",
+     "finding": "The item is on PO-1004, at the agreed price and within what's left.",
+     "rows": [
+      [
+       "Line 1",
+       "Team lunch, serves 25: 4 at $270.00",
+       "Team lunch, serves 25: 4 left at $250.00 ($270.00 with tax)",
+       "Match"
+      ],
+      [
+       "Amount before tax",
+       "$1,000.00",
+       "$1,000.00",
+       "Match"
+      ],
+      [
+       "Tax, at the PO's rate",
+       "$80.00",
+       "$80.00 at 8%",
+       "Match"
+      ]
+     ]
+    },
+    "recommend": {
+     "status": "passed",
+     "finding": "All 6 checks passed.",
+     "rows": []
+    }
+   },
+   "explained": [
+    "The prices include tax"
+   ],
+   "confirmed": true,
+   "balance": [
+    [
+     "Team lunch, serves 25",
+     "4.00",
+     "0.00"
+    ]
+   ]
+  },
+  "ironbridge-IF-3307.pdf": {
+   "state": "ready",
+   "summary": "All 6 checks passed.",
+   "po": "PO-1005",
+   "matches": [
+    {
+     "quantity": "4",
+     "line_number": 1
+    }
+   ],
+   "fields": {
+    "total": "518.40",
+    "currency": "USD",
+    "due_date": "2026-12-30",
+    "subtotal": "480.00",
+    "tax_rate": "8",
+    "bank_name": "Larkhaven Bank",
+    "po_number": "PO-1005",
+    "tax_amount": "38.40",
+    "service_end": "2026-11-30",
+    "vendor_name": "IRONBRIDGE FACILITIES",
+    "invoice_date": "2026-11-30",
+    "service_start": "2026-11-01",
+    "vendor_tax_id": "00-5903417",
+    "invoice_number": "IF-3307",
+    "prices_include_tax": null,
+    "bank_account_number": "4400962371",
+    "bank_routing_number": "990000114"
+   },
+   "lines": [
+    {
+     "unit": null,
+     "quantity": "4",
+     "line_total": "480.00",
+     "unit_price": "120.00",
+     "description": "Office cleaning visit"
+    }
+   ],
+   "steps": {
+    "read": {
+     "status": "passed",
+     "finding": "Found the details we need and 1 billed line on 1 page, from a scan.",
+     "rows": [
+      [
+       "Vendor name",
+       "IRONBRIDGE FACILITIES",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Vendor tax ID",
+       "00-5903417",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Invoice number",
+       "IF-3307",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Invoice date",
+       "30 Nov 2026",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Due date",
+       "30 Dec 2026",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "PO number",
+       "PO-1005",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Currency",
+       "USD",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Service period starts",
+       "1 Nov 2026",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Service period ends",
+       "30 Nov 2026",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Subtotal",
+       "$480.00",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Tax rate",
+       "8%",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Tax",
+       "$38.40",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Total due",
+       "$518.40",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Bank",
+       "Larkhaven Bank",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Bank routing number",
+       "990000114",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Bank account",
+       "Ending 2371",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Line 1",
+       "Office cleaning visit: 4 at $120.00, $480.00",
+       "Page 1",
+       "Read"
+      ]
+     ]
+    },
+    "vendor": {
+     "status": "passed",
+     "finding": "Ironbridge Facilities is approved. Name and tax ID match our records.",
+     "rows": [
+      [
+       "Name",
+       "IRONBRIDGE FACILITIES",
+       "Ironbridge Facilities",
+       "Match"
+      ],
+      [
+       "Tax ID",
+       "00-5903417",
+       "00-5903417",
+       "Match"
+      ],
+      [
+       "Approved vendor",
+       "",
+       "Approved",
+       "Yes"
+      ]
+     ]
+    },
+    "totals": {
+     "status": "passed",
+     "finding": "$480.00 plus $38.40 tax is $518.40.",
+     "rows": [
+      [
+       "Quantity \u00d7 price, every line",
+       "1 line",
+       "All agree",
+       "Match"
+      ],
+      [
+       "Lines added up",
+       "$480.00",
+       "$480.00",
+       "Match"
+      ],
+      [
+       "Tax at 8%",
+       "$38.40",
+       "$38.40",
+       "Match"
+      ],
+      [
+       "Total due",
+       "$518.40",
+       "$518.40",
+       "Match"
+      ]
+     ]
+    },
+    "repeat": {
+     "status": "passed",
+     "finding": "No earlier Ironbridge Facilities invoice uses IF-3307.",
+     "rows": [
+      [
+       "Invoice number",
+       "IF-3307",
+       "None with this number",
+       "New"
+      ]
+     ]
+    },
+    "po": {
+     "status": "passed",
+     "finding": "PO-1005 is open and was raised for Ironbridge Facilities.",
+     "rows": [
+      [
+       "PO number",
+       "PO-1005",
+       "PO-1005",
+       "Match"
+      ],
+      [
+       "Vendor",
+       "Ironbridge Facilities",
+       "Ironbridge Facilities",
+       "Match"
+      ],
+      [
+       "PO status",
+       "",
+       "Open",
+       "Open"
+      ]
+     ]
+    },
+    "match": {
+     "status": "passed",
+     "finding": "The item is on PO-1005, at the agreed price and within what's left.",
+     "rows": [
+      [
+       "Line 1",
+       "Office cleaning visit: 4 at $120.00",
+       "Office cleaning visit: 12 left at $120.00",
+       "Match"
+      ],
+      [
+       "Amount before tax",
+       "$480.00",
+       "$480.00",
+       "Match"
+      ],
+      [
+       "Tax, at the PO's rate",
+       "$38.40",
+       "$38.40 at 8%",
+       "Match"
+      ],
+      [
+       "Service period",
+       "1 Nov 2026 to 30 Nov 2026",
+       "1 Nov 2026 to 31 Jan 2027",
+       "Inside"
+      ]
+     ]
+    },
+    "recommend": {
+     "status": "passed",
+     "finding": "All 6 checks passed.",
+     "rows": []
+    }
+   },
+   "explained": [
+    "This bills part of PO-1005"
+   ],
+   "confirmed": true,
+   "balance": [
+    [
+     "Office cleaning visit",
+     "12.00",
+     "8.00"
+    ],
+    [
+     "Carpet deep clean",
+     "2.00",
+     "2.00"
+    ]
+   ]
+  },
+  "kestrel-KT-118264.pdf": {
+   "state": "ready",
+   "summary": "All 6 checks passed.",
+   "po": "PO-1006",
+   "matches": [
+    {
+     "quantity": "5",
+     "line_number": 1
+    },
+    {
+     "quantity": "5",
+     "line_number": 2
+    },
+    {
+     "quantity": "10",
+     "line_number": 3
+    },
+    {
+     "quantity": "10",
+     "line_number": 4
+    },
+    {
+     "quantity": "10",
+     "line_number": 5
+    },
+    {
+     "quantity": "10",
+     "line_number": 6
+    },
+    {
+     "quantity": "10",
+     "line_number": 7
+    },
+    {
+     "quantity": "10",
+     "line_number": 8
+    },
+    {
+     "quantity": "20",
+     "line_number": 9
+    },
+    {
+     "quantity": "5",
+     "line_number": 10
+    },
+    {
+     "quantity": "10",
+     "line_number": 11
+    },
+    {
+     "quantity": "20",
+     "line_number": 12
+    }
+   ],
+   "fields": {
+    "total": "11766.60",
+    "currency": "USD",
+    "due_date": "2027-01-08",
+    "subtotal": "10895.00",
+    "tax_rate": "8.00",
+    "bank_name": "Oakmarsh Bank",
+    "po_number": "PO-1006",
+    "tax_amount": "871.60",
+    "service_end": null,
+    "vendor_name": "Kestrel IT Supplies",
+    "invoice_date": "2026-12-09",
+    "service_start": null,
+    "vendor_tax_id": "00-8247160",
+    "invoice_number": "KT-118264",
+    "prices_include_tax": null,
+    "bank_account_number": "6027714830",
+    "bank_routing_number": "990000446"
+   },
+   "lines": [
+    {
+     "unit": null,
+     "quantity": "5",
+     "line_total": "4500.00",
+     "unit_price": "900.00",
+     "description": "Laptop, 14 inch, 16 GB"
+    },
+    {
+     "unit": null,
+     "quantity": "5",
+     "line_total": "800.00",
+     "unit_price": "160.00",
+     "description": "USB-C docking station"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "2200.00",
+     "unit_price": "220.00",
+     "description": "Monitor, 27 inch"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "650.00",
+     "unit_price": "65.00",
+     "description": "Monitor arm, single"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "400.00",
+     "unit_price": "40.00",
+     "description": "Wireless keyboard"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "250.00",
+     "unit_price": "25.00",
+     "description": "Wireless mouse"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "700.00",
+     "unit_price": "70.00",
+     "description": "USB headset with microphone"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "550.00",
+     "unit_price": "55.00",
+     "description": "Webcam, 1080p"
+    },
+    {
+     "unit": null,
+     "quantity": "20",
+     "line_total": "240.00",
+     "unit_price": "12.00",
+     "description": "USB-C cable, 2 m"
+    },
+    {
+     "unit": null,
+     "quantity": "5",
+     "line_total": "225.00",
+     "unit_price": "45.00",
+     "description": "Laptop bag, 14 inch"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "220.00",
+     "unit_price": "22.00",
+     "description": "Surge protector, 6 outlet"
+    },
+    {
+     "unit": null,
+     "quantity": "20",
+     "line_total": "160.00",
+     "unit_price": "8.00",
+     "description": "Ethernet cable, 5 m"
+    }
+   ],
+   "steps": {
+    "read": {
+     "status": "passed",
+     "finding": "Found the details we need and 12 billed lines on 2 pages.",
+     "rows": [
+      [
+       "Vendor name",
+       "Kestrel IT Supplies",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Vendor tax ID",
+       "00-8247160",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Invoice number",
+       "KT-118264",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice date",
+       "9 Dec 2026",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Due date",
+       "8 Jan 2027",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "PO number",
+       "PO-1006",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Currency",
+       "USD",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Subtotal",
+       "$10,895.00",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Tax rate",
+       "8%",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Tax",
+       "$871.60",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Total due",
+       "$11,766.60",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Bank",
+       "Oakmarsh Bank",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Bank routing number",
+       "990000446",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Bank account",
+       "Ending 4830",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Line 1",
+       "Laptop, 14 inch, 16 GB: 5 at $900.00, $4500.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 2",
+       "USB-C docking station: 5 at $160.00, $800.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 3",
+       "Monitor, 27 inch: 10 at $220.00, $2200.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 4",
+       "Monitor arm, single: 10 at $65.00, $650.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 5",
+       "Wireless keyboard: 10 at $40.00, $400.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 6",
+       "Wireless mouse: 10 at $25.00, $250.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 7",
+       "USB headset with microphone: 10 at $70.00, $700.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 8",
+       "Webcam, 1080p: 10 at $55.00, $550.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 9",
+       "USB-C cable, 2 m: 20 at $12.00, $240.00",
+       "Page 2",
+       "Read"
+      ],
+      [
+       "Line 10",
+       "Laptop bag, 14 inch: 5 at $45.00, $225.00",
+       "Page 2",
+       "Read"
+      ],
+      [
+       "Line 11",
+       "Surge protector, 6 outlet: 10 at $22.00, $220.00",
+       "Page 2",
+       "Read"
+      ],
+      [
+       "Line 12",
+       "Ethernet cable, 5 m: 20 at $8.00, $160.00",
+       "Page 2",
+       "Read"
+      ]
+     ]
+    },
+    "vendor": {
+     "status": "passed",
+     "finding": "Kestrel IT Supplies is approved. Name and tax ID match our records.",
+     "rows": [
+      [
+       "Name",
+       "Kestrel IT Supplies",
+       "Kestrel IT Supplies",
+       "Match"
+      ],
+      [
+       "Tax ID",
+       "00-8247160",
+       "00-8247160",
+       "Match"
+      ],
+      [
+       "Approved vendor",
+       "",
+       "Approved",
+       "Yes"
+      ]
+     ]
+    },
+    "totals": {
+     "status": "passed",
+     "finding": "$10,895.00 plus $871.60 tax is $11,766.60.",
+     "rows": [
+      [
+       "Quantity \u00d7 price, every line",
+       "12 lines",
+       "All agree",
+       "Match"
+      ],
+      [
+       "Lines added up",
+       "$10,895.00",
+       "$10,895.00",
+       "Match"
+      ],
+      [
+       "Tax at 8%",
+       "$871.60",
+       "$871.60",
+       "Match"
+      ],
+      [
+       "Total due",
+       "$11,766.60",
+       "$11,766.60",
+       "Match"
+      ]
+     ]
+    },
+    "repeat": {
+     "status": "passed",
+     "finding": "No earlier Kestrel IT Supplies invoice uses KT-118264.",
+     "rows": [
+      [
+       "Invoice number",
+       "KT-118264",
+       "None with this number",
+       "New"
+      ]
+     ]
+    },
+    "po": {
+     "status": "passed",
+     "finding": "PO-1006 is open and was raised for Kestrel IT Supplies.",
+     "rows": [
+      [
+       "PO number",
+       "PO-1006",
+       "PO-1006",
+       "Match"
+      ],
+      [
+       "Vendor",
+       "Kestrel IT Supplies",
+       "Kestrel IT Supplies",
+       "Match"
+      ],
+      [
+       "PO status",
+       "",
+       "Open",
+       "Open"
+      ]
+     ]
+    },
+    "match": {
+     "status": "passed",
+     "finding": "All 12 items are on PO-1006, at the agreed prices and within what's left.",
+     "rows": [
+      [
+       "Line 1",
+       "Laptop, 14 inch, 16 GB: 5 at $900.00",
+       "Laptop, 14 inch, 16 GB: 5 left at $900.00",
+       "Match"
+      ],
+      [
+       "Line 2",
+       "USB-C docking station: 5 at $160.00",
+       "USB-C docking station: 5 left at $160.00",
+       "Match"
+      ],
+      [
+       "Line 3",
+       "Monitor, 27 inch: 10 at $220.00",
+       "Monitor, 27 inch: 10 left at $220.00",
+       "Match"
+      ],
+      [
+       "Line 4",
+       "Monitor arm, single: 10 at $65.00",
+       "Monitor arm, single: 10 left at $65.00",
+       "Match"
+      ],
+      [
+       "Line 5",
+       "Wireless keyboard: 10 at $40.00",
+       "Wireless keyboard: 10 left at $40.00",
+       "Match"
+      ],
+      [
+       "Line 6",
+       "Wireless mouse: 10 at $25.00",
+       "Wireless mouse: 10 left at $25.00",
+       "Match"
+      ],
+      [
+       "Line 7",
+       "USB headset with microphone: 10 at $70.00",
+       "USB headset with microphone: 10 left at $70.00",
+       "Match"
+      ],
+      [
+       "Line 8",
+       "Webcam, 1080p: 10 at $55.00",
+       "Webcam, 1080p: 10 left at $55.00",
+       "Match"
+      ],
+      [
+       "Line 9",
+       "USB-C cable, 2 m: 20 at $12.00",
+       "USB-C cable, 2 m: 20 left at $12.00",
+       "Match"
+      ],
+      [
+       "Line 10",
+       "Laptop bag, 14 inch: 5 at $45.00",
+       "Laptop bag, 14 inch: 5 left at $45.00",
+       "Match"
+      ],
+      [
+       "Line 11",
+       "Surge protector, 6 outlet: 10 at $22.00",
+       "Surge protector, 6 outlet: 10 left at $22.00",
+       "Match"
+      ],
+      [
+       "Line 12",
+       "Ethernet cable, 5 m: 20 at $8.00",
+       "Ethernet cable, 5 m: 20 left at $8.00",
+       "Match"
+      ],
+      [
+       "Amount before tax",
+       "$10,895.00",
+       "$10,895.00",
+       "Match"
+      ],
+      [
+       "Tax, at the PO's rate",
+       "$871.60",
+       "$871.60 at 8%",
+       "Match"
+      ]
+     ]
+    },
+    "recommend": {
+     "status": "passed",
+     "finding": "All 6 checks passed.",
+     "rows": []
+    }
+   },
+   "explained": [],
+   "confirmed": true,
+   "balance": [
+    [
+     "Laptop, 14 inch, 16 GB",
+     "5.00",
+     "0.00"
+    ],
+    [
+     "USB-C docking station",
+     "5.00",
+     "0.00"
+    ],
+    [
+     "Monitor, 27 inch",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "Monitor arm, single",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "Wireless keyboard",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "Wireless mouse",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "USB headset with microphone",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "Webcam, 1080p",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "USB-C cable, 2 m",
+     "20.00",
+     "0.00"
+    ],
+    [
+     "Laptop bag, 14 inch",
+     "5.00",
+     "0.00"
+    ],
+    [
+     "Surge protector, 6 outlet",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "Ethernet cable, 5 m",
+     "20.00",
+     "0.00"
+    ]
+   ]
+  }
+ },
+ {
+  "harbor-paper-HP-20418.pdf": {
+   "state": "ready",
+   "summary": "All 6 checks passed.",
+   "po": "PO-1001",
+   "matches": [
+    {
+     "quantity": "20",
+     "line_number": 1
+    },
+    {
+     "quantity": "10",
+     "line_number": 2
+    }
+   ],
+   "fields": {
+    "total": "1166.40",
+    "currency": "USD",
+    "due_date": "2026-12-31",
+    "subtotal": "1080.00",
+    "tax_rate": "8",
+    "bank_name": "Larkhaven Bank",
+    "po_number": "PO-1001",
+    "tax_amount": "86.40",
+    "service_end": null,
+    "vendor_name": "Harbor Paper Co",
+    "invoice_date": "2026-12-01",
+    "service_start": null,
+    "vendor_tax_id": "00-4182736",
+    "invoice_number": "HP-20418",
+    "prices_include_tax": null,
+    "bank_account_number": "4400718205",
+    "bank_routing_number": "990000114"
+   },
+   "lines": [
+    {
+     "unit": "case",
+     "quantity": "20",
+     "line_total": "900.00",
+     "unit_price": "45.00",
+     "description": "Copy paper, letter size, 20 lb"
+    },
+    {
+     "unit": "box",
+     "quantity": "10",
+     "line_total": "180.00",
+     "unit_price": "18.00",
+     "description": "Envelopes, #10 white, box of 500"
+    }
+   ],
+   "steps": {
+    "read": {
+     "status": "passed",
+     "finding": "Found the details we need and 2 billed lines on 1 page.",
+     "rows": [
+      [
+       "Vendor name",
+       "Harbor Paper Co",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Vendor tax ID",
+       "00-4182736",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice number",
+       "HP-20418",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice date",
+       "1 Dec 2026",
+       "Page 1. Read as month/day/year",
+       "Found in PDF"
+      ],
+      [
+       "Due date",
+       "31 Dec 2026",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "PO number",
+       "PO-1001",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Currency",
+       "USD",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Subtotal",
+       "$1,080.00",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Tax rate",
+       "8%",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Tax",
+       "$86.40",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Total due",
+       "$1,166.40",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank",
+       "Larkhaven Bank",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank routing number",
+       "990000114",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank account",
+       "Ending 8205",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Line 1",
+       "Copy paper, letter size, 20 lb: 20 at $45.00, $900.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 2",
+       "Envelopes, #10 white, box of 500: 10 at $18.00, $180.00",
+       "Page 1",
+       "Read"
+      ]
+     ]
+    },
+    "vendor": {
+     "status": "passed",
+     "finding": "Harbor Paper Co is approved. Name and tax ID match our records.",
+     "rows": [
+      [
+       "Name",
+       "Harbor Paper Co",
+       "Harbor Paper Co",
+       "Match"
+      ],
+      [
+       "Tax ID",
+       "00-4182736",
+       "00-4182736",
+       "Match"
+      ],
+      [
+       "Approved vendor",
+       "",
+       "Approved",
+       "Yes"
+      ]
+     ]
+    },
+    "totals": {
+     "status": "passed",
+     "finding": "$1,080.00 plus $86.40 tax is $1,166.40.",
+     "rows": [
+      [
+       "Quantity \u00d7 price, every line",
+       "2 lines",
+       "All agree",
+       "Match"
+      ],
+      [
+       "Lines added up",
+       "$1,080.00",
+       "$1,080.00",
+       "Match"
+      ],
+      [
+       "Tax at 8%",
+       "$86.40",
+       "$86.40",
+       "Match"
+      ],
+      [
+       "Total due",
+       "$1,166.40",
+       "$1,166.40",
+       "Match"
+      ]
+     ]
+    },
+    "repeat": {
+     "status": "passed",
+     "finding": "No earlier Harbor Paper Co invoice uses HP-20418.",
+     "rows": [
+      [
+       "Invoice number",
+       "HP-20418",
+       "None with this number",
+       "New"
+      ]
+     ]
+    },
+    "po": {
+     "status": "passed",
+     "finding": "PO-1001 is open and was raised for Harbor Paper Co.",
+     "rows": [
+      [
+       "PO number",
+       "PO-1001",
+       "PO-1001",
+       "Match"
+      ],
+      [
+       "Vendor",
+       "Harbor Paper Co",
+       "Harbor Paper Co",
+       "Match"
+      ],
+      [
+       "PO status",
+       "",
+       "Open",
+       "Open"
+      ]
+     ]
+    },
+    "match": {
+     "status": "passed",
+     "finding": "Both items are on PO-1001, at the agreed prices and within what's left.",
+     "rows": [
+      [
+       "Line 1",
+       "Copy paper, letter size, 20 lb: 20 at $45.00",
+       "Copy paper, letter size, 20 lb: 20 left at $45.00",
+       "Match"
+      ],
+      [
+       "Line 2",
+       "Envelopes, #10 white, box of 500: 10 at $18.00",
+       "Envelopes, #10 white, box of 500: 10 left at $18.00",
+       "Match"
+      ],
+      [
+       "Amount before tax",
+       "$1,080.00",
+       "$1,080.00",
+       "Match"
+      ],
+      [
+       "Tax, at the PO's rate",
+       "$86.40",
+       "$86.40 at 8%",
+       "Match"
+      ]
+     ]
+    },
+    "recommend": {
+     "status": "passed",
+     "finding": "All 6 checks passed.",
+     "rows": []
+    }
+   },
+   "explained": [],
+   "confirmed": true,
+   "balance": [
+    [
+     "Copy paper, letter size, 20 lb",
+     "20.00",
+     "0.00"
+    ],
+    [
+     "Envelopes, #10 white, box of 500",
+     "10.00",
+     "0.00"
+    ]
+   ]
+  },
+  "brightdesk-BD-2291.pdf": {
+   "state": "ready",
+   "summary": "All 6 checks passed.",
+   "po": "PO-1007",
+   "matches": [
+    {
+     "quantity": "6",
+     "line_number": 1
+    },
+    {
+     "quantity": "5",
+     "line_number": 2
+    }
+   ],
+   "fields": {
+    "total": "3132.00",
+    "currency": "USD",
+    "due_date": "2027-01-13",
+    "subtotal": "2900.00",
+    "tax_rate": "8",
+    "bank_name": "Pinemere Bank",
+    "po_number": "PO-1007",
+    "tax_amount": "232.00",
+    "service_end": null,
+    "vendor_name": "BrightDesk Office Supplies LLC",
+    "invoice_date": "2026-12-14",
+    "service_start": null,
+    "vendor_tax_id": "00-7319054",
+    "invoice_number": "BD-2291",
+    "prices_include_tax": null,
+    "bank_account_number": "7302946618",
+    "bank_routing_number": "990000228"
+   },
+   "lines": [
+    {
+     "unit": null,
+     "quantity": "6",
+     "line_total": "900.00",
+     "unit_price": "150.00",
+     "description": "Ergonomic task chair (black)"
+    },
+    {
+     "unit": null,
+     "quantity": "5",
+     "line_total": "2000.00",
+     "unit_price": "400.00",
+     "description": "Workstation desk, 1400 mm"
+    }
+   ],
+   "steps": {
+    "read": {
+     "status": "passed",
+     "finding": "Found the details we need and 2 billed lines on 1 page.",
+     "rows": [
+      [
+       "Vendor name",
+       "BrightDesk Office Supplies LLC",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Vendor tax ID",
+       "00-7319054",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice number",
+       "BD-2291",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice date",
+       "14 Dec 2026",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Due date",
+       "13 Jan 2027",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "PO number",
+       "PO-1007",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Currency",
+       "USD",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Subtotal",
+       "$2,900.00",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Tax rate",
+       "8%",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Tax",
+       "$232.00",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Total due",
+       "$3,132.00",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank",
+       "Pinemere Bank",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank routing number",
+       "990000228",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank account",
+       "Ending 6618",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Line 1",
+       "Ergonomic task chair (black): 6 at $150.00, $900.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 2",
+       "Workstation desk, 1400 mm: 5 at $400.00, $2000.00",
+       "Page 1",
+       "Read"
+      ]
+     ]
+    },
+    "vendor": {
+     "status": "passed",
+     "finding": "The name is worded differently, but the tax ID proves this is BrightDesk Supplies.",
+     "rows": [
+      [
+       "Name",
+       "BrightDesk Office Supplies LLC",
+       "BrightDesk Supplies",
+       "Explained"
+      ],
+      [
+       "Tax ID",
+       "00-7319054",
+       "00-7319054",
+       "Match"
+      ],
+      [
+       "Approved vendor",
+       "",
+       "Approved",
+       "Yes"
+      ]
+     ]
+    },
+    "totals": {
+     "status": "passed",
+     "finding": "$2,900.00 plus $232.00 tax is $3,132.00.",
+     "rows": [
+      [
+       "Quantity \u00d7 price, every line",
+       "2 lines",
+       "All agree",
+       "Match"
+      ],
+      [
+       "Lines added up",
+       "$2,900.00",
+       "$2,900.00",
+       "Match"
+      ],
+      [
+       "Tax at 8%",
+       "$232.00",
+       "$232.00",
+       "Match"
+      ],
+      [
+       "Total due",
+       "$3,132.00",
+       "$3,132.00",
+       "Match"
+      ]
+     ]
+    },
+    "repeat": {
+     "status": "passed",
+     "finding": "No earlier BrightDesk Supplies invoice uses BD-2291.",
+     "rows": [
+      [
+       "Invoice number",
+       "BD-2291",
+       "None with this number",
+       "New"
+      ]
+     ]
+    },
+    "po": {
+     "status": "passed",
+     "finding": "PO-1007 is open and was raised for BrightDesk Supplies.",
+     "rows": [
+      [
+       "PO number",
+       "PO-1007",
+       "PO-1007",
+       "Match"
+      ],
+      [
+       "Vendor",
+       "BrightDesk Supplies",
+       "BrightDesk Supplies",
+       "Match"
+      ],
+      [
+       "PO status",
+       "",
+       "Open",
+       "Open"
+      ]
+     ]
+    },
+    "match": {
+     "status": "passed",
+     "finding": "Both items are on PO-1007, at the agreed prices and within what's left.",
+     "rows": [
+      [
+       "Line 1",
+       "Ergonomic task chair (black): 6 at $150.00",
+       "Office chair, black: 10 left at $150.00",
+       "Explained"
+      ],
+      [
+       "Line 2",
+       "Workstation desk, 1400 mm: 5 at $400.00",
+       "Office desk, 140 cm: 5 left at $400.00",
+       "Explained"
+      ],
+      [
+       "Amount before tax",
+       "$2,900.00",
+       "$2,900.00",
+       "Match"
+      ],
+      [
+       "Tax, at the PO's rate",
+       "$232.00",
+       "$232.00 at 8%",
+       "Match"
+      ]
+     ]
+    },
+    "recommend": {
+     "status": "passed",
+     "finding": "All 6 checks passed.",
+     "rows": []
+    }
+   },
+   "explained": [
+    "The invoice says \"BrightDesk Office Supplies LLC\" and we have \"BrightDesk Supplies\"",
+    "\"Ergonomic task chair (black)\" is our \"Office chair, black\"",
+    "\"Workstation desk, 1400 mm\" is our \"Office desk, 140 cm\"",
+    "This bills part of PO-1007"
+   ],
+   "confirmed": true,
+   "balance": [
+    [
+     "Office chair, black",
+     "10.00",
+     "4.00"
+    ],
+    [
+     "Office desk, 140 cm",
+     "5.00",
+     "0.00"
+    ]
+   ]
+  },
+  "cedarline-CC-0871.pdf": {
+   "state": "ready",
+   "summary": "All 6 checks passed.",
+   "po": "PO-1004",
+   "matches": [
+    {
+     "quantity": "4",
+     "line_number": 1
+    }
+   ],
+   "fields": {
+    "total": "1080.00",
+    "currency": "USD",
+    "due_date": "2027-01-02",
+    "subtotal": null,
+    "tax_rate": "8",
+    "bank_name": "Quillstone Bank",
+    "po_number": "PO-1004",
+    "tax_amount": "80.00",
+    "service_end": null,
+    "vendor_name": "Cedarline Catering",
+    "invoice_date": "2026-12-03",
+    "service_start": null,
+    "vendor_tax_id": "00-2650891",
+    "invoice_number": "CC-0871",
+    "prices_include_tax": "yes",
+    "bank_account_number": "1185530947",
+    "bank_routing_number": "990000331"
+   },
+   "lines": [
+    {
+     "unit": null,
+     "quantity": "4",
+     "line_total": "1080.00",
+     "unit_price": "270.00",
+     "description": "Team lunch, serves 25"
+    }
+   ],
+   "steps": {
+    "read": {
+     "status": "passed",
+     "finding": "Found the details we need and 1 billed line on 1 page.",
+     "rows": [
+      [
+       "Vendor name",
+       "Cedarline Catering",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Vendor tax ID",
+       "00-2650891",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice number",
+       "CC-0871",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice date",
+       "3 Dec 2026",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Due date",
+       "2 Jan 2027",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "PO number",
+       "PO-1004",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Currency",
+       "USD",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Tax rate",
+       "8%",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Tax",
+       "$80.00",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Total due",
+       "$1,080.00",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Prices include tax",
+       "Yes",
+       "Page 1",
+       "Read by AI"
+      ],
+      [
+       "Bank",
+       "Quillstone Bank",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank routing number",
+       "990000331",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Bank account",
+       "Ending 0947",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Line 1",
+       "Team lunch, serves 25: 4 at $270.00, $1080.00",
+       "Page 1",
+       "Read"
+      ]
+     ]
+    },
+    "vendor": {
+     "status": "passed",
+     "finding": "Cedarline Catering is approved. Name and tax ID match our records.",
+     "rows": [
+      [
+       "Name",
+       "Cedarline Catering",
+       "Cedarline Catering",
+       "Match"
+      ],
+      [
+       "Tax ID",
+       "00-2650891",
+       "00-2650891",
+       "Match"
+      ],
+      [
+       "Approved vendor",
+       "",
+       "Approved",
+       "Yes"
+      ]
+     ]
+    },
+    "totals": {
+     "status": "passed",
+     "finding": "$1,080.00 includes $80.00 tax, leaving $1,000.00.",
+     "rows": [
+      [
+       "Quantity \u00d7 price, every line",
+       "1 line",
+       "All agree",
+       "Match"
+      ],
+      [
+       "Lines added up, tax included",
+       "$1,080.00",
+       "$1,080.00",
+       "Match"
+      ],
+      [
+       "Tax inside the total, at 8%",
+       "$80.00",
+       "$80.00",
+       "Match"
+      ]
+     ]
+    },
+    "repeat": {
+     "status": "passed",
+     "finding": "No earlier Cedarline Catering invoice uses CC-0871.",
+     "rows": [
+      [
+       "Invoice number",
+       "CC-0871",
+       "None with this number",
+       "New"
+      ]
+     ]
+    },
+    "po": {
+     "status": "passed",
+     "finding": "PO-1004 is open and was raised for Cedarline Catering.",
+     "rows": [
+      [
+       "PO number",
+       "PO-1004",
+       "PO-1004",
+       "Match"
+      ],
+      [
+       "Vendor",
+       "Cedarline Catering",
+       "Cedarline Catering",
+       "Match"
+      ],
+      [
+       "PO status",
+       "",
+       "Open",
+       "Open"
+      ]
+     ]
+    },
+    "match": {
+     "status": "passed",
+     "finding": "The item is on PO-1004, at the agreed price and within what's left.",
+     "rows": [
+      [
+       "Line 1",
+       "Team lunch, serves 25: 4 at $270.00",
+       "Team lunch, serves 25: 4 left at $250.00 ($270.00 with tax)",
+       "Match"
+      ],
+      [
+       "Amount before tax",
+       "$1,000.00",
+       "$1,000.00",
+       "Match"
+      ],
+      [
+       "Tax, at the PO's rate",
+       "$80.00",
+       "$80.00 at 8%",
+       "Match"
+      ]
+     ]
+    },
+    "recommend": {
+     "status": "passed",
+     "finding": "All 6 checks passed.",
+     "rows": []
+    }
+   },
+   "explained": [
+    "The prices include tax"
+   ],
+   "confirmed": true,
+   "balance": [
+    [
+     "Team lunch, serves 25",
+     "4.00",
+     "0.00"
+    ]
+   ]
+  },
+  "ironbridge-IF-3307.pdf": {
+   "state": "ready",
+   "summary": "All 6 checks passed.",
+   "po": "PO-1005",
+   "matches": [
+    {
+     "quantity": "4",
+     "line_number": 1
+    }
+   ],
+   "fields": {
+    "total": "518.40",
+    "currency": "USD",
+    "due_date": "2026-12-30",
+    "subtotal": "480.00",
+    "tax_rate": "8",
+    "bank_name": "Larkhaven Bank",
+    "po_number": "PO-1005",
+    "tax_amount": "38.40",
+    "service_end": "2026-11-30",
+    "vendor_name": "IRONBRIDGE FACILITIES",
+    "invoice_date": "2026-11-30",
+    "service_start": "2026-11-01",
+    "vendor_tax_id": "00-5903417",
+    "invoice_number": "IF-3307",
+    "prices_include_tax": null,
+    "bank_account_number": "4400962371",
+    "bank_routing_number": "990000114"
+   },
+   "lines": [
+    {
+     "unit": null,
+     "quantity": "4",
+     "line_total": "480.00",
+     "unit_price": "120.00",
+     "description": "Office cleaning visit"
+    }
+   ],
+   "steps": {
+    "read": {
+     "status": "passed",
+     "finding": "Found the details we need and 1 billed line on 1 page, from a scan.",
+     "rows": [
+      [
+       "Vendor name",
+       "IRONBRIDGE FACILITIES",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Vendor tax ID",
+       "00-5903417",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Invoice number",
+       "IF-3307",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Invoice date",
+       "30 Nov 2026",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Due date",
+       "30 Dec 2026",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "PO number",
+       "PO-1005",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Currency",
+       "USD",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Service period starts",
+       "1 Nov 2026",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Service period ends",
+       "30 Nov 2026",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Subtotal",
+       "$480.00",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Tax rate",
+       "8%",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Tax",
+       "$38.40",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Total due",
+       "$518.40",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Bank",
+       "Larkhaven Bank",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Bank routing number",
+       "990000114",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Bank account",
+       "Ending 2371",
+       "Page 1",
+       "Read from scan"
+      ],
+      [
+       "Line 1",
+       "Office cleaning visit: 4 at $120.00, $480.00",
+       "Page 1",
+       "Read"
+      ]
+     ]
+    },
+    "vendor": {
+     "status": "passed",
+     "finding": "Ironbridge Facilities is approved. Name and tax ID match our records.",
+     "rows": [
+      [
+       "Name",
+       "IRONBRIDGE FACILITIES",
+       "Ironbridge Facilities",
+       "Match"
+      ],
+      [
+       "Tax ID",
+       "00-5903417",
+       "00-5903417",
+       "Match"
+      ],
+      [
+       "Approved vendor",
+       "",
+       "Approved",
+       "Yes"
+      ]
+     ]
+    },
+    "totals": {
+     "status": "passed",
+     "finding": "$480.00 plus $38.40 tax is $518.40.",
+     "rows": [
+      [
+       "Quantity \u00d7 price, every line",
+       "1 line",
+       "All agree",
+       "Match"
+      ],
+      [
+       "Lines added up",
+       "$480.00",
+       "$480.00",
+       "Match"
+      ],
+      [
+       "Tax at 8%",
+       "$38.40",
+       "$38.40",
+       "Match"
+      ],
+      [
+       "Total due",
+       "$518.40",
+       "$518.40",
+       "Match"
+      ]
+     ]
+    },
+    "repeat": {
+     "status": "passed",
+     "finding": "No earlier Ironbridge Facilities invoice uses IF-3307.",
+     "rows": [
+      [
+       "Invoice number",
+       "IF-3307",
+       "None with this number",
+       "New"
+      ]
+     ]
+    },
+    "po": {
+     "status": "passed",
+     "finding": "PO-1005 is open and was raised for Ironbridge Facilities.",
+     "rows": [
+      [
+       "PO number",
+       "PO-1005",
+       "PO-1005",
+       "Match"
+      ],
+      [
+       "Vendor",
+       "Ironbridge Facilities",
+       "Ironbridge Facilities",
+       "Match"
+      ],
+      [
+       "PO status",
+       "",
+       "Open",
+       "Open"
+      ]
+     ]
+    },
+    "match": {
+     "status": "passed",
+     "finding": "The item is on PO-1005, at the agreed price and within what's left.",
+     "rows": [
+      [
+       "Line 1",
+       "Office cleaning visit: 4 at $120.00",
+       "Office cleaning visit: 12 left at $120.00",
+       "Match"
+      ],
+      [
+       "Amount before tax",
+       "$480.00",
+       "$480.00",
+       "Match"
+      ],
+      [
+       "Tax, at the PO's rate",
+       "$38.40",
+       "$38.40 at 8%",
+       "Match"
+      ],
+      [
+       "Service period",
+       "1 Nov 2026 to 30 Nov 2026",
+       "1 Nov 2026 to 31 Jan 2027",
+       "Inside"
+      ]
+     ]
+    },
+    "recommend": {
+     "status": "passed",
+     "finding": "All 6 checks passed.",
+     "rows": []
+    }
+   },
+   "explained": [
+    "This bills part of PO-1005"
+   ],
+   "confirmed": true,
+   "balance": [
+    [
+     "Office cleaning visit",
+     "12.00",
+     "8.00"
+    ],
+    [
+     "Carpet deep clean",
+     "2.00",
+     "2.00"
+    ]
+   ]
+  },
+  "kestrel-KT-118264.pdf": {
+   "state": "ready",
+   "summary": "All 6 checks passed.",
+   "po": "PO-1006",
+   "matches": [
+    {
+     "quantity": "5",
+     "line_number": 1
+    },
+    {
+     "quantity": "5",
+     "line_number": 2
+    },
+    {
+     "quantity": "10",
+     "line_number": 3
+    },
+    {
+     "quantity": "10",
+     "line_number": 4
+    },
+    {
+     "quantity": "10",
+     "line_number": 5
+    },
+    {
+     "quantity": "10",
+     "line_number": 6
+    },
+    {
+     "quantity": "10",
+     "line_number": 7
+    },
+    {
+     "quantity": "10",
+     "line_number": 8
+    },
+    {
+     "quantity": "20",
+     "line_number": 9
+    },
+    {
+     "quantity": "5",
+     "line_number": 10
+    },
+    {
+     "quantity": "10",
+     "line_number": 11
+    },
+    {
+     "quantity": "20",
+     "line_number": 12
+    }
+   ],
+   "fields": {
+    "total": "11766.60",
+    "currency": "USD",
+    "due_date": "2027-01-08",
+    "subtotal": "10895.00",
+    "tax_rate": "8.00",
+    "bank_name": "Oakmarsh Bank",
+    "po_number": "PO-1006",
+    "tax_amount": "871.60",
+    "service_end": null,
+    "vendor_name": "Kestrel IT Supplies",
+    "invoice_date": "2026-12-09",
+    "service_start": null,
+    "vendor_tax_id": "00-8247160",
+    "invoice_number": "KT-118264",
+    "prices_include_tax": null,
+    "bank_account_number": "6027714830",
+    "bank_routing_number": "990000446"
+   },
+   "lines": [
+    {
+     "unit": null,
+     "quantity": "5",
+     "line_total": "4500.00",
+     "unit_price": "900.00",
+     "description": "Laptop, 14 inch, 16 GB"
+    },
+    {
+     "unit": null,
+     "quantity": "5",
+     "line_total": "800.00",
+     "unit_price": "160.00",
+     "description": "USB-C docking station"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "2200.00",
+     "unit_price": "220.00",
+     "description": "Monitor, 27 inch"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "650.00",
+     "unit_price": "65.00",
+     "description": "Monitor arm, single"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "400.00",
+     "unit_price": "40.00",
+     "description": "Wireless keyboard"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "250.00",
+     "unit_price": "25.00",
+     "description": "Wireless mouse"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "700.00",
+     "unit_price": "70.00",
+     "description": "USB headset with microphone"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "550.00",
+     "unit_price": "55.00",
+     "description": "Webcam, 1080p"
+    },
+    {
+     "unit": null,
+     "quantity": "20",
+     "line_total": "240.00",
+     "unit_price": "12.00",
+     "description": "USB-C cable, 2 m"
+    },
+    {
+     "unit": null,
+     "quantity": "5",
+     "line_total": "225.00",
+     "unit_price": "45.00",
+     "description": "Laptop bag, 14 inch"
+    },
+    {
+     "unit": null,
+     "quantity": "10",
+     "line_total": "220.00",
+     "unit_price": "22.00",
+     "description": "Surge protector, 6 outlet"
+    },
+    {
+     "unit": null,
+     "quantity": "20",
+     "line_total": "160.00",
+     "unit_price": "8.00",
+     "description": "Ethernet cable, 5 m"
+    }
+   ],
+   "steps": {
+    "read": {
+     "status": "passed",
+     "finding": "Found the details we need and 12 billed lines on 2 pages.",
+     "rows": [
+      [
+       "Vendor name",
+       "Kestrel IT Supplies",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Vendor tax ID",
+       "00-8247160",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Invoice number",
+       "KT-118264",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Invoice date",
+       "9 Dec 2026",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Due date",
+       "8 Jan 2027",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "PO number",
+       "PO-1006",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Currency",
+       "USD",
+       "Page 1",
+       "Found in PDF"
+      ],
+      [
+       "Subtotal",
+       "$10,895.00",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Tax rate",
+       "8%",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Tax",
+       "$871.60",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Total due",
+       "$11,766.60",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Bank",
+       "Oakmarsh Bank",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Bank routing number",
+       "990000446",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Bank account",
+       "Ending 4830",
+       "Page 2",
+       "Found in PDF"
+      ],
+      [
+       "Line 1",
+       "Laptop, 14 inch, 16 GB: 5 at $900.00, $4500.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 2",
+       "USB-C docking station: 5 at $160.00, $800.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 3",
+       "Monitor, 27 inch: 10 at $220.00, $2200.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 4",
+       "Monitor arm, single: 10 at $65.00, $650.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 5",
+       "Wireless keyboard: 10 at $40.00, $400.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 6",
+       "Wireless mouse: 10 at $25.00, $250.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 7",
+       "USB headset with microphone: 10 at $70.00, $700.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 8",
+       "Webcam, 1080p: 10 at $55.00, $550.00",
+       "Page 1",
+       "Read"
+      ],
+      [
+       "Line 9",
+       "USB-C cable, 2 m: 20 at $12.00, $240.00",
+       "Page 2",
+       "Read"
+      ],
+      [
+       "Line 10",
+       "Laptop bag, 14 inch: 5 at $45.00, $225.00",
+       "Page 2",
+       "Read"
+      ],
+      [
+       "Line 11",
+       "Surge protector, 6 outlet: 10 at $22.00, $220.00",
+       "Page 2",
+       "Read"
+      ],
+      [
+       "Line 12",
+       "Ethernet cable, 5 m: 20 at $8.00, $160.00",
+       "Page 2",
+       "Read"
+      ]
+     ]
+    },
+    "vendor": {
+     "status": "passed",
+     "finding": "Kestrel IT Supplies is approved. Name and tax ID match our records.",
+     "rows": [
+      [
+       "Name",
+       "Kestrel IT Supplies",
+       "Kestrel IT Supplies",
+       "Match"
+      ],
+      [
+       "Tax ID",
+       "00-8247160",
+       "00-8247160",
+       "Match"
+      ],
+      [
+       "Approved vendor",
+       "",
+       "Approved",
+       "Yes"
+      ]
+     ]
+    },
+    "totals": {
+     "status": "passed",
+     "finding": "$10,895.00 plus $871.60 tax is $11,766.60.",
+     "rows": [
+      [
+       "Quantity \u00d7 price, every line",
+       "12 lines",
+       "All agree",
+       "Match"
+      ],
+      [
+       "Lines added up",
+       "$10,895.00",
+       "$10,895.00",
+       "Match"
+      ],
+      [
+       "Tax at 8%",
+       "$871.60",
+       "$871.60",
+       "Match"
+      ],
+      [
+       "Total due",
+       "$11,766.60",
+       "$11,766.60",
+       "Match"
+      ]
+     ]
+    },
+    "repeat": {
+     "status": "passed",
+     "finding": "No earlier Kestrel IT Supplies invoice uses KT-118264.",
+     "rows": [
+      [
+       "Invoice number",
+       "KT-118264",
+       "None with this number",
+       "New"
+      ]
+     ]
+    },
+    "po": {
+     "status": "passed",
+     "finding": "PO-1006 is open and was raised for Kestrel IT Supplies.",
+     "rows": [
+      [
+       "PO number",
+       "PO-1006",
+       "PO-1006",
+       "Match"
+      ],
+      [
+       "Vendor",
+       "Kestrel IT Supplies",
+       "Kestrel IT Supplies",
+       "Match"
+      ],
+      [
+       "PO status",
+       "",
+       "Open",
+       "Open"
+      ]
+     ]
+    },
+    "match": {
+     "status": "passed",
+     "finding": "All 12 items are on PO-1006, at the agreed prices and within what's left.",
+     "rows": [
+      [
+       "Line 1",
+       "Laptop, 14 inch, 16 GB: 5 at $900.00",
+       "Laptop, 14 inch, 16 GB: 5 left at $900.00",
+       "Match"
+      ],
+      [
+       "Line 2",
+       "USB-C docking station: 5 at $160.00",
+       "USB-C docking station: 5 left at $160.00",
+       "Match"
+      ],
+      [
+       "Line 3",
+       "Monitor, 27 inch: 10 at $220.00",
+       "Monitor, 27 inch: 10 left at $220.00",
+       "Match"
+      ],
+      [
+       "Line 4",
+       "Monitor arm, single: 10 at $65.00",
+       "Monitor arm, single: 10 left at $65.00",
+       "Match"
+      ],
+      [
+       "Line 5",
+       "Wireless keyboard: 10 at $40.00",
+       "Wireless keyboard: 10 left at $40.00",
+       "Match"
+      ],
+      [
+       "Line 6",
+       "Wireless mouse: 10 at $25.00",
+       "Wireless mouse: 10 left at $25.00",
+       "Match"
+      ],
+      [
+       "Line 7",
+       "USB headset with microphone: 10 at $70.00",
+       "USB headset with microphone: 10 left at $70.00",
+       "Match"
+      ],
+      [
+       "Line 8",
+       "Webcam, 1080p: 10 at $55.00",
+       "Webcam, 1080p: 10 left at $55.00",
+       "Match"
+      ],
+      [
+       "Line 9",
+       "USB-C cable, 2 m: 20 at $12.00",
+       "USB-C cable, 2 m: 20 left at $12.00",
+       "Match"
+      ],
+      [
+       "Line 10",
+       "Laptop bag, 14 inch: 5 at $45.00",
+       "Laptop bag, 14 inch: 5 left at $45.00",
+       "Match"
+      ],
+      [
+       "Line 11",
+       "Surge protector, 6 outlet: 10 at $22.00",
+       "Surge protector, 6 outlet: 10 left at $22.00",
+       "Match"
+      ],
+      [
+       "Line 12",
+       "Ethernet cable, 5 m: 20 at $8.00",
+       "Ethernet cable, 5 m: 20 left at $8.00",
+       "Match"
+      ],
+      [
+       "Amount before tax",
+       "$10,895.00",
+       "$10,895.00",
+       "Match"
+      ],
+      [
+       "Tax, at the PO's rate",
+       "$871.60",
+       "$871.60 at 8%",
+       "Match"
+      ]
+     ]
+    },
+    "recommend": {
+     "status": "passed",
+     "finding": "All 6 checks passed.",
+     "rows": []
+    }
+   },
+   "explained": [],
+   "confirmed": true,
+   "balance": [
+    [
+     "Laptop, 14 inch, 16 GB",
+     "5.00",
+     "0.00"
+    ],
+    [
+     "USB-C docking station",
+     "5.00",
+     "0.00"
+    ],
+    [
+     "Monitor, 27 inch",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "Monitor arm, single",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "Wireless keyboard",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "Wireless mouse",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "USB headset with microphone",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "Webcam, 1080p",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "USB-C cable, 2 m",
+     "20.00",
+     "0.00"
+    ],
+    [
+     "Laptop bag, 14 inch",
+     "5.00",
+     "0.00"
+    ],
+    [
+     "Surge protector, 6 outlet",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "Ethernet cable, 5 m",
+     "20.00",
+     "0.00"
+    ]
+   ]
+  }
+ }
+]

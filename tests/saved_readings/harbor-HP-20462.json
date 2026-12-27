@@ -1,0 +1,262 @@
+{
+ "document_type": "invoice",
+ "vendor_name": {
+  "value": "Harbor Paper Co",
+  "printed_text": "Harbor Paper Co",
+  "page": 1,
+  "box": [
+   66,
+   88,
+   86,
+   334
+  ]
+ },
+ "vendor_tax_id": {
+  "value": "00-4182736",
+  "printed_text": "00-4182736",
+  "page": 1,
+  "box": [
+   128,
+   138,
+   139,
+   218
+  ]
+ },
+ "vendor_phone": {
+  "value": "(555) 555-0112",
+  "printed_text": "(555) 555-0112",
+  "page": 1,
+  "box": [
+   112,
+   131,
+   126,
+   234
+  ]
+ },
+ "document_title": {
+  "value": "INVOICE",
+  "printed_text": "INVOICE",
+  "page": 1,
+  "box": [
+   62,
+   737,
+   84,
+   910
+  ]
+ },
+ "billed_to": {
+  "value": "Alder & Vale Inc.",
+  "printed_text": "Alder & Vale Inc.",
+  "page": 1,
+  "box": [
+   197,
+   86,
+   209,
+   217
+  ]
+ },
+ "invoice_number": {
+  "value": "HP-20462",
+  "printed_text": "HP-20462",
+  "page": 1,
+  "box": [
+   177,
+   836,
+   188,
+   911
+  ]
+ },
+ "invoice_date": {
+  "value": "2026-12-15",
+  "printed_text": "12/15/2026",
+  "page": 1,
+  "box": [
+   196,
+   829,
+   207,
+   911
+  ]
+ },
+ "due_date": {
+  "value": "2027-01-14",
+  "printed_text": "01/14/2027",
+  "page": 1,
+  "box": [
+   215,
+   828,
+   225,
+   911
+  ]
+ },
+ "po_number": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "currency": {
+  "value": "$",
+  "printed_text": "$",
+  "page": 1,
+  "box": [
+   351,
+   661,
+   363,
+   669
+  ]
+ },
+ "service_start": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "service_end": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "subtotal": {
+  "value": "1575.00",
+  "printed_text": "1,575.00",
+  "page": 1,
+  "box": [
+   391,
+   839,
+   401,
+   903
+  ]
+ },
+ "tax_rate": {
+  "value": "8",
+  "printed_text": "8",
+  "page": 1,
+  "box": [
+   414,
+   729,
+   426,
+   737
+  ]
+ },
+ "tax_amount": {
+  "value": "126.00",
+  "printed_text": "126.00",
+  "page": 1,
+  "box": [
+   414,
+   853,
+   424,
+   904
+  ]
+ },
+ "total": {
+  "value": "1701.00",
+  "printed_text": "1,701.00",
+  "page": 1,
+  "box": [
+   435,
+   832,
+   447,
+   903
+  ]
+ },
+ "prices_include_tax": {
+  "value": null,
+  "printed_text": null,
+  "page": null,
+  "box": null
+ },
+ "bank_name": {
+  "value": "Larkhaven Bank",
+  "printed_text": "Larkhaven Bank",
+  "page": 1,
+  "box": [
+   819,
+   259,
+   830,
+   378
+  ]
+ },
+ "bank_routing_number": {
+  "value": "990000114",
+  "printed_text": "990000114",
+  "page": 1,
+  "box": [
+   838,
+   258,
+   848,
+   340
+  ]
+ },
+ "bank_account_number": {
+  "value": "4400718205",
+  "printed_text": "4400718205",
+  "page": 1,
+  "box": [
+   856,
+   258,
+   868,
+   348
+  ]
+ },
+ "lines": [
+  {
+   "description": {
+    "value": "Copy paper, letter size, 20 lb",
+    "printed_text": "Copy paper, letter size, 20 lb",
+    "page": 1,
+    "box": [
+     352,
+     253,
+     365,
+     461
+    ]
+   },
+   "quantity": {
+    "value": "35",
+    "printed_text": "35",
+    "page": 1,
+    "box": [
+     353,
+     95,
+     364,
+     112
+    ]
+   },
+   "unit": {
+    "value": "case",
+    "printed_text": "case",
+    "page": 1,
+    "box": [
+     353,
+     170,
+     362,
+     203
+    ]
+   },
+   "unit_price": {
+    "value": "45.00",
+    "printed_text": "45.00",
+    "page": 1,
+    "box": [
+     352,
+     669,
+     363,
+     711
+    ]
+   },
+   "line_total": {
+    "value": "1575.00",
+    "printed_text": "1,575.00",
+    "page": 1,
+    "box": [
+     351,
+     798,
+     363,
+     863
+    ]
+   }
+  }
+ ]
+}

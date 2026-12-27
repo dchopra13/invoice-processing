@@ -90,7 +90,7 @@ GOOD = (200, {"choices": [{"finish_reason": "stop", "message": {"content": "{\"o
 
 
 @pytest.mark.parametrize("replies, message", [
-    ([(429, {})], "free usage limit"), ([(503, {}), (503, {})], "overloaded"), ([(401, {})], "refused"), ([(404, {})], "refused"),
+    ([(429, {}), (429, {})], "free usage limit"), ([(503, {}), (503, {})], "overloaded"), ([(401, {})], "refused"), ([(404, {})], "refused"),
     ([httpx.ReadTimeout("x"), httpx.ReadTimeout("x")], "in time"), ([httpx.ConnectError("x"), httpx.ConnectError("x")], "reach"),
     ([(200, {"choices": []})], "incomplete"),
     ([(200, {"choices": [{"finish_reason": "length", "message": {"content": "{}"}}]})], "incomplete")])
@@ -111,3 +111,14 @@ def test_prices_are_withheld_when_asking_about_wording(monkeypatch):
         "matches": [{"invoice_line": 1, "purchase_order_line": 1, "reason": "Same"}, {"invoice_line": 2, "purchase_order_line": 9, "reason": "Invented"}]})
     assert gemini.match_wording({1: "Task chair", 2: "Desk"}, {1: "Office chair"}) == {1: (1, "Same")}
     assert "$" not in asked["text"] and "150" not in asked["text"]
+
+
+@pytest.mark.parametrize("failure", [(429, {}), (503, {}), httpx.ReadTimeout("x")])
+def test_the_backup_model_takes_over_and_is_named(monkeypatch, failure):
+    calls = gemini_says(monkeypatch, failure, GOOD)
+    assert gemini.read_invoice([b"page"]) == {"ok": True}
+    assert [c["json"]["model"] for c in calls] == [gemini.MODEL, gemini.BACKUP_MODEL]
+    assert gemini.model_used() == "Gemini 3.1 Flash-Lite"
+    gemini_says(monkeypatch, GOOD)
+    gemini.read_invoice([b"page"])
+    assert gemini.model_used() == "Gemini 3.5 Flash-Lite"
