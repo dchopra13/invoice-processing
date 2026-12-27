@@ -266,11 +266,11 @@ SUMMARY_COLUMNS = """r.id, r.created_at, r.state, r.file_name, r.is_scan, r.vend
                      r.po_number, r.po_inferred, r.summary, r.net, r.problems AS problem_codes, r.exceptions, r.model, d.name AS decided_by, d.reason AS decision_reason, d.decided_at"""
 
 
-def recent(limit=None, states=None):
+def recent(limit=None, states=None, vendor_id=None):
     with database.connect() as conn:
         rows = conn.execute(f"""SELECT {SUMMARY_COLUMNS} FROM runs r LEFT JOIN decisions d ON d.run_id = r.id
-            WHERE %(states)s::text[] IS NULL OR r.state = ANY(%(states)s) ORDER BY r.id DESC LIMIT %(limit)s""",
-            {"states": states, "limit": limit}).fetchall()
+            WHERE (%(states)s::text[] IS NULL OR r.state = ANY(%(states)s)) AND (%(vendor)s::text IS NULL OR r.vendor_id = %(vendor)s) ORDER BY r.id DESC LIMIT %(limit)s""",
+            {"states": states, "limit": limit, "vendor": vendor_id}).fetchall()
     for run in rows:
         run["outcome"] = _outcome(run)
     return rows
@@ -283,6 +283,12 @@ def _outcome(run):
     if run["state"] == "rejected":
         return f"Rejected by {run['decided_by']}: {run['decision_reason']}"
     return "Checks in progress" if run["state"] == "running" else run["summary"]
+
+
+def approved_numbers():
+    """{(vendor, invoice number)} already approved. The sample list uses it to show whether a requirement is met."""
+    with database.connect() as conn:
+        return {(r["vendor_id"], r["invoice_number"]) for r in conn.execute("SELECT vendor_id, invoice_number FROM runs WHERE state = 'approved'").fetchall()}
 
 
 def counts():

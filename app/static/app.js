@@ -116,6 +116,12 @@ function select(step, scroll = true) {
   if (first && scroll) pages.scrollTo({top: first.offsetTop + first.parentElement.offsetTop - pages.clientHeight / 4, behavior: "smooth"});
 }
 
+// /orders#PO-1007 opens that order
+if (location.pathname === "/orders" && location.hash) {
+  const order = document.getElementById(location.hash.slice(1));
+  if (order) { order.open = true; order.scrollIntoView({block: "center"}); }
+}
+
 function setUpRun() {
   const run = $("#run");
   if (!run) return;
@@ -175,11 +181,25 @@ document.addEventListener("submit", e => {
     sendOnceAwake(e.target, button);
     return;
   }
+  button.classList.add("sending");
   setTimeout(() => $$("button", e.target).forEach(b => { b.disabled = true; }));  // no double submissions
 });
 document.addEventListener("input", e => e.target.setCustomValidity?.(""));
 window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 
+// Remember the reviewer's name on this device, so it isn't typed for every form
+function rememberName() {
+  let saved = "";
+  try { saved = localStorage.getItem("reviewer") || ""; } catch { /* storage is off */ }
+  $$("input[name=name]").forEach(i => {
+    if (!i.value) i.value = saved;
+    i.addEventListener("change", () => { try { localStorage.setItem("reviewer", i.value.trim()); } catch { /* storage is off */ } });
+  });
+  const now = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  $$("input[type=datetime-local]").forEach(i => { i.max = now; if (!i.value) i.value = now; });
+}
+
 localTimes();
+rememberName();
 setUpUpload();
 setUpRun();

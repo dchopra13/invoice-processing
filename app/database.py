@@ -94,8 +94,16 @@ def last_loaded():
 
 
 def vendors():
+    """Each vendor with its order totals and waiting invoices, all before tax."""
     with connect() as conn:
         return conn.execute("""
-            SELECT v.*, count(p.po_number) FILTER (WHERE p.status = 'open') AS open_orders
-            FROM vendors v LEFT JOIN purchase_orders p USING (vendor_id)
-            GROUP BY v.vendor_id ORDER BY v.vendor_id""").fetchall()
+            SELECT v.*, coalesce(o.open_orders, 0) AS open_orders, coalesce(o.ordered, 0) AS ordered, coalesce(o.billed, 0) AS billed,
+                   coalesce(o.ordered - o.billed, 0) AS left_to_bill, coalesce(w.waiting, 0) AS waiting, w.waiting_net, coalesce(w.unconfirmed, 0) AS unconfirmed
+            FROM vendors v
+            LEFT JOIN (SELECT vendor_id, count(DISTINCT po_number) FILTER (WHERE status = 'open' AND quantity_billed < quantity_ordered) AS open_orders,
+                              sum(quantity_ordered * unit_price) AS ordered, sum(quantity_billed * unit_price) AS billed
+                       FROM purchase_orders JOIN po_lines USING (po_number) GROUP BY vendor_id) o USING (vendor_id)
+            LEFT JOIN (SELECT vendor_id, count(*) AS waiting, sum(net) FILTER (WHERE NOT 'totals' = ANY(problems)) AS waiting_net,
+                              count(*) FILTER (WHERE net IS NULL OR 'totals' = ANY(problems)) AS unconfirmed
+                       FROM runs WHERE state IN ('ready', 'needs_review') GROUP BY vendor_id) w USING (vendor_id)
+            ORDER BY v.vendor_id""").fetchall()

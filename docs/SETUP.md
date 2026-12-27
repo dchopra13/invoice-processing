@@ -18,6 +18,8 @@ Merge the working branch into `main` on GitHub. Render publishes only what is on
    To make this automatic, set **Auto-Deploy** to on under the service's **Settings**.
 3. Wait for **Live**, then refresh the app.
 
+If the starting vendors or orders changed, the app upgrades its database and resets the demo by itself, once.
+
 ## Part 1: Neon (the database)
 1. Go to https://neon.com and sign up. Choose the **Free** plan.
 2. Create a project:

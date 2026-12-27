@@ -1,9 +1,9 @@
 {% extends "base.html" %}{% import "_parts.html" as ui with context %}
 {% block title %}Vendors | Invoice desk{% endblock %}
 {% block main %}
-<header class="head"><div><h1>Vendors</h1><p class="soft">Invoices are checked against these records, including the bank details.</p></div></header>
-<div class="card scroll"><table class="vendors"><thead><tr><th>Vendor</th><th>Status</th><th>Tax ID</th><th>Contact</th><th>Bank account</th><th class="num">Open orders</th></tr></thead><tbody>
-{% for v in vendors %}<tr><td><b>{{ v.name }}</b><span class="soft sm block">{% if v.alternative_names %}Also known as {{ v.alternative_names|join(", ") }}{% endif %}</span></td>
-<td>{{ ui.tag("ready", "Approved") if v.approval_status == "approved" else ui.tag("needs_review", "Not approved") }}</td><td class="nowrap">{{ v.tax_id }}</td><td class="nowrap">{{ v.phone }}<span class="soft sm block">{{ v.email }}</span></td>
-<td>{{ v.bank_name }}<span class="soft sm block">Ending {{ v.bank_account_number[-4:] }}</span></td><td class="num">{{ v.open_orders }}</td></tr>{% endfor %}</tbody></table></div>
+<header class="head"><div><h1>Vendors</h1><p class="soft">All amounts are before tax. Select a vendor to see its orders and invoices.</p></div></header>
+<div class="card"><table class="vendors runs"><thead><tr><th>Vendor</th><th>Status</th><th class="num">Open orders</th><th class="num">Ordered</th><th class="num">Billed</th><th class="num">Left to bill</th><th class="num">Invoices waiting</th></tr></thead><tbody>
+{% for v in vendors %}<tr data-href="/vendors/{{ v.vendor_id }}"><td><a href="/vendors/{{ v.vendor_id }}"><b>{{ v.name }}</b></a><span class="soft sm block">Bank account: Ending {{ v.bank_account_number[-4:] }}</span></td><td>{{ ui.vendor_status(v) }}</td>
+<td class="num" data-label="Open orders">{{ v.open_orders }}</td><td class="num" data-label="Ordered">{{ v.ordered|amount }}</td><td class="num" data-label="Billed">{{ v.billed|amount }}</td><td class="num" data-label="Left to bill">{{ v.left_to_bill|amount }}</td>
+<td class="num" data-label="Waiting"><span>{{ ui.waiting(v) }}</span></td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

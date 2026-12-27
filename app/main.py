@@ -31,6 +31,8 @@ templates.env.globals["STATES"] = runs.STATES
 templates.env.globals["ASSETS"] = hashlib.sha256(b"".join((HERE / "static" / f).read_bytes() for f in ("app.js", "style.css"))).hexdigest()[:10]
 SAMPLES_DIR = HERE.parent / "samples"
 SAMPLES = json.loads((SAMPLES_DIR / "samples.json").read_text(encoding="utf-8"))
+EDGE_CASES = json.loads((SAMPLES_DIR / "edge_cases.json").read_text(encoding="utf-8"))
+SAMPLE_FILES = {s["file"]: SAMPLES_DIR / "invoices" / s["file"] for s in SAMPLES} | {s["file"]: SAMPLES_DIR / "edge_cases" / s["file"] for s in EDGE_CASES["samples"]}
 
 _ready = False
 _ready_lock = threading.Lock()
@@ -155,29 +157,36 @@ def get_run(run_id):
 def dashboard(request: Request, reset: str = ""):
     ensure_ready()
     runs.close_stuck()
-    return page(request, "dashboard.html", nav="dashboard", counts=runs.counts(), waiting=runs.recent(states=["ready", "needs_review"]),
+    held = sorted(runs.recent(states=["needs_review"]), key=lambda r: min((checks.SERIOUSNESS.index(c) for c in r["problem_codes"]), default=99))
+    return page(request, "dashboard.html", nav="dashboard", counts=runs.counts(), ready=runs.recent(states=["ready"]), held=held,
+                repeats=sum("duplicate" in r["problem_codes"] for r in held),
                 recent=runs.recent(limit=8), just_reset=reset == "done")
 
 
 @app.get("/process")
 def process(request: Request):
-    return page(request, "process.html", nav="process", samples=SAMPLES, problem="")
+    return process_page(request)
+
+
+def process_page(request, http_status=200, problem=""):
+    ensure_ready()
+    return page(request, "process.html", http_status, nav="process", start_here=SAMPLES, levels=EDGE_CASES["levels"], samples=EDGE_CASES["samples"],
+                approved=runs.approved_numbers(), problem=problem)
 
 
 @app.post("/process")
 def start(request: Request, file: UploadFile | None = File(None), sample: str = Form("")):
     ensure_ready()
-    chosen = next((s for s in SAMPLES if s["file"] == sample), None)
     try:
-        if chosen:
-            name, data = chosen["file"], (SAMPLES_DIR / "invoices" / chosen["file"]).read_bytes()
+        if sample in SAMPLE_FILES:
+            name, data = sample, SAMPLE_FILES[sample].read_bytes()
         elif file and file.filename:
             name, data = file.filename[-120:], file.file.read(pdf.MAX_BYTES + 1)
         else:
             raise pdf.UploadProblem("Please choose an invoice PDF or one of the samples.")
         run_id = runs.create(name, data)
     except pdf.UploadProblem as e:
-        return page(request, "process.html", 400, nav="process", samples=SAMPLES, problem=str(e))
+        return process_page(request, 400, str(e))
     return RedirectResponse(f"/runs/{run_id}", status_code=303)
 
 
@@ -336,6 +345,16 @@ def orders(request: Request):
 def vendors(request: Request):
     ensure_ready()
     return page(request, "vendors.html", nav="vendors", vendors=database.vendors())
+
+
+@app.get("/vendors/{vendor_id}")
+def vendor_page(request: Request, vendor_id: str):
+    ensure_ready()
+    vendor = next((v for v in database.vendors() if v["vendor_id"] == vendor_id), None)
+    if not vendor:
+        raise HTTPException(404)
+    return page(request, "vendor.html", nav="vendors", vendor=vendor, orders=[o for o in database.purchase_orders() if o["vendor_id"] == vendor_id],
+                invoices=runs.recent(vendor_id=vendor_id))
 
 
 @app.get("/reset")

@@ -1,4 +1,4 @@
-{% macro tag(state, label=None) %}<span class="tag {{ {'ready':'ok','passed':'ok','needs_review':'warn','review':'warn','accepted':'note','error':'bad','running':'run'}.get(state, 'idle') }}">{{ label or {'waiting':'Waiting','passed':'Passed','review':'Needs review','accepted':'Accepted','not_run':'Not run'}.get(state) or STATES[state] }}</span>{% endmacro %}
+{% macro tag(state, label=None) %}<span class="tag {{ {'approved':'done','ready':'ok','passed':'ok','needs_review':'warn','review':'warn','accepted':'note','error':'bad','running':'run'}.get(state, 'idle') }}">{{ label or {'waiting':'Waiting','passed':'Passed','review':'Needs review','accepted':'Accepted','not_run':'Not run'}.get(state) or STATES[state] }}</span>{% endmacro %}
 {% macro when(t) %}<time datetime="{{ t.isoformat() }}">{{ t.strftime("%d %b, %H:%M") }} UTC</time>{% endmacro %}
 {% macro vendor(run) %}<b>{{ run.vendor_name or "Not read yet" }}</b><span class="soft sm block">{{ run.invoice_number or run.file_name }}</span>{% endmacro %}
 {% macro result(run) %}{% if run.po_number %}<b class="mid">{{ run.po_number }}{% if run.po_inferred %} <span class="soft sm">(inferred)</span>{% endif %}</b>{% endif %}<span class="{{ 'soft sm ' if run.po_number }}block">{{ run.outcome }}</span>{% endmacro %}
@@ -15,3 +15,6 @@
 <dialog class="viewer" aria-label="Invoice at full size"><div class="viewer-bar"><b>{{ run.vendor_name or run.file_name }}</b>
   <a href="/runs/{{ run.id }}/invoice.pdf" target="_blank" rel="noopener">Open the original PDF</a><button class="btn line" data-close>Close</button></div>
   <div class="viewer-pages">{% for p in run.pages %}<img src="/runs/{{ run.id }}/pages/{{ p.page }}.jpg" width="{{ p.width }}" height="{{ p.height }}" loading="lazy" alt="Page {{ p.page }} of the invoice">{% endfor %}</div></dialog>{% endmacro %}
+{% macro vendor_status(v) %}<span class="tag {{ "ok" if v.approval_status == "approved" else "warn" }}">{{ v.approval_status|replace("_", " ")|capitalize }}</span>{% endmacro %}
+{% macro order_status(po) %}<span class="tag {{ "ok" if po.status == "open" and po.value_left else "idle" }}">{{ "Closed" if po.status != "open" else "Open" if po.value_left else "Fully billed" }}</span>{% endmacro %}
+{% macro waiting(v) %}{% if v.waiting %}{{ v.waiting }}<span class="soft sm block">{% if v.waiting_net %}{{ v.waiting_net|amount }}{% endif %}{% if v.unconfirmed %}{{ ", " if v.waiting_net }}{{ v.unconfirmed }} not confirmed{% endif %}</span>{% else %}0{% endif %}{% endmacro %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% import "_parts.html" as ui with context %}
+{% block title %}{{ vendor.name }} | Invoice desk{% endblock %}
+{% block main %}
+<p class="crumb"><a href="/vendors">Vendors</a></p>
+<header class="head"><div><h1>{{ vendor.name }}</h1><p class="soft">{% if vendor.alternative_names %}Also known as {{ vendor.alternative_names|join(", ") }}. {% endif %}Order amounts are before tax.</p></div>{{ ui.vendor_status(vendor) }}</header>
+{% if vendor.approval_status != "approved" %}<p class="notice warn">Invoices from this vendor are held until it's approved.</p>{% endif %}
+<div class="card facts"><div><span>Ordered</span><b>{{ vendor.ordered|amount }}</b></div><div><span>Billed</span><b>{{ vendor.billed|amount }}</b></div><div><span>Left to bill</span><b>{{ vendor.left_to_bill|amount }}</b></div><div><span>Invoices waiting</span><b>{{ ui.waiting(vendor) }}</b></div></div>
+<h2>Orders</h2>
+{% if orders %}<div class="card"><table class="runs"><thead><tr><th>Order</th><th>Status</th><th>Billed so far</th><th class="num">Ordered</th><th class="num">Left to bill</th></tr></thead><tbody>
+{% for po in orders %}<tr data-href="/orders#{{ po.po_number }}"><td><a href="/orders#{{ po.po_number }}"><b class="accent">{{ po.po_number }}</b></a></td><td>{{ ui.order_status(po) }}</td><td><span class="progress"><progress max="100" value="{{ po.percent_billed }}" aria-label="{{ po.percent_billed }}% billed"></progress><span class="sm">{{ po.percent_billed }}%</span></span></td><td class="num" data-label="Ordered">{{ po.value_ordered|money }}</td><td class="num" data-label="Left">{{ po.value_left|money }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="card empty">No purchase orders for this vendor.</p>{% endif %}
+<h2 class="gap-top">Invoices</h2>
+{% if invoices %}{{ ui.run_table(invoices) }}<p class="soft sm">Invoice amounts include tax.</p>{% else %}<p class="card empty">No invoices from this vendor yet.</p>{% endif %}
+<h2 class="gap-top">On file</h2>
+<div class="card pad"><dl class="file"><dt>Phone</dt><dd>{{ vendor.phone }}</dd><dt>Email</dt><dd>{{ vendor.email }}</dd><dt>Tax ID</dt><dd>{{ vendor.tax_id }}</dd><dt>Bank</dt><dd>{{ vendor.bank_name }}, account ending {{ vendor.bank_account_number[-4:] }}</dd></dl></div>
+{% endblock %}

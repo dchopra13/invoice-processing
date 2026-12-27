@@ -2,8 +2,8 @@
 {% block title %}Invoice history | Invoice desk{% endblock %}
 {% block main %}
 <header class="head"><div><h1>Invoice history</h1><p class="soft">Open an invoice to see its PDF, checks, decision and timeline.</p></div><a class="btn" href="/process">Process invoice</a></header>
-<div class="filters" role="group" aria-label="Filter by status"><a href="/history"{% if not status %} class="on" aria-current="true"{% endif %}>All {{ counts.values()|sum }}</a>
-{% for state, n in counts.items() if n or state == status %}<a href="/history?status={{ state }}"{% if status == state %} class="on" aria-current="true"{% endif %}>{{ STATES[state] }} {{ n }}</a>{% endfor %}</div>
+<div class="filters" role="group" aria-label="Filter by status"><a href="/history"{% if not status %} class="on" aria-current="true"{% endif %}>All: {{ counts.values()|sum }}</a>
+{% for state, n in counts.items() if n or state == status %}<a href="/history?status={{ state }}"{% if status == state %} class="on" aria-current="true"{% endif %}>{{ STATES[state] }}: {{ n }}</a>{% endfor %}</div>
 {% if runs %}{{ ui.run_table(runs) }}{% else %}
 <section class="card empty-box"><h2>{{ "No invoices with this status" if status else "No invoices yet" }}</h2><p class="soft">{{ "Choose another status to see more." if status else "Every invoice you process is kept here." }}</p>{% if not status %}<a class="btn" href="/process">Process your first invoice</a>{% endif %}</section>{% endif %}
 {% endblock %}

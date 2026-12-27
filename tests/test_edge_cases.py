@@ -613,3 +613,59 @@ def test_order_does_not_change_any_result(db, monkeypatch, seed):
 
 
 LOADED = []
+
+
+# --- Screens
+
+def test_dashboard_separates_ready_from_held_and_never_approves(upload, approve, reviewer):
+    approve(upload(NOVEMBER))
+    upload("harbor-HP-20462.pdf"), upload(ALTERED), upload("harbor-HP-20431.pdf")
+    upload("harbor-paper-HP-20418.pdf", lambda a: a["total"].update(value=None, printed_text=None))
+    page = reviewer.get("/").text
+    ready, held = page.split('id="held"')[0], page.split('id="held"')[1].split("Recent runs")[0]
+    assert "$1,701.00" in ready and "$2,490.40" in ready  # 518.40 + 1,972.00, as printed
+    assert "3 invoices, as printed. 1 may be a duplicate. 1 with no total" in " ".join(ready.split())
+    assert ready.count(">Review and approve<") == 1 and held.count(">Resolve<") == 3
+    assert held.index("IF-3370") < held.index("HP-20431") < held.index("HP-20418")  # most serious first
+    assert "/decision" in held and 'value="approved"' not in page
+
+
+def test_history_filters_use_a_colon(upload, reviewer):
+    upload("harbor-HP-20462.pdf")
+    page = reviewer.get("/history").text
+    assert "All: 1" in page and "Ready to approve: 1" in page
+
+
+def test_vendor_pages_add_up_before_tax(upload, approve, reviewer):
+    approve(upload("brightdesk-BD-2291.pdf"))
+    upload("brightdesk-BD-2318.pdf")
+    v = next(v for v in database.vendors() if v["vendor_id"] == "V-002")
+    assert (v["ordered"], v["billed"], v["left_to_bill"], v["open_orders"], v["waiting"], v["waiting_net"]) == (5530, 4060, 1470, 2, 1, 900)
+    page = reviewer.get("/vendors/V-002").text
+    for text in ("before tax", "PO-1007", "PO-1008", "BD-2318", "$1,470.00"):
+        assert text in page
+    assert "held until it" in reviewer.get("/vendors/V-006").text and reviewer.get("/vendors/V-999").status_code == 404
+
+
+def test_an_unconfirmed_amount_is_not_counted_for_a_vendor(upload):
+    upload("harbor-HP-20431.pdf")
+    v = next(v for v in database.vendors() if v["vendor_id"] == "V-001")
+    assert v["waiting"] == 1 and v["waiting_net"] is None and v["unconfirmed"] == 1
+
+
+def test_gallery_lists_every_sample_and_shows_requirements(upload, approve, reviewer):
+    page = reviewer.get("/process").text
+    for name in [*CASES, *HAPPY]:
+        assert f'value="{name}"' in page
+    assert page.count("First approve BrightDesk BD-2291") == 2 and page.count("First approve Ironbridge Facilities IF-3307") == 2
+    approve(upload("brightdesk-BD-2291.pdf"))
+    assert reviewer.get("/process").text.count("BrightDesk BD-2291 is approved") == 2
+
+
+def test_no_rule_names_a_sample():
+    """Rules must be general: nothing in the app may mention a particular file, vendor, PO or invoice number."""
+    text = " ".join(p.read_text() for p in (ROOT / "app").rglob("*") if p.suffix in (".py", ".html", ".js"))
+    text = text.replace("PO-1007 opens that order", "").replace("/orders#PO-1007", "")
+    names = [c["extracted"]["invoice_number"] for c in CASES.values() if c["extracted"]["invoice_number"]]
+    names += [v["name"] for v in database.read_starting_data()["vendors"]] + [o["po_number"] for o in database.read_starting_data()["purchase_orders"]]
+    assert [n for n in names if n in text] == []
